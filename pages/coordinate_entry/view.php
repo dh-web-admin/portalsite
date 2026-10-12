@@ -4,7 +4,7 @@
  */
 require_once __DIR__ . '/../../src/bootstrap.php';
 
-$mapsUrl = base_url('/pages/maps/maps.php');
+$mapsUrl = base_url('/pages/maps/table.php');
 
 portal_start(__DIR__, [
     'title'   => 'Coordinate Entry — Redirecting',
