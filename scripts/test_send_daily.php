@@ -21,7 +21,7 @@ if ($src === false) {
 }
 
 // Remove the require_once line that pulls in the mail helper (prevent redeclare)
-$src = preg_replace("/require_once.*auth\\/mailjet_helper.php.*;/", "// mail helper skipped for test", $src, 1);
+$src = preg_replace("/require_once.*src\\/mail.php.*;/", "// mail helper skipped for test", $src, 1);
 
 // Also avoid sending headers or echoing JSON at the end by trimming closing php tag and final echoes
 // Execute the modified script in the current scope so our sendMail() is used.

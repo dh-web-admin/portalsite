@@ -40,7 +40,7 @@ if (!is_dir($logDir)) {
 // ----------------------------
 
 $mailerCandidates = [
-    __DIR__ . '/../auth/mailjet_helper.php',
+    __DIR__ . '/../src/mail.php',
     __DIR__ . '/../partials/mailer.php',
     __DIR__ . '/../partials/mailer_helper.php'
 ];

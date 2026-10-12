@@ -148,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         // Load mailer helper (reuse the same candidate list as the cron script)
                         $mailerCandidates = [
-                            __DIR__ . '/../auth/mailjet_helper.php',
+                            __DIR__ . '/../src/mail.php',
                             __DIR__ . '/../partials/mailer.php',
                             __DIR__ . '/../partials/mailer_helper.php',
                             __DIR__ . '/../config/email_config.php'

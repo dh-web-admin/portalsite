@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../auth/mailjet_helper.php';
+require_once __DIR__ . '/../src/mail.php';
 
 // Script intended to be run via cron (no auth required when run from server)
 // It composes a 6-day summary (today + next 5 days) and emails users who opted in for daily updates.

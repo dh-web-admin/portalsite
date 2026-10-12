@@ -57,7 +57,7 @@ $body .= "<p>GitHub username: " . htmlspecialchars($github) . "<br>Railway email
 $body .= "<p><a href=\"" . htmlspecialchars($grantUrl) . "\" style=\"display:inline-block;padding:10px 16px;background:#1d4ed8;color:#fff;border-radius:6px;text-decoration:none;\">Grant access</a></p>";
 // Prefer existing mail helpers (Mailjet/PHPMailer) if available
 $mailerCandidates = [
-    __DIR__ . '/../auth/mailjet_helper.php',
+    __DIR__ . '/../src/mail.php',
     __DIR__ . '/../partials/mailer.php',
     __DIR__ . '/../partials/mailer_helper.php',
     __DIR__ . '/../config/email_config.php'

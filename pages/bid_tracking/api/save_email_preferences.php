@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
-require_once __DIR__ . '/../../../auth/mailjet_helper.php';
+require_once __DIR__ . '/../../../src/mail.php';
 require_once __DIR__ . '/../../../partials/permissions.php';
 
 header('Content-Type: application/json; charset=utf-8');

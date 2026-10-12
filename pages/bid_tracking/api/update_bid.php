@@ -224,7 +224,7 @@ if ($rstmt) {
             }
 
             // load mail helper
-            require_once __DIR__ . '/../../../auth/mailjet_helper.php';
+            require_once __DIR__ . '/../../../src/mail.php';
             // fetch all users (include role so we can default-check page access)
             $usersRes = $conn->query("SELECT email, name, role FROM users WHERE email IS NOT NULL AND email != ''");
             $emails = [];

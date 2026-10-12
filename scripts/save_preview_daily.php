@@ -5,7 +5,7 @@ $dst = __DIR__ . '/preview_daily.html';
 $src = file_get_contents($dailyPath);
 if ($src === false) { echo "Cannot read $dailyPath\n"; exit(1); }
 // Remove mail helper require to avoid re-declares
-$src = preg_replace("/require_once.*auth\\/mailjet_helper.php.*;/", "// mail helper skipped for preview", $src, 1);
+$src = preg_replace("/require_once.*src\\/mail.php.*;/", "// mail helper skipped for preview", $src, 1);
 // Replace sendMail with writer that saves first HTML
 $replacement = <<<'PHP'
 function sendMail($to, $subject, $text, $html) {
