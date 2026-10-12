@@ -1,0 +1,650 @@
+/* Equipment Details — view/edit table, history table with the edited-copy
+   chain, issue modals, and the equipment-switcher ribbon. */
+/* ================================
+   Equipment Details – Clean Layout
+   ================================ */
+
+/* ---------- TABLE WRAPPER ---------- */
+
+
+/* ---------- MAIN DETAILS TABLE ---------- */
+
+.equipment-details-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+    text-align: left;
+}
+
+/* ---------- LABEL (GRAY) CELLS ---------- */
+
+.equipment-label-cell {
+    width: 220px;
+    min-width: 220px;
+    max-width: 220px;
+
+    background: #f3f6f9;
+    color: #1f2937;
+    font-weight: 700;
+
+    padding: 6px 12px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+
+    border-right: 1px solid #e2e8f0;
+}
+
+/* ---------- VALUE (BLUE) CELLS ---------- */
+
+.equipment-value-cell {
+    background: #eef7ff;
+    color: #0b5ed7;
+    font-weight: 600;
+
+    padding: 6px 16px;
+    text-align: left;
+    vertical-align: middle;
+
+    width: auto;
+}
+
+/* Right-side value column divider */
+.equipment-value-cell--border {
+    background: #e6f2ff;
+    border-left: 2px solid #d0dae3;
+}
+
+/* Empty value handling */
+.equipment-value-cell:empty::before {
+    content: "—";
+    color: #9ca3af;
+    font-weight: 400;
+}
+
+/* ---------- BACK BUTTON ---------- */
+
+/* Back navigation placement */
+
+
+/* Back button styling */
+.equipment-back-btn-wrapper--top-left {
+    margin-bottom: 18px;
+}
+
+.equipment-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.2s ease, transform 0.1s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.equipment-back-btn:hover {
+    background: #1d4ed8;
+    cursor: pointer;
+}
+
+.equipment-back-btn:active {
+    transform: scale(0.98);
+}
+
+.equipment-tab {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+
+    background: transparent;
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.equipment-tab:hover {
+    background: #e2e8f0;
+}
+
+.equipment-tab.active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* ---------- HISTORY CARD ---------- */
+
+.equipment-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.equipment-card-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+/* ---------- HISTORY TABLE ---------- */
+
+.equipment-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-bottom: 100px;
+}
+
+.equipment-history-table th {
+    padding: 10px;
+    text-align: left;
+    background: #f8fafc;
+    border-bottom: 2px solid #e5e7eb;
+
+    font-size: 11px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.equipment-history-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eef2f7;
+    text-align: left;
+}
+
+/* Ensure any scoped or inherited rules don't center cells in this table */
+.equipment-history-table th,
+.equipment-history-table td {
+    text-align: left !important;
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 900px) {
+    .equipment-detail-page {
+        padding: 20px;
+    }
+
+    .equipment-details-table {
+        font-size: 13px;
+    }
+
+    .equipment-label-cell {
+        width: 180px;
+        min-width: 180px;
+        max-width: 180px;
+    }
+}
+
+/* Remove extra top padding and margin */
+.equipment-details-table-wrapper,
+.equipment-section-separator,
+.equipment-back-btn-wrapper--top-left {
+  margin-left: 0 !important;
+}
+
+.equipment-details-table-wrapper {
+  max-width: none;
+  width: 100%;
+  margin-left: 0;
+}
+
+.equipment-section-separator {
+  border: none;
+  border-top: 2px solid #e5e7eb;
+  margin: 56px 0 40px 0;
+  width: 100%;
+  margin-left: 0;
+}
+
+/* Equipment history card and table full width */
+.equipment-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+}
+.equipment-history-table {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Remove extra padding/margin from the card wrapper if present */
+.equipment-future-section {
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+  width: 100%;
+  max-width: none;
+}
+
+/* Remove border radius and box-shadow for flush look if needed */
+.equipment-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Remove left margin from the card if present */
+.equipment-card,
+.equipment-future-section {
+  margin-left: 0 !important;
+}
+
+/* Add to <style> block */
+.equipment-actions-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 32px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px 16px 16px 16px;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(2,6,23,0.07);
+  align-items: stretch;
+}
+.equipment-action-btn {
+  padding: 7px 0;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid #d1d5db;
+  background: #f4f6fa;
+  color: #334155;
+  transition: all 0.2s ease, transform 0.1s ease;
+  margin-bottom: 0;
+  box-shadow: none;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.equipment-action-btn:hover {
+  background: #e9eef5;
+  color: #1e293b;
+  cursor: pointer;
+}
+.equipment-action-btn:active {
+  transform: scale(0.98);
+}
+
+/* View pictures button styling */
+.view-pictures-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #4b5257; /* lighter gray */
+    color: #e6e8ea;
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px; /* reduced font size for smaller button */
+    cursor: pointer;
+    box-shadow: none;
+    transition: transform .08s ease, background .12s ease, opacity .12s ease;
+}
+.view-pictures-btn:hover {
+    transform: translateY(-1px);
+    background: #565c61; /* slightly darker on hover */
+}
+.view-pictures-btn:active {
+    transform: translateY(0);
+    filter: brightness(0.97);
+}
+.view-pictures-btn[disabled] {
+    opacity: 0.6;
+    cursor: default;
+}
+.equipment-action-btn--primary {
+  background: #e0e7ef;
+  border-color: #cbd5e1;
+  color: #2563eb;
+}
+.equipment-action-btn--primary:hover {
+  background: #cbd5e1;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+.equipment-action-btn--primary:active {
+  transform: scale(0.98);
+}
+.equipment-editable-cell {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 15px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: #eef7ff;
+  color: #0b5ed7;
+  box-sizing: border-box;
+  margin: 0;
+  outline: none;
+  transition: border 0.2s, background 0.2s;
+}
+.equipment-editable-cell:focus {
+  background: #e0e7ef;
+  border-color: #2563eb;
+}
+.equipment-value-cell {
+  vertical-align: middle;
+}
+/* ================================
+   FINAL SPACING FIXES
+   ================================ */
+
+/* Remove extra top gap from admin layout */
+.content-area {
+  padding-top: 0 !important;
+}
+
+/* Pull equipment page closer to header */
+.equipment-detail-page {
+  padding-top: 0 !important;
+}
+
+/* Align back button fully left */
+.equipment-back-btn-wrapper--top-left {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Ensure page content aligns left consistently */
+.equipment-details-table-wrapper,
+.equipment-future-section,
+.equipment-card {
+  margin-left: 0 !important;
+}
+/* ================================
+   GLOBAL PAGE SPACING (REDUCED)
+   ================================ */
+
+/* Main content wrapper */
+.content-area {
+  padding: 10px 14px !important; /* was 20px 28px */
+}
+
+/* Limit width for readability */
+.equipment-detail-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Add subtle breathing room around tables */
+.equipment-details-table-wrapper,
+.equipment-history-table-wrapper {
+  margin-top: 6px;        /* was 12px */
+  padding: 6px 8px;      /* was 12px 16px */
+  background: #ffffff;
+  border-radius: 8px;    /* slightly reduced for tighter look */
+}
+
+.equipment-tabs-container {
+  width: 800px; /* Adjust as needed */
+  margin: 0 auto 16px auto;
+  max-width: 100%;
+}
+
+/* Edit button styling */
+.equipment-history-row {
+    position: relative;
+}
+.equipment-history-edit-cell {
+    padding: 10px !important;
+    width: auto;
+    min-width: 120px;
+    text-align: left;
+    white-space: nowrap;
+}
+.equipment-history-edit-btn {
+    opacity: 0;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s, background 0.2s;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+.equipment-history-row:hover .equipment-history-edit-btn {
+    opacity: 1;
+}
+.equipment-history-edit-btn:hover {
+    background: #1d4ed8;
+}
+.equipment-edited-copy-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 0.85em;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-right: 6px;
+    border: 1px solid #93c5fd;
+    vertical-align: middle;
+}
+.equipment-copy-toggle {
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.equipment-copy-toggle:hover {
+    background: #bfdbfe;
+}
+.equipment-history-original-hidden {
+    display: none;
+}
+.equipment-history-copy-row {
+    background: #f8fafc;
+}
+
+/* Modal styling */
+.equipment-modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(30,41,59,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+    padding: 20px;
+}
+.equipment-modal__dialog {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(2,6,23,0.12);
+    min-width: 640px;
+    max-width: 980px;
+    width: calc(100% - 40px);
+    margin: 20px auto;
+    max-height: calc(100vh - 40px);
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.equipment-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f5f9;
+    padding: 12px 18px;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+}
+.equipment-modal__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #222;
+    margin: 0;
+}
+.equipment-icon-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #64748b;
+    cursor: pointer;
+    padding: 0 2px;
+    margin-left: 8px;
+    border-radius: 4px;
+    transition: background 0.15s;
+}
+.equipment-icon-btn:hover {
+    background: #e5e7eb;
+}
+.equipment-form {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+}
+.equipment-form__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    gap: 14px 18px;
+    padding: 16px 20px 0 20px;
+}
+.equipment-form__field label {
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 5px;
+    display: block;
+    font-size: 0.85rem;
+}
+.equipment-form__field input,
+.equipment-form__field select,
+.equipment-form__field textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background: #f8fafc;
+    color: #222;
+    margin-top: 2px;
+    box-sizing: border-box;
+    transition: border 0.15s;
+}
+.equipment-form__field input:focus,
+.equipment-form__field select:focus,
+.equipment-form__field textarea:focus {
+    border: 1.5px solid #2563eb;
+    outline: none;
+    background: #fff;
+}
+.equipment-form__field input[readonly],
+.equipment-form__field textarea[readonly] {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+    cursor: not-allowed;
+}
+.equipment-form__field select[disabled] {
+    background: #f1f5f9 !important;
+    color: #64748b !important;
+    cursor: not-allowed;
+}
+.equipment-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+    flex-shrink: 0;
+}
+.equipment-btn {
+    padding: 8px 22px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.equipment-btn--secondary {
+    background: #e5e7eb;
+    color: #222;
+}
+.equipment-btn:hover {
+    background: #1d4ed8;
+}
+.equipment-btn--secondary:hover {
+    background: #cbd5e1;
+}
+.equipment-btn[style*="background: #dc2626"]:hover {
+    background: #b91c1c !important;
+}
+.equipment-form__error {
+    color: #dc2626;
+    font-weight: 600;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* Add red border for red status */
+.equipment-details-table-wrapper--red {
+    border: 3px solid #e53935 !important;
+    box-shadow: 0 0 0 2px #ffb3b3;
+    border-radius: 10px;
+}
+
+/* Placeholder styles for oil and filter */
+.equipment-oil-placeholder:hover .equipment-add-oil-btn,
+.equipment-filter-placeholder:hover .equipment-add-filter-btn {
+    display: inline-block;
+}
+
+.equipment-add-oil-btn,
+.equipment-add-filter-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-left: 8px;
+    vertical-align: middle;
+    transition: background 0.2s;
+}
+
+.equipment-add-oil-btn:hover,
+.equipment-add-filter-btn:hover {
+    background: #1d4ed8;
+}
+    .equipment-chip { padding:10px 14px; border-radius:999px; border:1px solid rgba(226,232,240,0.9); background:#f8fafc; cursor:pointer; font-size:14px; box-shadow:0 6px 18px rgba(2,6,23,0.05); color:#0f172a; transition:all .15s ease; }
+    .equipment-chip:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
+    .equipment-chip.is-selected { background:#2563eb; color:#fff; border-color:#1e40af; transform:translateY(-6px); box-shadow:0 14px 34px rgba(37,99,235,0.22); }

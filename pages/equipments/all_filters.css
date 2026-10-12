@@ -1,0 +1,124 @@
+.download-print-btn {
+    padding: 10px 22px 10px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    background: #6c7ae0;
+    color: #fff;
+    margin-right: 18px;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
+    box-shadow: 0 2px 8px #0001;
+    outline: none;
+    text-align: center;
+    min-width: 160px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    letter-spacing: 0.01em;
+}
+.download-print-btn svg {
+    margin-right: 7px;
+    vertical-align: middle;
+}
+.download-print-btn:focus {
+    outline: 2px solid #a5b4fc;
+    outline-offset: 2px;
+}
+.download-print-btn:hover, .download-print-btn:active {
+    background: #f3f4f6;
+    color: #4663c6;
+    box-shadow: 0 4px 16px #0002;
+}
+.download-print-btn:hover svg, .download-print-btn:active svg {
+    stroke: #4663c6;
+}
+.filter-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 18px;
+    min-width: 260px;
+    max-width: 100%;
+    overflow: hidden;
+}
+.filter-table th, .filter-table td {
+    font-size: 15px;
+    font-weight: 400;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+    color: #222;
+    padding: 18px 18px 18px 18px;
+    line-height: 1.7;
+}
+.filter-table th {
+    background: #f7f7f7;
+    font-weight: 600;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+.filter-table tr:last-child td {
+    border-bottom: none;
+}
+/* --- Edit Filter Button Styles --- */
+.filter-card {
+    position: relative;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+    background: #fff;
+    overflow: hidden;
+    transition: box-shadow 0.15s;
+}
+.filter-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.filter-card .edit-filter-btn {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #9ca3af;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(156, 163, 175, 0.3);
+    z-index: 2;
+    transition: background 0.15s, transform 0.1s;
+}
+.filter-card .edit-filter-btn:hover {
+    background: #6b7280;
+    transform: translateY(-1px);
+}
+.filter-card:hover .edit-filter-btn {
+    display: block;
+}
+/* --- Edit Filter Modal Styles --- */
+#editFilterModal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.4);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+}
+#editFilterModal .modal-content {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    padding: 32px 28px;
+    min-width: 400px;
+    max-width: 96vw;
+}

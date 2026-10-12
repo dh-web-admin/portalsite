@@ -1,0 +1,67 @@
+.download-print-btn {
+    padding: 10px 22px 10px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+    background: #667eea;
+    color: #fff;
+    margin-right: 18px;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
+    box-shadow: 0 2px 8px #0001;
+    outline: none;
+    text-align: center;
+    min-width: 140px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.download-print-btn:last-child { margin-right: 0; }
+.download-print-btn .icon { font-size:20px; display:inline-block; vertical-align: middle; transition: color 0.18s; }
+.download-print-btn:active, .download-print-btn.active { background: #667eea !important; color: #fff !important; box-shadow: 0 2px 8px #0001; }
+.download-print-btn:hover, .download-print-btn:focus {
+    background: #f3f4f6 !important;
+    color: #3b4cca !important;
+    box-shadow: 0 4px 16px #0002;
+    transform: translateY(-2px) scale(1.04);
+    text-decoration: none;
+}
+.download-print-btn:hover .icon, .download-print-btn:focus .icon {
+    color: #3b4cca !important;
+    stroke: #3b4cca !important;
+}
+@media print { .no-print, .no-print * { display:none !important; } }
+/* Card & table styles (match all_oil_change_reports) */
+.equipment-card { background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.equipment-card-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 10px; text-transform: uppercase; }
+.equipment-history-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.equipment-history-table th,
+.equipment-history-table td {
+    padding: 10px;
+    text-align: left;
+}
+.equipment-history-table th {
+    background: #f8fafc;
+    border-bottom: 2px solid #e5e7eb;
+    font-size: 11px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+}
+.equipment-history-table td {
+    border-bottom: 1px solid #eef2f7;
+}
+/* Top scrollbar for wide tables */
+.history-table-area { overflow-x: auto; }
+.history-table-scroll-x {
+    overflow-x: scroll !important;
+    width: 100%;
+    margin-bottom: 8px;
+    height: 18px;
+    background: #f3f4f6;
+    border-radius: 8px 8px 0 0;
+}
+.history-table-scroll-x::-webkit-scrollbar { height: 12px; }
+.history-table-scroll-x::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+.history-table-scroll-x::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 8px; }

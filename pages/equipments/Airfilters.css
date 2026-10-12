@@ -1,0 +1,42 @@
+/* Air Filters — per-equipment filter table, alerts, add/edit/change-filter
+   modals, and the equipment-switcher ribbon. */
+        .oil-status-panel { padding:12px; background:#fff; border:1px solid #e6eef6; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.04); margin-top:22px; box-sizing:border-box; }
+        #filtersPanel { margin-bottom:90px; }
+        .panel-wrapper { max-width:1350px; margin-left:auto; margin-right:auto; position:relative; }
+        .panel-wrapper.wide { max-width:1600px; }
+        .equipment-back-btn-wrapper--top-left { margin-top:18px; margin-bottom:18px; }
+        .equipment-back-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; background:#2563eb; color:#fff; text-decoration:none; border-radius:8px; font-weight:600; font-size:14px; border:none; cursor:pointer; transition:background 0.2s ease, transform 0.1s ease; }
+        .equipment-back-btn:hover { background:#1d4ed8; }
+        .equipment-back-btn:active { transform:scale(0.98); }
+        .oil-page-heading { text-align:center; margin:8px 0 8px; }
+        .oil-page-heading h1 { margin:0; font-size:26px; letter-spacing:3px; font-weight:800; color:#0f172a; }
+        .oil-page-heading .subtitle { margin-top:6px; color:#6b7280; font-size:14px; }
+        #filtersContainer { margin-top:10px; padding:0 6px; }
+        #filtersTable { width:100%; border-collapse:collapse; }
+        #filtersTable th:first-child,
+        #filtersTable td:first-child { width:220px; }
+        #filtersTable th, #filtersTable td { padding:10px 12px; text-align:left; white-space:normal; word-wrap:break-word; word-break:break-word; }
+        #filtersTable thead th { border-bottom:1px solid #e2e8f0; font-size:13px; color:#475569; text-transform:uppercase; letter-spacing:0.05em; }
+        #filtersTable tbody tr { border-bottom:1px solid #edf2f7; }
+        .hours-bubble { display:inline-block; background:#ffffff; padding:10px 16px; border-radius:999px; border:1px solid #e6eef6; font-weight:700; color:#0f172a; font-size:15px; box-shadow:0 8px 22px rgba(2,6,23,0.05); }
+        .selected-info { text-align:center; margin-bottom:10px; }
+        .selected-info.outside-info { position:absolute; right:40px; top:-40px; display:flex; align-items:center; justify-content:flex-end; }
+        .selected-info.outside-info .hours-bubble { padding:8px 14px; font-size:14px; }
+        @media (max-width:1200px) { .selected-info.outside-info { display:none; } }
+        #equipmentRibbon { transition:all .18s ease; }
+        .equipment-chip { padding:10px 14px; border-radius:999px; border:1px solid rgba(226,232,240,0.9); background:#f8fafc; cursor:pointer; font-size:14px; box-shadow:0 6px 18px rgba(2,6,23,0.05); color:#0f172a; transition:all .15s ease; }
+        .equipment-chip:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
+        .equipment-chip.is-selected { background:#2563eb; color:#fff; border-color:#1e40af; transform:translateY(-6px); box-shadow:0 14px 34px rgba(37,99,235,0.22); }
+        .parts-action-btn { background:#f3f4f6; color:#0f172a; border:1px solid #e6eef6; padding:6px 10px; border-radius:6px; font-size:13px; cursor:pointer; transition:background .12s ease, transform .12s ease; }
+        .parts-action-btn:hover { background:#e6eef6; transform:translateY(-2px); }
+        .filters-reset-btn { background:#111827; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; box-shadow:0 6px 18px rgba(2,6,23,0.06); transition:transform .12s ease; }
+        .filters-reset-btn:hover { transform:translateY(-2px); }
+        .parts-delete-btn { background:#ef4444; color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+        .parts-delete-btn:hover { transform:translateY(-2px); }
+        #showAddFilterBtn { background:#111827; color:#fff; border:none; padding:8px 14px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); cursor:pointer; }
+        #changeFilterBtn { background:#111827; color:#fff; border:none; padding:8px 14px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+        #changeFilterBtn:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
+        .filter-name-cell { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        #filterAlerts .filter-alert { padding:10px 14px; border-radius:8px; margin-bottom:8px; font-weight:600; }
+        #filterAlerts .filter-alert.warn { background:linear-gradient(90deg,#fff7ed,#fffaf0); color:#92400e; border:1px solid #fcd34d; }
+        #filterAlerts .filter-alert.urgent { background:linear-gradient(90deg,#fff1f2,#fff5f6); color:#7f1d1d; border:1px solid #f87171; }

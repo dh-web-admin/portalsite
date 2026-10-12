@@ -1,59 +1,21 @@
 <?php
-require_once __DIR__ . '/../session_init.php';
-require_once '../config/config.php';
-require_once __DIR__ . '/../partials/permissions.php';
+/**
+ * User List — admin roster with inline lock/unlock, role and password edits.
+ */
+require_once __DIR__ . '/../src/bootstrap.php';
 
-// Auth check
-if (!isset($_SESSION['email'])) {
-    header('Location: ../auth/login.php');
-    exit();
-}
-
-// Admin check
-$adminEmail = $_SESSION['email'];
-$stmt = $conn->prepare("SELECT role FROM users WHERE email = ? LIMIT 1");
-$stmt->bind_param('s', $adminEmail);
-$stmt->execute();
-$res = $stmt->get_result();
-if (!$res || $res->num_rows === 0) {
-    header('Location: ../auth/login.php');
-    exit();
-}
-$row = $res->fetch_assoc();
-$actualRole = $row['role'];
-$role = $actualRole;
-$stmt->close();
-
-// Admin Panel access check (role default or per-user override).
-if (!function_exists('can_access') || !can_access((string)$role, 'admin_panel')) {
-    header('Location: ../pages/dashboard/');
-    exit();
-}
-
-// Sensitive area: require a fresh password confirmation.
 require_once __DIR__ . '/../partials/reauth.php';
 require_reauth();
 
 require_once __DIR__ . '/../partials/account_lock.php';
-account_lock_ensure_columns($conn);
+account_lock_ensure_columns(db());
 
-$sql = "SELECT id, name, email, role, locked_at, lock_reason, failed_login_attempts FROM users ORDER BY id DESC";
-$result = $conn->query($sql);
-$users = [];
-if ($result) {
-    while ($r = $result->fetch_assoc()) $users[] = $r;
-}
+$users = db_rows("SELECT id, name, email, role, locked_at, lock_reason, failed_login_attempts FROM users ORDER BY id DESC");
 
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>User List</title>
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/admin-layout.css">
-    <link rel="stylesheet" href="../assets/css/user-list.css">
+portal_start(__DIR__, [
+    'title' => 'User List',
+    'css'   => ['/assets/css/user-list.css'],
+    'head'  => <<<'HTML'
     <style>
         .status-badge {
             display: inline-block;
@@ -67,17 +29,9 @@ if ($result) {
         .status-locked { background: #fdecea; color: #b42318; }
         .user-actions { display: flex; gap: 8px; align-items: center; }
     </style>
-</head>
-<body class="admin-page">
-    <div class="admin-container">
-    <?php include __DIR__ . '/../partials/portalheader.php'; ?>
-    <?php // Dev preview mode removed ?>
-
-        <div class="admin-layout">
-            <?php include __DIR__ . '/../partials/sidebar.php'; ?>
-
-            <main class="content-area">
-                <div class="main-content">
+HTML,
+]);
+?>
                     <h1>User List</h1>
                     <div class="search-box">
                         <input type="search" id="userSearch" placeholder="Search by name or email" style="padding:8px; width:100%; max-width:360px">
@@ -134,10 +88,6 @@ if ($result) {
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-                </div>
-            </main>
-        </div>
-    </div>
 
                 <!-- Unified Edit Modal -->
                 <div id="userEditModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:2500; align-items:center; justify-content:center;">
@@ -190,10 +140,6 @@ if ($result) {
 
     <script>
     (function(){
-        var usersToggle = document.getElementById('usersToggle');
-        var usersGroup = document.getElementById('usersGroup');
-        if (usersToggle && usersGroup) usersToggle.addEventListener('click', function(){ usersGroup.classList.toggle('open'); });
-
         var search = document.getElementById('userSearch');
         var table = document.getElementById('userTable');
         if (search) {
@@ -700,5 +646,5 @@ if ($result) {
         };
     }
     </script>
-</body>
-</html>
+<?php
+portal_end();

@@ -1,36 +1,14 @@
 <?php
-require_once __DIR__ . '/../session_init.php';
-require_once '../config/config.php';
-require_once __DIR__ . '/../partials/permissions.php';
+/**
+ * Remove User — admin-only, and step-up re-authenticated.
+ *
+ * access_gate.php already gates every /admin/* request on 'admin_panel'
+ * access, so the login check and the admin_panel check the original had here
+ * are gone. require_reauth() stays: it is a second, stricter check — a
+ * recent password re-confirmation — that access_gate does not perform.
+ */
+require_once __DIR__ . '/../src/bootstrap.php';
 
-// Must be logged in
-if (!isset($_SESSION['email'])) {
-    header('Location: ../auth/login.php');
-    exit();
-}
-
-// Verify user is admin
-$adminEmail = $_SESSION['email'];
-$stmt = $conn->prepare("SELECT role FROM users WHERE email = ? LIMIT 1");
-$stmt->bind_param('s', $adminEmail);
-$stmt->execute();
-$res = $stmt->get_result();
-if (!$res || $res->num_rows === 0) {
-    header('Location: ../auth/login.php');
-    exit();
-}
-$row = $res->fetch_assoc();
-$actualRole = $row['role'];
-
-$role = $actualRole;
-
-// Admin Panel access check (role default or per-user override).
-if (!function_exists('can_access') || !can_access((string)$role, 'admin_panel')) {
-    header('Location: ../pages/dashboard/');
-    exit();
-}
-
-// Sensitive area: require a fresh password confirmation.
 require_once __DIR__ . '/../partials/reauth.php';
 require_reauth();
 
@@ -38,7 +16,9 @@ $message = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $adminEmail = current_email();
     $email = trim($_POST['email'] ?? '');
+
     if ($email === '') {
         $error = 'Email is required';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -46,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($email === $adminEmail) {
         $error = 'You cannot delete your own account';
     } else {
-        $del = $conn->prepare("DELETE FROM users WHERE email = ? LIMIT 1");
+        $del = db()->prepare('DELETE FROM users WHERE email = ? LIMIT 1');
         $del->bind_param('s', $email);
         if ($del->execute()) {
             if ($del->affected_rows > 0) {
@@ -55,81 +35,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = "No user found with email $email.";
             }
         } else {
-            $error = 'Error executing delete: ' . $conn->error;
+            $error = 'Error executing delete: ' . db()->error;
         }
         $del->close();
     }
 }
 
-$stmt->close();
-
+portal_start(__DIR__, [
+    'title' => 'Remove User',
+    // admin/ has one style.css per page today, not one folder each, so the
+    // stylesheet has to be named explicitly rather than auto-detected.
+    'css'   => ['/assets/css/remove-user.css'],
+]);
 ?>
+        <div class="remove-container">
+          <a href="<?= htmlspecialchars(base_url('/pages/dashboard/'), ENT_QUOTES, 'UTF-8') ?>" class="back-btn">Back to Dashboard</a>
+          <h1>Remove User</h1>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Remove User</title>
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/admin-layout.css">
-    <link rel="stylesheet" href="../assets/css/remove-user.css">
-</head>
-<body class="admin-page">
-    <div class="admin-container">
-    <?php include __DIR__ . '/../partials/portalheader.php'; ?>
+          <?php if ($error): ?>
+            <div class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+          <?php endif; ?>
 
-        <div class="admin-layout">
-            <?php include __DIR__ . '/../partials/sidebar.php'; ?>
+          <?php if ($message): ?>
+            <div class="message"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
+          <?php endif; ?>
 
-            <main class="content-area">
-                <div class="remove-container">
-                    <a href="../pages/dashboard/" class="back-btn">Back to Dashboard</a>
-                    <h1>Remove User</h1>
-
-                    <?php if ($error): ?>
-                        <div class="error"><?php echo htmlspecialchars($error); ?></div>
-                    <?php endif; ?>
-
-                    <?php if ($message): ?>
-                        <div class="message"><?php echo htmlspecialchars($message); ?></div>
-                    <?php endif; ?>
-
-                    <form method="POST" action="" id="removeForm">
-                        <div class="form-group">
-                            <label for="email">User Email</label>
-                            <input type="email" id="email" name="email" required placeholder="user@example.com">
-                            <small style="display:block; margin-top:4px; color:#666; font-size:12px;">Enter the user's email address</small>
-                        </div>
-                        <button type="submit" class="add-user-btn">Remove User</button>
-                    </form>
-                </div>
-            </main>
+          <form method="POST" action="" id="removeForm">
+            <div class="form-group">
+              <label for="email">User Email</label>
+              <input type="email" id="email" name="email" required placeholder="user@example.com">
+              <small style="display:block; margin-top:4px; color:#666; font-size:12px;">Enter the user's email address</small>
+            </div>
+            <button type="submit" class="add-user-btn">Remove User</button>
+          </form>
         </div>
-    </div>
-    <script>
-    (function(){
-        var usersToggle = document.getElementById('usersToggle');
-        var usersGroup = document.getElementById('usersGroup');
-        if (usersToggle && usersGroup) {
-            usersToggle.addEventListener('click', function(){
-                usersGroup.classList.toggle('open');
-            });
-        }
 
-        // Client-side email validation
-        var form = document.getElementById('removeForm');
-        var emailInput = document.getElementById('email');
-        
-        form.addEventListener('submit', function(e){
-                var emailVal = emailInput.value.trim();
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-                    e.preventDefault();
-                    alert('Please enter a valid email address.');
-                    emailInput.focus();
-                }
-        });
-    })();
-    </script>
-</body>
-</html>
+        <script>
+          (function(){
+            var form = document.getElementById('removeForm');
+            var emailInput = document.getElementById('email');
+            form.addEventListener('submit', function(e){
+              var emailVal = emailInput.value.trim();
+              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                e.preventDefault();
+                alert('Please enter a valid email address.');
+                emailInput.focus();
+              }
+            });
+          })();
+        </script>
+<?php
+portal_end();

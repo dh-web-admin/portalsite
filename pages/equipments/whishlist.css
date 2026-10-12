@@ -1,0 +1,382 @@
+/* Equipment Wishlist — item cards, inline edit form, and the fixed
+   equipment-switcher ribbon. */
+        .wishlist-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .wishlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .wishlist-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .wishlist-subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .add-item-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .add-item-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .add-item-btn:active {
+            transform: translateY(0);
+        }
+
+        .equipment-back-btn-wrapper--top-left { margin-top: 18px; margin-bottom: 18px; }
+        .equipment-back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: background 0.2s ease, transform 0.1s ease; }
+        .equipment-back-btn:hover { background: #1d4ed8; }
+        .equipment-back-btn:active { transform: scale(0.98); }
+
+        .wishlist-form {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn-save {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-save:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border-left: 4px solid #10b981;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .delete-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border-left: 4px solid #ef4444;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .wishlist-items {
+            display: grid;
+            gap: 16px;
+        }
+
+        .wishlist-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        .wishlist-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .item-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding-right: 30px;
+        }
+
+        .item-number {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 8px rgba(37, 99, 235, 0.2);
+        }
+
+        .item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-text {
+            color: #1e293b;
+            font-size: 15px;
+            line-height: 1.6;
+            white-space: pre-line;
+            word-wrap: break-word;
+        }
+
+        .btn-delete-x {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+            transition: all 0.2s ease;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .btn-delete-x:hover {
+            color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .btn-edit-pencil {
+            position: absolute;
+            top: 16px;
+            right: 44px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+            transition: all 0.2s ease;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .btn-edit-pencil:hover {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .inline-edit-form {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .inline-edit-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            background: #fff;
+            box-sizing: border-box;
+        }
+
+        .inline-edit-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .empty-description {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .equipment-chip {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.05);
+            color: #0f172a;
+            transition: all 0.15s ease;
+        }
+
+        .equipment-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(2, 6, 23, 0.08);
+        }
+
+        .equipment-chip.is-selected {
+            background: #2563eb;
+            color: #fff;
+            border-color: #1e40af;
+            transform: translateY(-6px);
+            box-shadow: 0 14px 34px rgba(37, 99, 235, 0.22);
+        }
+
+        #equipmentRibbon {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 18px;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 8px 12px;
+            border-radius: 999px;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.08);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            max-width: 95%;
+            overflow: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 768px) {
+            .wishlist-container {
+                padding: 16px;
+            }
+
+            .wishlist-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .wishlist-title {
+                font-size: 24px;
+            }
+
+            .item-number {
+                width: 36px;
+                height: 36px;
+                font-size: 14px;
+            }
+        }

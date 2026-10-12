@@ -1,0 +1,90 @@
+/* Oil Status — per-equipment parts/fluids tables, alerts, add/edit/change
+   modals, and the equipment-switcher ribbon. */
+		.oil-status-panel { padding:12px; background:#fff; border:1px solid #e6eef6; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.04); margin-top:22px; box-sizing:border-box; }
+		.panel-wrapper { max-width:1200px; margin-left:auto; margin-right:auto; position:relative; }
+		/* allow a wider table for long content */
+		.panel-wrapper.wide { max-width:1600px; }
+		.oil-page-heading { text-align:center; margin:8px 0 8px; }
+		/* Back button (match equipment.php styling) */
+		.equipment-back-btn-wrapper--top-left { margin-top: 18px; margin-bottom: 18px; }
+		.equipment-back-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px 18px;
+			background: #2563eb;
+			color: #fff;
+			text-decoration: none;
+			border-radius: 8px;
+			font-weight: 600;
+			font-size: 14px;
+			transition: background 0.2s ease, transform 0.1s ease;
+			border: none;
+			cursor: pointer;
+		}
+		.equipment-back-btn:hover { background: #1d4ed8; cursor: pointer; }
+		.equipment-back-btn:active { transform: scale(0.98); }
+		.oil-page-heading h1 { margin:0; font-size:26px; letter-spacing:3px; font-weight:800; color:#0f172a; }
+		.oil-page-heading .subtitle { margin-top:6px; color:#6b7280; font-size:14px; }
+		#partsContainer { margin-top:10px; padding:0 6px; }
+		#partsTable { table-layout:fixed; width:100%; }
+		#partsTable thead th { width: calc(100% / 11); padding:10px 12px; }
+		#partsTable tbody td { padding:10px 12px; }
+		#partsTable td, #partsTable th { text-align:left; }
+		#partsTable td, #partsTable th { white-space:normal; word-wrap:break-word; word-break:break-word; }
+		#partsContainer { overflow:auto; }
+		#partsTable td, #partsTable th { text-align:left; }
+		#partsTable { width:100%; border-collapse:collapse; }
+		/* Current hours bubble (larger, solid background) */
+		.hours-bubble { display:inline-block; background:#ffffff; padding:10px 16px; border-radius:999px; border:1px solid #e6eef6; font-weight:700; color:#0f172a; font-size:15px; box-shadow:0 8px 22px rgba(2,6,23,0.05); }
+		.selected-info { text-align:center; margin-bottom:10px; }
+		.selected-info.outside-info { position:absolute; right:40px; top:-40px; width:auto; background:transparent; display:flex; align-items:center; justify-content:flex-end; z-index:1100; }
+		.selected-info.outside-info .hours-bubble { display:block; margin:0; padding:8px 14px; font-size:14px; background:#fff; border-radius:999px; border:1px solid #e6eef6; box-shadow:0 8px 24px rgba(2,6,23,0.06); }
+		@media (max-width:1200px) {
+			.selected-info.outside-info { display:none; }
+		}
+		/* Bottom equipment selector styling */
+		#equipmentRibbon { transition:all .18s ease; }
+		.equipment-chip { padding:10px 14px; border-radius:999px; border:1px solid rgba(226,232,240,0.9); background:#f8fafc; cursor:pointer; font-size:14px; box-shadow:0 6px 18px rgba(2,6,23,0.05); color:#0f172a; transition:all .15s ease; }
+		.equipment-chip:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
+		.equipment-chip.is-selected { background:#2563eb; color:#fff; border-color:#1e40af; transform:translateY(-6px); box-shadow:0 14px 34px rgba(37,99,235,0.22); }
+		.equipment-chip.is-selected:hover { transform:translateY(-6px); }
+
+		/* Parts action button styles (no gradients) */
+		#showAddPartBtn { background:#111827; color:#fff; border:none; padding:8px 12px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+		#showAddPartBtn:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
+		#changeFluidBtn { background:#111827; color:#fff; border:none; padding:8px 12px; border-radius:8px; box-shadow:0 6px 18px rgba(2,6,23,0.06); cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+		#changeFluidBtn:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
+		/* smaller action button for table rows */
+		.parts-action-btn { background:#f3f4f6; color:#0f172a; border:1px solid #e6eef6; padding:6px 10px; border-radius:6px; font-size:13px; cursor:pointer; box-shadow:none; transition:background .12s ease, transform .12s ease; }
+		.parts-action-btn:hover { background:#e6eef6; transform:translateY(-2px); }
+		/* primary save buttons inside modals */
+		#addModal .btn, #editModal .btn, #submitAddPart, #submitEditPartBtn { background:#0f172a; color:#fff; border:none; box-shadow:0 8px 24px rgba(2,6,23,0.06); }
+		#addModal .btn:hover, #editModal .btn:hover { transform:translateY(-3px); }
+		#addModal .btn.btn-ghost, #editModal .btn.btn-ghost { background:#fff !important; color:#0f172a !important; border:1px solid #e6eef6 !important; }
+
+		.parts-delete-btn { background:#ef4444; color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+		.parts-delete-btn:hover { transform:translateY(-2px); }
+
+			/* Restore original table row styling: collapsed tables and consistent cell padding */
+			.oil-status-panel table, #partsTable, #fluidsTable { border-collapse: collapse !important; border-spacing: 0; }
+			/* Ensure lower table cells align left */
+			#fluidsTable th, #fluidsTable td { text-align: left; }
+
+			/* Alerts above fluids table */
+			#fluidsAlerts .fluid-alert { padding:10px 14px; border-radius:8px; margin-bottom:8px; font-weight:600; }
+			#fluidsAlerts .fluid-alert.warn { background:linear-gradient(90deg,#fff7ed,#fffaf0); color:#92400e; border:1px solid #fcd34d; }
+			#fluidsAlerts .fluid-alert.urgent { background:linear-gradient(90deg,#fff1f2,#fff5f6); color:#7f1d1d; border:1px solid #f87171; }
+			.oil-status-panel tbody tr { background: transparent; }
+			.oil-status-panel tbody td { background: transparent; border-radius: 0; padding:10px 12px; box-shadow: none; }
+			.oil-status-panel tbody td:first-child { padding-left:12px; }
+			.oil-status-panel tbody td:last-child { padding-right:12px; }
+
+			/* Horizontal separator between panels: thicker, subtle gradient and shadow */
+			.panel-separator {
+				height:8px;
+				background: linear-gradient(90deg, rgba(230,236,243,1) 0%, rgba(233,237,242,0.7) 50%, rgba(230,236,243,1) 100%);
+				border-radius:6px;
+				margin:20px 0;
+				box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 18px rgba(2,6,23,0.03);
+			}

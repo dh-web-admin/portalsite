@@ -183,59 +183,39 @@ function role_has($cap) {
  *   role_page_permissions  - per-role access/edit defaults.
  *
  * Per-user rows in user_page_permissions still override both, exactly as before.
- * The legacy arrays below survive only as the one-time seed for a database that
- * has never had these tables, and as a fallback when there is no connection.
+ * The functions below only run as the one-time seed for a database that has
+ * never had these tables, and as a fallback when there is no connection; both
+ * cases now read config/pages.php (key, label, default roles) instead of
+ * holding that data here directly, so it's declared once instead of here +
+ * pages/dashboard/view.php + admin/permissions.php's JS.
  */
 
+/** config/pages.php, loaded once per request. */
+function portal_pages_manifest(): array {
+    static $manifest = null;
+    if ($manifest === null) {
+        $manifest = require __DIR__ . '/../config/pages.php';
+    }
+    return $manifest;
+}
+
 function portal_legacy_pages(): array {
-    return [
-        'admin_panel',
-        'equipments',
-        'client_profile',
-        'Bid_tracking',
-        'scheduling',
-        'engineering',
-        'employee_information',
-        'for_sale',
-        'project_checklist',
-        'forms',
-        'company_policies',
-        'sops',
-        'maps',
-    ];
+    return array_keys(portal_pages_manifest());
 }
 
 function portal_legacy_allowed_pages_for_role(string $role): array {
-    $allWithAdminPanel = portal_legacy_pages();
-    $all = array_values(array_diff($allWithAdminPanel, ['admin_panel']));
-    switch ($role) {
-        case 'developer':
-            // Developers have full access in Employee Portal (dev tooling/God mode)
-            return $allWithAdminPanel;
-        case 'guest':
-            // Guests see no tiles/pages by default
-            return [];
-        case 'data_entry':
-            // Data-entry users can only access maps
-            return ['maps'];
-        case 'admin':
-        case 'projectmanager':
-        case 'estimator':
-        case 'accounting':
-            return $allWithAdminPanel;
-        case 'superintendent':
-            return array_values(array_diff($all, ['Bid_tracking']));
-        case 'foreman':
-            return array_values(array_diff($all, ['Bid_tracking','maps','engineering']));
-        case 'mechanic':
-            return array_values(array_diff($all, ['Bid_tracking','maps','engineering','forms','project_checklist']));
-        case 'operator':
-        case 'laborer':
-            return ['employee_information','company_policies','sops','client_profile'];
-        default:
-            // Unknown role: safest minimal access
-            return ['employee_information'];
+    // Unknown role: safest minimal access (mirrors the manifest-less default
+    // this replaced).
+    if (!in_array($role, portal_all_roles(), true)) {
+        return ['employee_information'];
     }
+    $out = [];
+    foreach (portal_pages_manifest() as $pageKey => $def) {
+        if (in_array($role, $def['roles'] ?? [], true)) {
+            $out[] = $pageKey;
+        }
+    }
+    return $out;
 }
 
 /** Every role the portal assigns, used when seeding role defaults. */
@@ -247,8 +227,14 @@ function portal_all_roles(): array {
     ];
 }
 
-/** "client_profile" -> "Client Profile" (mirrors prettyLabel() in the admin UI). */
+/** "client_profile" -> "Client Profile", from the manifest when known. */
 function portal_page_label(string $pageKey): string {
+    $manifest = portal_pages_manifest();
+    if (isset($manifest[$pageKey]['label'])) {
+        return $manifest[$pageKey]['label'];
+    }
+    // Unknown key (registered by access_gate.php but never added to the
+    // manifest): fall back to the old algorithmic guess.
     return ucwords(trim(str_replace(['_', '-'], ' ', $pageKey)));
 }
 

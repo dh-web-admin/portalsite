@@ -1,31 +1,14 @@
 <?php
-require_once __DIR__ . '/../session_init.php';
+/**
+ * Register New User — admin-only, and step-up re-authenticated.
+ *
+ * access_gate.php already gates every /admin/* request on 'admin_panel'
+ * access, so the login and admin_panel checks the original had here are
+ * gone. require_reauth() stays: a stricter, separate check access_gate does
+ * not perform.
+ */
+require_once __DIR__ . '/../src/bootstrap.php';
 
-// Check if user is logged in and is admin
-if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
-
-require_once '../config/config.php';
-require_once __DIR__ . '/../partials/permissions.php';
-
-// Get admin information
-$email = $_SESSION['email'];
-$stmt = $conn->prepare("SELECT role FROM users WHERE email = ? LIMIT 1");
-$stmt->bind_param('s', $email);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
-$stmt->close();
-
-// Determine role and require Admin Panel access
-$role = (string)($user['role'] ?? 'laborer');
-if (!function_exists('can_access') || !can_access((string)$role, 'admin_panel')) {
-    header('Location: ../pages/dashboard/');
-    exit();
-}
-
-// Sensitive area: require a fresh password confirmation.
 require_once __DIR__ . '/../partials/reauth.php';
 require_reauth();
 
@@ -73,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Verify the requested role exists in the DB ENUM to avoid silent truncation
         if (empty($error)) {
-            $colRes = $conn->query("SHOW COLUMNS FROM users LIKE 'role'");
+            $colRes = db()->query("SHOW COLUMNS FROM users LIKE 'role'");
             if ($colRes) {
                 $col = $colRes->fetch_assoc();
                 if (isset($col['Type']) && preg_match("/^enum\\((.*)\\)$/i", $col['Type'], $m)) {
@@ -94,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$non_user) {
             // Check if email already exists (use prepared statement)
             $check_sql = "SELECT id FROM users WHERE email = ? LIMIT 1";
-            $check_stmt = $conn->prepare($check_sql);
+            $check_stmt = db()->prepare($check_sql);
             $check_stmt->bind_param('s', $email_input);
             try {
                 $check_stmt->execute();
@@ -115,13 +98,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Provide an explicit empty string for password (rather than NULL)
                 // so strict NOT NULL columns accept the insert.
                 $sql = "INSERT INTO users (name, role, password) VALUES (?, ?, '')";
-                $stmt = $conn->prepare($sql);
+                $stmt = db()->prepare($sql);
                 $stmt->bind_param("ss", $name, $role);
             } else {
                 // Insert new user with hashed password
                 $hashed_password = password_hash($password_input, PASSWORD_DEFAULT);
                 $sql = "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)";
-                $stmt = $conn->prepare($sql);
+                $stmt = db()->prepare($sql);
                 $stmt->bind_param("ssss", $name, $email_input, $hashed_password, $role);
             }
 
@@ -143,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Use the same mail helper used by the daily bid notifications (Mailjet/PHPMailer wrapper)
                     try {
                         $to = $email_input;
-                        $creator = (isset($_SESSION['name']) && $_SESSION['name']) ? $_SESSION['name'] : (isset($_SESSION['email']) ? $_SESSION['email'] : 'Admin');
+                        $creator = current_name();
                         $subject = 'Your DarkHorse account';
                         $plainPassword = $password_input;
 
@@ -189,8 +172,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 function sendMail($to, $subject, $text, $html) {
                                     $headers = "MIME-Version: 1.0\r\n" .
                                         "Content-type:text/html;charset=UTF-8\r\n";
-                                    $from = isset($_SESSION['email']) && $_SESSION['email'] ? $_SESSION['email'] : 'no-reply@darkhorsespreader.com';
-                                    $headers .= 'From: ' . (isset($_SESSION['name'])?$_SESSION['name']:'Admin') . " <" . $from . ">\r\n";
+                                    $from = current_email() ?? 'no-reply@darkhorsespreader.com';
+                                    $headers .= 'From: ' . current_name() . " <" . $from . ">\r\n";
                                     $sent = @mail($to, $subject, $html, $headers);
                                     return $sent ? ['success'=>true] : ['success'=>false,'error'=>'php-mail-failed'];
                                 }
@@ -216,46 +199,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             } else {
-                $error = "Error registering user: " . $conn->error;
+                $error = "Error registering user: " . db()->error;
             }
         }
         if (isset($check_stmt) && $check_stmt) $check_stmt->close();
     }
 }
+
+portal_start(__DIR__, [
+    'title' => 'Register New User',
+    'css'   => ['/assets/css/register-user.css'],
+]);
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register New User</title>
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/admin-layout.css">
-    <link rel="stylesheet" href="../assets/css/register-user.css">
-    
-</head>
-<body class="admin-page">
-    <div class="admin-container">
-    <?php include __DIR__ . '/../partials/portalheader.php'; ?>
-    
-  
-
-        <div class="admin-layout">
-            <?php include __DIR__ . '/../partials/sidebar.php'; ?>
-
-            <main class="content-area">
                 <div class="register-container">
                     <h1>Register New User</h1>
                     <div class="non-user-top" style="margin:18px 0 6px 0;padding:12px 14px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;text-align:center;font-weight:600;">
                         <label style="cursor:pointer;"><input type="checkbox" id="nonUserTopCheckbox" <?php echo (!empty($old['non_user']) || (isset($_POST['non_user_employee']) && $_POST['non_user_employee'])) ? 'checked' : ''; ?> style="margin-right:8px;transform:scale(1.05);"> Non-user employee (no login)</label>
                         <div class="hint" style="font-weight:400;margin-top:6px;">If checked, no email or password is required; only name and role will be saved.</div>
                     </div>
-                    
+
                     <?php if (isset($error)): ?>
                         <div class="error"><?php echo $error; ?></div>
                     <?php endif; ?>
-                    
+
                     <?php if (isset($success)): ?>
                         <div class="success" id="successMsg"><?php echo $success; ?></div>
                     <?php endif; ?>
@@ -306,20 +272,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button type="submit" id="submitBtn" class="add-user-btn">Register User</button>
                     </form>
                 </div>
-            </main>
-        </div>
-    </div>
     <script>
     (function(){
-        // Toggle users sub-nav
-        var usersToggle = document.getElementById('usersToggle');
-        var usersGroup = document.getElementById('usersGroup');
-        if (usersToggle && usersGroup) {
-            usersToggle.addEventListener('click', function(){
-                usersGroup.classList.toggle('open');
-            });
-        }
-
         // Client-side validation and password toggle keep working below
         var form = document.getElementById('registerForm');
         var email = document.getElementById('email');
@@ -448,5 +402,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         });
     })();
     </script>
-</body>
-</html>
+<?php
+portal_end();

@@ -1,65 +1,50 @@
 <?php
-require_once __DIR__ . '/../session_init.php';
-require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../partials/permissions.php';
+/**
+ * Permissions editor — shared by admin/role_permissions.php and
+ * admin/employee_permissions.php, which each set $permissionsView and
+ * require this file. Not requested directly: the guard below redirects
+ * anyone who reaches it without that variable set.
+ */
 
-// Auth check
-if (!isset($_SESSION['email'])) {
-    header('Location: ../auth/login.php');
+// Both access pages share the existing authorization checks and permission editor.
+if (!isset($permissionsView) || !in_array($permissionsView, ['role', 'employee'], true)) {
+    header('Location: role_permissions.php');
     exit();
 }
+$permissionsTitle = $permissionsView === 'role' ? 'Role Based Access' : 'Employee Based Access';
 
-// Admin check
-$adminEmail = $_SESSION['email'];
-$stmt = $conn->prepare("SELECT role FROM users WHERE email = ? LIMIT 1");
-$stmt->bind_param('s', $adminEmail);
-$stmt->execute();
-$res = $stmt->get_result();
-if (!$res || $res->num_rows === 0) {
-    header('Location: ../auth/login.php');
-    exit();
-}
-$row = $res->fetch_assoc();
-$actualRole = $row['role'];
-$role = $actualRole;
-$stmt->close();
-
-// Admin Panel access check (role default or per-user override).
-if (!function_exists('can_access') || !can_access((string)$role, 'admin_panel')) {
-    header('Location: ../pages/dashboard/');
-    exit();
-}
+require_once __DIR__ . '/../src/bootstrap.php';
 
 // Sensitive area: require a fresh password confirmation.
 require_once __DIR__ . '/../partials/reauth.php';
 require_reauth();
 
-// Fetch users
-$sql = "SELECT id, name, role FROM users ORDER BY name ASC";
-$result = $conn->query($sql);
-$users = [];
-if ($result) {
-    while ($r = $result->fetch_assoc()) $users[] = $r;
-}
+// Only load the data needed by the selected access page.
+$users = $permissionsView === 'employee'
+    ? db_rows('SELECT id, name, role FROM users ORDER BY name ASC')
+    : [];
 
 $allPages = function_exists('portal_all_pages') ? portal_all_pages() : [];
-$allRoles = function_exists('portal_all_roles') ? portal_all_roles() : [];
+$allRoles = $permissionsView === 'role' && function_exists('portal_all_roles') ? portal_all_roles() : [];
+
+// Authoritative labels from config/pages.php (via portal_page_label()), sent
+// to the JS below so its prettyLabel() only has to guess for a page key
+// that isn't in the manifest yet.
+$pageLabels = [];
+foreach ($allPages as $pk) {
+    $pageLabels[$pk] = function_exists('portal_page_label') ? portal_page_label($pk) : $pk;
+}
 
 // How many pages each role can currently reach, for the summary column.
 $roleAccessCounts = [];
 foreach ($allRoles as $r) {
     $roleAccessCounts[$r] = count(allowed_pages_for_role($r));
 }
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Permissions</title>
-    <link rel="stylesheet" href="../assets/css/base.css">
-    <link rel="stylesheet" href="../assets/css/admin-layout.css">
-    <link rel="stylesheet" href="../assets/css/user-list.css">
+
+portal_start(__DIR__, [
+    'title' => $permissionsTitle . ' | Permissions',
+    'css'   => ['/assets/css/user-list.css'],
+    'head'  => <<<'HTML'
     <style>
         .perm-help {
             color: #64748b;
@@ -506,21 +491,13 @@ foreach ($allRoles as $r) {
             }
         }
     </style>
-</head>
-<body class="admin-page">
-    <div class="admin-container">
-        <?php include __DIR__ . '/../partials/portalheader.php'; ?>
-        <?php // Dev preview mode removed ?>
+HTML,
+]);
+?>
+                    <h1><?php echo htmlspecialchars($permissionsTitle); ?></h1>
 
-        <div class="admin-layout">
-            <?php include __DIR__ . '/../partials/sidebar.php'; ?>
-
-            <main class="content-area">
-                <div class="main-content">
-                    <h1>Permissions Management</h1>
-
-                    <h2 class="perm-section-title">By Role</h2>
-                    <div class="perm-help">Defaults applied to everyone with that role. A per-employee setting below always wins over these.</div>
+                    <?php if ($permissionsView === 'role'): ?>
+                    <div class="perm-help">Set default access for everyone with a role. Settings in <a href="employee_permissions.php">Employee Based Access</a> override these defaults.</div>
 
                     <table class="user-table" id="permRoleTable">
                         <thead>
@@ -548,8 +525,8 @@ foreach ($allRoles as $r) {
                         </tbody>
                     </table>
 
-                    <h2 class="perm-section-title">By Employee</h2>
-                    <div class="perm-help">Control page access and editing privileges for each employee .</div>
+                    <?php else: ?>
+                    <div class="perm-help">Control page access and editing privileges for each employee. These settings override the defaults in <a href="role_permissions.php">Role Based Access</a>.</div>
 
                     <table class="user-table" id="permUserTable">
                         <thead>
@@ -576,6 +553,8 @@ foreach ($allRoles as $r) {
                         <?php endforeach; ?>
                         </tbody>
                     </table>
+
+                    <?php endif; ?>
 
                     <div class="perm-modal" id="permModal" aria-hidden="true">
                         <div class="perm-dialog" role="dialog" aria-modal="true" aria-label="Edit permissions">
@@ -621,17 +600,8 @@ foreach ($allRoles as $r) {
                         </div>
                     </div>
 
-                </div>
-            </main>
-        </div>
-    </div>
-
 <script>
 (function(){
-    var usersToggle = document.getElementById('usersToggle');
-    var usersGroup = document.getElementById('usersGroup');
-    if (usersToggle && usersGroup) usersToggle.addEventListener('click', function(){ usersGroup.classList.toggle('open'); });
-
     var modal = document.getElementById('permModal');
     var closeBtn = document.getElementById('permCloseBtn');
     var cancelBtn = document.getElementById('permCancelBtn');
@@ -675,9 +645,13 @@ foreach ($allRoles as $r) {
     if (adminConfirm) adminConfirm.addEventListener('click', function(e){ if (e.target === adminConfirm) resolveAdminPanelConfirm(false); });
 
     var pageKeys = <?php echo json_encode(array_values($allPages)); ?>;
+    var pageLabels = <?php echo json_encode($pageLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
     function prettyLabel(key) {
         if (!key) return '';
+        if (pageLabels && Object.prototype.hasOwnProperty.call(pageLabels, key)) return pageLabels[key];
+        // Unknown key (registered by access_gate.php but never added to
+        // config/pages.php): guess the same way portal_page_label() does.
         return String(key).replace(/_/g, ' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); });
     }
 
@@ -992,7 +966,8 @@ foreach ($allRoles as $r) {
         });
     }
 
-    document.getElementById('permUserTable').addEventListener('click', function(e){
+    var userTable = document.getElementById('permUserTable');
+    if (userTable) userTable.addEventListener('click', function(e){
         var btn = e.target.closest('.btn-manage-access');
         if (!btn) return;
         var row = btn.closest('tr[data-user-id]');
@@ -1076,8 +1051,5 @@ foreach ($allRoles as $r) {
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) closeModal(); });
 })();
 </script>
-
-<script src="../assets/js/mobile-menu.js"></script>
-<script src="../assets/js/logout-confirm.js"></script>
-</body>
-</html>
+<?php
+portal_end();

@@ -8,64 +8,37 @@
  *     <?php require __DIR__ . '/_section_bottom.php'; ?>
  *
  * Provides in scope for the content: $SECTION_SLUG, $SECTION_TITLE, $role,
- * $hasEditPermission, $conn.
+ * $hasEditPermission.
+ *
+ * No auth block here: partials/access_gate.php already checked login and
+ * can_access($role, 'engineering') before any of this ran — it keys off the
+ * first /pages/<key> segment, so it covers every sub-page in this folder the
+ * same way it covers the hub.
  */
-require_once __DIR__ . '/../../session_init.php';
-
-if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
-    header('Location: /auth/login.php');
-    exit();
-}
-
-require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../src/bootstrap.php';
 require_once __DIR__ . '/_sections.php';
 
 $SECTION_SLUG  = $SECTION_SLUG ?? '';
 $SECTION_TITLE = $ENGINEERING_SECTIONS[$SECTION_SLUG] ?? null;
 
-// Unknown / missing slug -> send back to the hub
+// Unknown / missing slug -> send back to the hub.
 if ($SECTION_TITLE === null) {
-    header('Location: index.php');
+    header('Location: ' . base_url('/pages/engineering/'));
     exit();
 }
 
-// Role for the sidebar
-$email = $_SESSION['email'];
-$stmt = $conn->prepare('SELECT role FROM users WHERE email = ? LIMIT 1');
-$stmt->bind_param('s', $email);
-$stmt->execute();
-$res  = $stmt->get_result();
-$user = $res ? $res->fetch_assoc() : null;
-$role = $user ? $user['role'] : 'laborer';
-$stmt->close();
-
-require_once __DIR__ . '/../../partials/permissions.php';
+$role = current_role() ?? 'laborer';
 $hasEditPermission = can_edit_page('engineering');
+
+portal_start(__DIR__, [
+    'title' => $SECTION_TITLE . ' — Engineering',
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <meta name="theme-color" content="#667eea" />
-  <title><?php echo htmlspecialchars($SECTION_TITLE); ?> — Engineering</title>
-  <link rel="stylesheet" href="../../assets/css/base.css" />
-  <link rel="stylesheet" href="../../assets/css/admin-layout.css" />
-  <link rel="stylesheet" href="../../assets/css/dashboard.css" />
-  <link rel="stylesheet" href="style.css?v=<?php echo @filemtime(__DIR__ . '/style.css'); ?>" />
-</head>
-<body class="admin-page">
-  <div class="admin-container">
-    <?php include __DIR__ . '/../../partials/portalheader.php'; ?>
-    <div class="admin-layout">
-      <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
-      <main class="content-area">
-        <div class="main-content">
           <div class="eng-topbar">
-            <a href="index.php" class="eng-back-btn">&larr; Back</a>
+            <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>" class="eng-back-btn">&larr; Back</a>
             <nav class="eng-breadcrumb">
-              <a href="index.php">Engineering</a>
+              <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
               <span aria-hidden="true">/</span>
-              <span class="current"><?php echo htmlspecialchars($SECTION_TITLE); ?></span>
+              <span class="current"><?= htmlspecialchars($SECTION_TITLE, ENT_QUOTES, 'UTF-8') ?></span>
             </nav>
           </div>

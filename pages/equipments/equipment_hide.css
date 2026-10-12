@@ -1,0 +1,4 @@
+.admin-only, .edit-filter-btn, .edit-dimension-btn, .edit-tire-btn, .upload-btn, #uploadImagesBtn, .editEquipmentBtn, .delete-equipment, .uploadFilterBtn, .add-equipment-btn,
+button[name="save_changes"], button[name="delete_equipment"], #saveNewIssue, #saveEditIssue, #deleteEditIssue {
+    display: none !important;
+}

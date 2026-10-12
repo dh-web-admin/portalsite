@@ -48,7 +48,7 @@ if ($adminLayoutCssMtime === false) {
         <div class="sub-nav">
             <a href="<?php echo htmlspecialchars(base_url('/admin/register_new.php')); ?>" class="nav-btn">Add User</a>
             <a href="<?php echo htmlspecialchars(base_url('/admin/user_list.php')); ?>" class="nav-btn">List Users</a>
-            <a href="<?php echo htmlspecialchars(base_url('/admin/permissions.php')); ?>" class="nav-btn">Permissions</a>
+            <?php include __DIR__ . '/permissions_nav.php'; ?>
         </div>
     </div>
     

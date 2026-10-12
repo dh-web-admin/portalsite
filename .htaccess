@@ -12,6 +12,14 @@ RewriteRule ^(PortalSite/)?uploads/ - [L]
 RewriteRule ^uploads/(.*)$ /portalsite/uploads/$1 [L,PT]
 RewriteRule ^PortalSite/uploads/(.*)$ /portalsite/uploads/$1 [L,PT]
 
+# Application internals — required by PHP, never requested by a browser.
+# src/ holds the shared bootstrap and helpers; layouts/ holds the page shell.
+RewriteRule ^(PortalSite/)?(src|layouts)/ - [F,L]
+
+# Pages migrated to the shared layout are named view.php; the rest are still
+# index.php. Listing both keeps every /pages/<key>/ URL working either way.
+DirectoryIndex view.php index.php
+
 # Don't rewrite files or directories
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

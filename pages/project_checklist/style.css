@@ -4,3 +4,85 @@
 /* Base styles, admin layout, and dashboard styles are inherited from parent CSS files */
 
 /* Add any project checklist specific overrides or additional styles here */
+
+/* Field Assignment modal and assignment-row header styles (extracted from inline <style>). */
+.content-area{padding-top:0}
+    /* Field Assignment modal styles */
+    #fieldAssignModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.45); align-items:center; justify-content:center; z-index:6000; padding:24px; }
+    #fieldAssignModal .modal-panel { background:#fff; border-radius:12px; padding:20px; max-width:980px; width:100%; max-height:86vh; overflow:hidden; box-shadow:0 20px 50px rgba(2,6,23,0.18); border:1px solid rgba(15,23,42,0.04); }
+    #fieldAssignModal .modal-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:6px; border-bottom:1px solid #eef2f7; }
+    #fieldAssignModal .modal-title { font-weight:700; color:#0f172a; font-size:18px; }
+    #fieldAssignModal .modal-close { background:transparent; border:0; font-size:18px; cursor:pointer; color:#475569; padding:6px; border-radius:8px; }
+    #fieldAssignModal .modal-close:hover { background:#f8fafc; }
+    #fieldAssignModal .modal-body { padding:14px 0; overflow:auto; max-height:64vh; }
+    #fieldAssignTable { width:100%; border-collapse:separate; border-spacing:0 8px; }
+    #fieldAssignTable thead th { text-align:left; padding:10px 12px; font-weight:700; color:#0f172a; border-bottom:none; background:transparent; }
+    #fieldAssignTable tbody tr { background:#ffffff; }
+    #fieldAssignTable tbody tr td { padding:10px 12px; vertical-align:middle; border-bottom:none; }
+    #fieldAssignTable tbody tr td:first-child { color:#0f172a; font-weight:500; }
+    .select-assignee { width:100%; padding:8px 10px; border:1px solid #e6eaf0; border-radius:8px; background:#fff; color:#0f172a; }
+    #fieldAssignModal .modal-actions { display:flex; justify-content:flex-end; gap:10px; padding-top:12px; border-top:1px solid #f1f5f9; margin-top:8px; }
+    #saveFieldAssign { background:#10b981; color:#fff; border:0; padding:8px 14px; border-radius:8px; box-shadow:0 8px 24px rgba(16,185,129,0.14); cursor:pointer; }
+    #cancelFieldAssign { background:#fff; color:#0f172a; border:1px solid #e6eaf0; padding:8px 14px; border-radius:8px; cursor:pointer; }
+    #cancelFieldAssign.cancel-red { background:#ef4444; color:#fff; border:0; box-shadow:0 8px 18px rgba(239,68,68,0.12); }
+    @media (max-width:720px){ #fieldAssignModal .modal-panel{ max-width:100%; padding:14px; } #fieldAssignTable thead th{ font-size:14px; } }
+    /* Make the Field Assignment toolbar button bluish (plain color) without altering other button styles */
+    #fieldAssignBtn { background-color: #2563eb; color: #ffffff; border: 0; padding:8px 12px; border-radius:8px; box-shadow: 0 8px 20px rgba(37,99,235,0.12); cursor:pointer; }
+    #fieldAssignBtn:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .project-table thead tr.assignments-row th {
+      background: #f8fafc;
+      border-bottom: none;
+      border-right: none;
+      color: transparent;
+      padding: 6px 8px;
+      height: 44px;
+      white-space: normal;
+      vertical-align: middle;
+      /* Make the assignments header sticky */
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .project-table thead tr.assignments-row th .assignment-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border: none;
+    }
+    .project-table thead tr.assignments-row th .assignment-chip.empty {
+      background: transparent;
+      border: none;
+      color: transparent;
+      box-shadow: none;
+    }
+    /* Ensure the left-most assignment label (above Project Name) appears white */
+    .project-table thead tr.assignments-row th:first-child .assignment-chip {
+      color: #ffffff !important;
+    }
+    /* Separator row between assignment chips and header titles */
+    .project-table thead tr.assignments-separator th { padding: 1px 1px; background: transparent; border: none; }
+    .project-table thead tr.assignments-separator th .header-separator {
+      height: 1px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(192, 192, 192, 0.45));
+      box-shadow: none;
+      margin: 1px 0 1px 0;
+      width: 100%;
+    }
+    /* When the assignments row is present, push the main header down so both remain visible */
+    .project-table thead tr.header-with-assignments th {
+      position: sticky;
+      top: 44px; /* height of assignments row */
+      z-index: 20;
+    }

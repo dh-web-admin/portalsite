@@ -1,0 +1,61 @@
+/* Client Profile — directory table, search/filter, and the add/edit/view
+   client modals. */
+		/* Match header alignment with other admin pages (see bid_tracking). */
+		#viewClientModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.6); z-index:9999; width:100vw; height:100vh; left:0; top:0; }
+		#viewClientModal .modal-shell { position:fixed; inset:0; background:#f8fafc; display:flex; flex-direction:column; width:100vw; height:100vh; }
+		#viewClientModal .modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid #e2e8f0; background:#fff; flex-shrink:0; }
+		#viewClientModal .modal-body { flex:1; overflow:auto; padding:24px; background:#f8fafc; width:100%; }
+		#addClientModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.6); z-index:2000; width:100vw; height:100vh; left:0; top:0; }
+		#addClientModal .modal-shell { position:fixed; inset:0; background:#f8fafc; display:flex; flex-direction:column; width:100vw; height:100vh; }
+		#addClientModal .modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid #e2e8f0; background:#fff; flex-shrink:0; }
+		#addClientModal .modal-body { flex:1; overflow:auto; padding:24px; background:#f8fafc; width:100%; }
+		#addClientModal .modal-actions { display:flex; align-items:center; gap:10px; }
+		#addClientModal .modal-close { background:transparent; border:none; font-size:28px; line-height:1; cursor:pointer; color:#64748b; }
+		#editClientModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.6); z-index:2000; width:100vw; height:100vh; left:0; top:0; }
+		#editClientModal .modal-shell { position:fixed; inset:0; background:#f8fafc; display:flex; flex-direction:column; width:100vw; height:100vh; }
+		#editClientModal .modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid #e2e8f0; background:#fff; flex-shrink:0; }
+		#editClientModal .modal-body { flex:1; overflow:auto; padding:24px; background:#f8fafc; width:100%; }
+		#editClientModal .modal-actions { display:flex; align-items:center; gap:10px; }
+		#editClientModal .modal-close { background:transparent; border:none; font-size:28px; line-height:1; cursor:pointer; color:#64748b; }
+		.search-container { position: relative; width: 500px; max-width: 100%; }
+		#clientSearchSuggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #cbd5e1; border-top: none; border-radius: 0 0 8px 8px; max-height: 300px; overflow-y: auto; display: none; z-index: 1000; box-shadow: 0 4px 12px rgba(2,6,23,0.1); }
+		#clientSearchSuggestions .suggestion-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f0f1f3; }
+		#clientSearchSuggestions .suggestion-item:hover { background: #f8fafc; }
+		#clientSearchSuggestions .suggestion-item.highlight { background: #eff6ff; color: #0c63e4; font-weight: 600; }
+		.hidden-row { display: none !important; }
+		.type-suggestions { position: relative; }
+		.type-suggestions-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; max-height: 220px; overflow-y: auto; display: none; z-index: 1200; box-shadow: 0 4px 12px rgba(2,6,23,0.1); }
+		.type-suggestions-list .type-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f0f1f3; font-size: 13px; color: #0f172a; }
+		.type-suggestions-list .type-item:last-child { border-bottom: none; }
+		.type-suggestions-list .type-item:hover { background: #f8fafc; }
+		.type-suggestions-list .type-item.is-active { background: #eff6ff; color: #0c63e4; font-weight: 600; }
+		.type-suggestions-list .type-empty { padding: 8px 12px; color: #94a3b8; font-size: 13px; }
+		/* Left-align table headers and cells */
+		table thead th,
+		table tbody td { text-align: left; }
+		/* Hide Client Type (first column) and Website (last column) */
+		table thead th:first-child,
+		table tbody td:first-child,
+		table thead th:last-child,
+		table tbody td:last-child { display: none; }
+		/* Toast message */
+		#clientToast {
+			position: fixed;
+			top: 24px;
+			right: 24px;
+			min-width: 220px;
+			max-width: 420px;
+			background: #f1f5f9;
+			color: #0f172a;
+			padding: 12px 14px;
+			border-radius: 8px;
+			box-shadow: 0 12px 30px rgba(2,6,23,0.08);
+			display: none;
+			align-items: center;
+			gap: 10px;
+			z-index: 6000;
+			border: 1px solid rgba(15,23,42,0.06);
+		}
+		#clientToast.warn { background: #fef3c7; color: #92400e; border-color: rgba(146,64,14,0.12); }
+		#clientToast .msg { flex: 1; font-weight: 700; }
+		#clientToast .close { background: transparent; border: 0; color: rgba(15,23,42,0.7); cursor: pointer; font-weight: 700; padding: 6px; border-radius: 6px; }

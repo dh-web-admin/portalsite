@@ -1,0 +1,309 @@
+/* Equipments — fleet table, modals and the mid-list "add more" upload button. */
+		/* Add Equipment button: keep original pill shape, only change color and add small + icon */
+		#newEquipmentBtn.equipment-btn--green, .equipment-btn--green {
+			background: #0f8a5f !important;
+			color: #fff !important;
+			border-radius: 999px !important;
+			box-shadow: 0 4px 16px rgba(15,138,95,0.10);
+			padding: 10px 22px;
+		}
+		#newEquipmentBtn.equipment-btn--green:hover, .equipment-btn--green:hover {
+			background: #0b6f49 !important;
+		}
+		/* Minimal icon styling only */
+		#newEquipmentBtn .btn-icon { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; background:rgba(255,255,255,0.12); color:#fff; border-radius:6px; font-size:14px; }
+		
+		/* Equipment number cell with edit icon */
+		.equipment-number-cell {
+			position: relative;
+			display: flex;
+			width: 100%;
+			align-items: center;
+			gap: 8px;
+		}
+		
+		.equipment-edit-icon {
+			opacity: 0;
+			transition: opacity 0.2s, transform 0.2s;
+			cursor: pointer;
+			font-size: 16px;
+			color: #667eea;
+			padding: 4px;
+			border-radius: 4px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			margin-left: auto;
+		}
+		
+		.equipment-number-cell:hover .equipment-edit-icon {
+			opacity: 1;
+		}
+		.equipment-hours { cursor: pointer; }
+		.equipment-hours-cell, .equipment-inline-cell { position: relative; display: flex; width: 100%; align-items: center; gap: 8px; }
+		.hours-edit-icon, .cell-edit-icon { opacity: 0; transition: opacity 0.2s, transform 0.2s; cursor: pointer; font-size: 12px; color: #667eea; padding: 4px 6px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(102, 126, 234, 0.4); background: rgba(102, 126, 234, 0.08); }
+		.hours-edit-icon, .cell-edit-icon { margin-left: auto; }
+		.equipment-hours-cell:hover .hours-edit-icon, .equipment-inline-cell:hover .cell-edit-icon { opacity: 1; }
+		.hours-edit-icon:hover, .cell-edit-icon:hover { background: rgba(102, 126, 234, 0.18); transform: scale(1.05); }
+		.warranty-cell { position: relative; display: inline-flex; align-items: center; gap: 10px; padding-right: 58px; }
+		.warranty-add-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; cursor: pointer; font-size: 12px; color: #2563eb; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(37, 99, 235, 0.35); background: rgba(37, 99, 235, 0.08); font-weight: 700; }
+		.warranty-cell:hover .warranty-add-btn { opacity: 1; pointer-events: auto; }
+		.warranty-add-btn:hover { background: rgba(37, 99, 235, 0.16); transform: translateY(-50%) scale(1.03); }
+
+		/* Placeholder and inline add button for oil / filter when empty */
+		.oil-placeholder, .filter-placeholder { display:inline-flex; align-items:center; gap:8px; }
+		.oil-placeholder .add-oil-btn, .filter-placeholder .add-filter-btn { display:none; }
+		.oil-placeholder:hover .add-oil-btn, .filter-placeholder:hover .add-filter-btn { display:inline-block; }
+		.add-oil-btn, .add-filter-btn {
+			background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+		}
+
+		/* Center the last five status columns */
+		.engine-cell, .oil-cell, .airfilters-cell, .tires-cell, .warranty-col { text-align: center; vertical-align: middle; }
+		.engine-cell img, .oil-cell img, .airfilters-cell img, .tires-cell img, .warranty-col img { display: inline-block; margin: 0 auto; }
+
+		/* Type / Location modals */
+		.type-modal__dialog, .location-modal__dialog { max-width: 420px; }
+		.type-modal__header { background: #2563eb; }
+		.location-modal__header { background: #0ea5e9; }
+		.inline-modal__form { padding: 24px 28px; }
+		.inline-modal__grid { display: flex; flex-direction: column; gap: 14px; }
+		
+		.equipment-edit-icon:hover {
+			background: rgba(102, 126, 234, 0.1);
+			transform: scale(1.1);
+		}
+
+		/* Hours quick-edit modal */
+		.hours-modal__dialog { max-width: 420px; }
+		.hours-modal__header { background: #475569; }
+		.hours-modal__form { padding: 24px 28px; }
+		.hours-modal__grid { display: flex; flex-direction: column; gap: 14px; }
+		
+		/* Fix modal overlay and dialog clickability */
+		.equipment-modal {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100vw;
+			height: 100vh;
+			background: rgba(0,0,0,0.5);
+			z-index: 9999 !important;
+			pointer-events: auto !important;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+		}
+		.equipment-modal.is-open {
+			display: flex;
+		}
+		.equipment-modal__dialog {
+			background: white;
+			border-radius: 16px;
+			box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+			z-index: 10000 !important;
+			pointer-events: auto;
+			width: 100%;
+			max-width: 900px;
+			max-height: 90vh;
+			overflow-y: auto;
+			animation: slideUp 0.3s ease-out;
+		}
+		@keyframes slideUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+		.equipment-modal__header {
+			padding: 24px 32px;
+			border-bottom: 1px solid #e5e7eb;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			background: #22c55e;
+			color: white;
+			border-radius: 16px 16px 0 0;
+		}
+		.equipment-modal__header--edit {
+			background: #667eea;
+		}
+		.equipment-modal__title {
+			margin: 0;
+			font-size: 24px;
+			font-weight: 600;
+		}
+		.equipment-icon-btn {
+			background: rgba(255,255,255,0.2);
+			border: none;
+			color: white;
+			font-size: 28px;
+			width: 36px;
+			height: 36px;
+			border-radius: 8px;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: all 0.2s;
+			line-height: 1;
+		}
+		.equipment-icon-btn:hover {
+			background: rgba(255,255,255,0.3);
+			transform: scale(1.1);
+		}
+		.equipment-form {
+			padding: 32px;
+		}
+		.equipment-form__grid {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 24px;
+			margin-bottom: 32px;
+		}
+		.equipment-form__field {
+			display: flex;
+			flex-direction: column;
+		}
+		.equipment-form__field label {
+			font-weight: 600;
+			margin-bottom: 8px;
+			color: #374151;
+			font-size: 14px;
+		}
+		.equipment-form__field input,
+		.equipment-form__field select {
+			padding: 12px 16px;
+			border: 2px solid #e5e7eb;
+			border-radius: 8px;
+			font-size: 15px;
+			transition: all 0.2s;
+			background: white;
+		}
+		.equipment-form__field input:focus,
+		.equipment-form__field select:focus {
+			outline: none;
+			border-color: #667eea;
+			box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+		}
+		.equipment-form__actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: 12px;
+			padding-top: 24px;
+			border-top: 1px solid #e5e7eb;
+		}
+		.equipment-btn {
+			padding: 12px 32px;
+			border-radius: 8px;
+			font-weight: 600;
+			font-size: 15px;
+			cursor: pointer;
+			transition: all 0.2s;
+			border: none;
+		}
+		.equipment-btn:not(.equipment-btn--secondary):not(.equipment-btn--green) {
+			background: #667eea;
+			color: white;
+		}
+		.equipment-btn:not(.equipment-btn--secondary):not(.equipment-btn--green):hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+		}
+		.equipment-btn--secondary {
+			background: #f3f4f6;
+			color: #6b7280;
+		}
+		.equipment-btn--secondary:hover {
+			background: #e5e7eb;
+		}
+		.equipment-form__error {
+			background: #fee;
+			border: 1px solid #fcc;
+			color: #c33;
+			padding: 12px 16px;
+			border-radius: 8px;
+			margin-top: 16px;
+		}
+		.equipment-topbar {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: 18px;
+			margin-bottom: 18px;
+		}
+		.main-content {
+			margin-top: 80px;
+		}
+		.equipment-table {
+			background: #b0b3b8;
+			margin-left: 10px;
+			margin-right: 10px;
+			width: auto;
+			min-width: 1200px;
+			max-width: none;
+		}
+		.table-container {
+			display: flex;
+			justify-content: center;
+		}
+		.equipment-row--green,
+		.equipment-row--yellow,
+		.equipment-table tbody tr,
+		.equipment-table tr,
+		.equipment-table tr:nth-child(even),
+		.equipment-table tr:nth-child(odd),
+		.equipment-table tbody tr:hover,
+		.equipment-table tr:hover,
+		.equipment-table td,
+		.equipment-table th {
+			background-color: #e0e1e3 !important;
+		}
+		.equipment-row--red {
+			background-color: #ffe6e6 !important;
+		}
+		/* Stronger specificity to override all other color rules */
+		.equipment-table .equipment-row--font-red td,
+		.equipment-table .equipment-row--font-red a,
+		.equipment-table .equipment-row--font-red span,
+		.equipment-table .equipment-row--font-red {
+			color: #e53935 !important;
+		}
+		.equipment-table .equipment-row--font-red * {
+			color: #e53935 !important;
+		}
+	.add-more-btn {
+		cursor: pointer;
+		display: inline-block;
+		margin-bottom: 6px;
+		padding: 7px 18px;
+		background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+		color: #fff;
+		font-weight: 600;
+		border-radius: 22px;
+		border: none;
+		font-size: 1rem;
+		box-shadow: 0 2px 8px #0001;
+		transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+		position: relative;
+		outline: none;
+		text-align: center;
+		width: auto;
+		min-width: 110px;
+		max-width: 220px;
+	}
+	.add-more-btn:hover, .add-more-btn:focus {
+		background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+		box-shadow: 0 4px 16px #0002;
+		transform: translateY(-2px) scale(1.04);
+		color: #fff;
+		text-decoration: none;
+	}
+	.add-more-btn input[type="file"] {
+		display: none;
+	}

@@ -194,3 +194,75 @@
   word-break: break-word;
 }
 
+
+/* Supplier details box, legend, color picker popover, and modal styling (extracted from inline <style>). */
+    /* Supplier details polished styles */
+    .supplier-details-container {
+      width: 560px;
+      min-height: 56px;
+      padding: 22px 14px 14px 14px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #334155;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.08);
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+      line-height: 1.2;
+    }
+    .supplier-details-left { flex: 1; }
+    .supplier-grid { display:grid; grid-template-columns: 110px 1fr 110px 1fr; column-gap:10px; row-gap:6px; }
+    .supplier-name { grid-column: 1 / 3; font-weight:700; color:#059669; font-size:14px; }
+    .supplier-contact { grid-column: 3 / 5; text-align:right; font-size:12px; color:#475569; }
+    .supplier-label { font-weight:600; color:#64748b; text-align:right; }
+    .supplier-notes { margin-top:8px; font-size:12px; color:#64748b; border-top:1px solid #f1f5f9; padding-top:8px; font-style:italic; }
+    /* Actions bar under ribbon */
+    .supplier-details-stack { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:560px; }
+    /* Actions bar should match the details box width and align left */
+    .supplier-actions-bar { display:flex; justify-content:flex-start; gap:8px; padding:8px 0; width:100%; }
+    /* Keep old class available but make it inert (we now render actions in the bar) */
+    .supplier-buttons { display:flex; }
+    .supplier-buttons > * { display:inline-flex !important; align-items:center !important; justify-content:center !important; white-space:nowrap !important; }
+    .btn-small { padding:6px 10px; border-radius:6px; font-size:12px; color:#fff; border:none; cursor:pointer; box-shadow:0 2px 6px rgba(2,6,23,0.08); display:inline-flex !important; }
+    .btn-edit { background:#667eea; }
+    .btn-directions { background:#06b6d4; text-decoration:none; display:inline-block; text-align:center; }
+    .btn-delete { background:#ef4444; }
+    .supplier-details-placeholder { color:#94a3b8; font-size:13px; padding:6px 0; }
+    .supplier-details-container a { color: #059669; }
+
+    /* Legend active state */
+    .legend-item { cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+    .legend-item.active { background: #e2e8f0; }
+    .legend-item.active .legend-supplier-name { font-weight: 700; }
+
+    /* Slim action buttons (Maps page) */
+    .btn-slim {
+      padding: 8px 12px !important;
+      font-size: 12px !important;
+      font-weight: 700;
+      line-height: 1 !important;
+      border-radius: 10px !important;
+      white-space: nowrap;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Was an inline style="..." on .main-content; scoped here instead since
+       the shared layout owns that element now. */
+    .main-content { display: flex; flex-direction: column; height: 100%; }
+    .color-popover { position:absolute; top:44px; right:0; background:#fff; border:1px solid #e2e8f0; border-radius:12px; width:280px; padding:12px; box-shadow:0 12px 32px rgba(2,6,23,0.18); display:none; z-index:6000; }
+    .color-popover .swatches { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; margin-bottom:10px; }
+    .color-popover .swatch { width:24px; height:24px; border-radius:6px; border:1px solid rgba(15,23,42,0.08); cursor:pointer; }
+    .color-popover .row { display:flex; align-items:center; gap:10px; margin:8px 0; }
+    .color-popover .preview { width:28px; height:28px; border-radius:8px; border:1px solid rgba(15,23,42,0.08); }
+    .color-popover input[type="text"] { flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px; }
+    .color-popover input[type="range"] { width:100%; height:8px; border-radius:999px; outline:none; -webkit-appearance:none; background:linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+    .color-popover .sat { background:linear-gradient(90deg, #bbb, #fff); }
+    .color-popover .light { background:linear-gradient(90deg, #000, #aaa, #fff); }
+    .color-popover .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+    .color-popover .btn { padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; cursor:pointer; font-size:12px; }
+    .color-popover .btn.primary { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }

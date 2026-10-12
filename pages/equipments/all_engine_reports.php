@@ -1,129 +1,15 @@
 <?php
-require_once __DIR__ . '/../../session_init.php';
+/**
+ * All Engine Reports — per-equipment issue/repair history.
+ */
+require_once __DIR__ . '/../../src/bootstrap.php';
 
-// Check if user is logged in
-if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
-    header('Location: /auth/login.php');
-    exit();
-}
-
-require_once __DIR__ . '/../../config/config.php';
-require_once __DIR__ . '/../../partials/permissions.php';
-// Hide edit/mutating UI elements for users without edit permission on this module
-if (!can_edit_page('equipments')) {
-        echo <<<'HTML'
-<style>.admin-only, .edit-filter-btn, .edit-dimension-btn, .edit-tire-btn, .upload-btn, #uploadImagesBtn, .editEquipmentBtn, .delete-equipment, .uploadFilterBtn, .add-equipment-btn { display: none !important; }</style>
-<script>
-(function(){
-    var patterns=[/\bedit\b/i,/\bupload\b/i,/\bdelete\b/i,/\badd\b/i,/\bremove\b/i,/\bsave\b/i];
-    function hideIfMatch(el){
-        var text=(el.innerText||el.value||'').trim();
-        var title=(el.getAttribute && (el.getAttribute('title')||el.getAttribute('aria-label')))||'';
-        if(!text && !title) return;
-        var combined = (text + ' ' + title).trim();
-        for(var i=0;i<patterns.length;i++){ if(patterns[i].test(combined)){ el.style.display='none'; return; } }
-    }
-    document.addEventListener('DOMContentLoaded', function(){
-        var els=document.querySelectorAll('a,button,input[type=button],input[type=submit]');
-        els.forEach(hideIfMatch);
-    });
-})();
-</script>
-HTML;
-}
-
-// Get user role for sidebar
-$email = $_SESSION['email'];
-$roleStmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
-$roleStmt->bind_param('s', $email);
-$roleStmt->execute();
-$roleRes = $roleStmt->get_result();
-$user = $roleRes ? $roleRes->fetch_assoc() : null;
-$role = $user ? $user['role'] : 'laborer';
-$roleStmt->close();
-
-if (!can_access($role, 'equipments')) {
-    header('Location: /pages/dashboard/');
-    exit();
-}
+portal_start(__DIR__, [
+    'title' => 'All Engine Reports',
+    'css'   => ['all_engine_reports.css'],
+    'js'    => ['all_engine_reports.js'],
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-    <meta name="theme-color" content="#667eea" />
-    <title>All Engine Reports</title>
-    <link rel="stylesheet" href="../../assets/css/base.css" />
-    <link rel="stylesheet" href="../../assets/css/admin-layout.css" />
-    <link rel="stylesheet" href="../../assets/css/dashboard.css" />
-    <style>
-    .download-print-btn {
-        padding: 10px 22px 10px 16px;
-        border-radius: 12px;
-        font-weight: 600;
-        font-size: 15px;
-        cursor: pointer;
-        border: none;
-        background: #667eea;
-        color: #fff;
-        margin-right: 18px;
-        transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
-        box-shadow: 0 2px 8px #0001;
-        outline: none;
-        text-align: center;
-        min-width: 140px;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .download-print-btn:last-child { margin-right: 0; }
-    .download-print-btn .icon { font-size:20px; display:inline-block; vertical-align: middle; transition: color 0.18s; }
-    .download-print-btn:active, .download-print-btn.active { background: #667eea !important; color: #fff !important; box-shadow: 0 2px 8px #0001; }
-    .download-print-btn:hover, .download-print-btn:focus {
-        background: #f3f4f6 !important;
-        color: #3b4cca !important;
-        box-shadow: 0 4px 16px #0002;
-        transform: translateY(-2px) scale(1.04);
-        text-decoration: none;
-    }
-    .download-print-btn:hover .icon, .download-print-btn:focus .icon {
-        color: #3b4cca !important;
-        stroke: #3b4cca !important;
-    }
-    @media print { .no-print, .no-print * { display:none !important; } }
-    /* History table styles (match equipment.php) */
-    .equipment-card { background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
-    .equipment-card-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 10px; text-transform: uppercase; }
-    .equipment-history-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .equipment-history-table th { padding: 10px; text-align: left; background: #f8fafc; border-bottom: 2px solid #e5e7eb; font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; }
-    .equipment-history-table td { padding: 10px; border-bottom: 1px solid #eef2f7; }
-    .equipment-edited-copy-badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 0.85em; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; margin-right: 6px; border: 1px solid #93c5fd; vertical-align: middle; }
-    .equipment-history-copy-row { background: #f8fafc; }
-    .equipment-history-original-hidden { display: none; }
-    .equipment-history-edit-cell { padding: 10px !important; width: auto; min-width: 120px; text-align: left; white-space: nowrap; }
-        /* Top scrollbar for wide tables */
-        .history-table-area { overflow-x: auto; }
-        .history-table-scroll-x {
-            overflow-x: scroll !important;
-            width: 100%;
-            margin-bottom: 8px;
-            height: 18px;
-            background: #f3f4f6;
-            border-radius: 8px 8px 0 0;
-        }
-        .history-table-scroll-x::-webkit-scrollbar { height: 12px; }
-        .history-table-scroll-x::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
-        .history-table-scroll-x::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 8px; }
-    </style>
-</head>
-<body class="admin-page">
-    <div class="admin-container">
-        <?php include __DIR__ . '/../../partials/portalheader.php'; ?>
-        <div class="admin-layout">
-            <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
-            <main class="content-area">
-                <div class="main-content">
                     <h1 class="admin-page-title" style="text-align:center;margin-top:6px;margin-bottom:18px;font-size:26px;font-weight:800;">All Engine Reports</h1>
                     <div style="display:flex; gap:24px; align-items:flex-start;">
                         <div style="flex:0 0 320px; max-width:320px;">
@@ -137,7 +23,7 @@ if (!can_access($role, 'equipments')) {
                                     <ul id="equipmentList" style="list-style:none; padding:0; margin:0;">
 <?php
 // Fetch equipments list (oldest first by insertion id)
-$eqStmt = $conn->prepare('SELECT equipment_id, dhss_equipment_number, dhcst_equipment_number, type FROM equipments ORDER BY equipment_id ASC');
+$eqStmt = db()->prepare('SELECT equipment_id, dhss_equipment_number, dhcst_equipment_number, type FROM equipments ORDER BY equipment_id ASC');
 $eqStmt->execute();
 $eqRes = $eqStmt->get_result();
 $firstId = 0;
@@ -180,7 +66,7 @@ $eqStmt->close();
 // Determine selected equipment id from GET or default
 $selected = isset($_GET['selected']) ? (int)$_GET['selected'] : $firstId;
 if ($selected > 0) {
-    $historyStmt = $conn->prepare('SELECT id, date_reported, reported_issues, reported_by, equipment_location, operating_condition, mechanic_diagnosis, date_repaired, repair_mechanic, parts_fixed, pictures, is_edited_copy, original_issue_id FROM equipment_history WHERE equipment_id = ? ORDER BY date_reported DESC, id DESC');
+    $historyStmt = db()->prepare('SELECT id, date_reported, reported_issues, reported_by, equipment_location, operating_condition, mechanic_diagnosis, date_repaired, repair_mechanic, parts_fixed, pictures, is_edited_copy, original_issue_id FROM equipment_history WHERE equipment_id = ? ORDER BY date_reported DESC, id DESC');
     $historyStmt->bind_param('i', $selected);
     $historyStmt->execute();
     $historyRes = $historyStmt->get_result();
@@ -271,123 +157,5 @@ if ($selected > 0) {
                             </div>
                         </div>
                     </div>
-                </div>
-            </main>
-        </div>
-    </div>
-    <script>
-    (function(){
-        // Toggle users sub-nav
-        var usersToggle = document.getElementById('usersToggle');
-        var usersGroup = document.getElementById('usersGroup');
-        if (usersToggle && usersGroup) {
-            usersToggle.addEventListener('click', function(){
-                usersGroup.classList.toggle('open');
-            });
-        }
-    })();
-    </script>
-    <script src="../../assets/js/mobile-menu.js"></script>
-    <script src="../../assets/js/logout-confirm.js"></script>
-    <script>
-    // Wire equipment selection, print and download actions
-    (function(){
-        // equipment selection
-        document.querySelectorAll('.select-equipment-btn').forEach(function(b){
-            b.addEventListener('click', function(){
-                var id = b.getAttribute('data-eid');
-                if (!id) return;
-                var url = new URL(window.location.href);
-                url.searchParams.set('selected', id);
-                window.location.href = url.toString();
-            });
-        });
-
-        // Download CSV for history table
-        var dl = document.getElementById('downloadCsvBtn');
-        if (dl) dl.addEventListener('click', function(){
-            var table = document.getElementById('historyTable');
-            if (!table) return alert('No table to download');
-            // Build CSV: include header from THEAD (if present), then visible TBODY rows
-            var csvRows = [];
-            var thead = table.querySelectorAll('thead th');
-            if (thead && thead.length > 0) {
-                var header = Array.from(thead).map(function(th){ return '"' + th.innerText.replace(/\n/g,' ').trim().replace(/"/g,'""') + '"'; }).join(',');
-                csvRows.push(header);
-            }
-            var bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-            bodyRows.forEach(function(row){
-                // only include rows that are visible
-                if (row.offsetParent === null) return;
-                var cells = Array.from(row.querySelectorAll('th,td'));
-                var line = cells.map(function(cell){
-                    var text = cell.innerText.replace(/\n/g,' ').trim();
-                    return '"' + text.replace(/"/g,'""') + '"';
-                }).join(',');
-                csvRows.push(line);
-            });
-            var csv = csvRows.join('\n');
-            var blob = new Blob([csv], { type: 'text/csv' });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a');
-            a.href = url; a.download = 'equipment_history.csv';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        });
-
-        // Print table
-        var pr = document.getElementById('printTableBtn');
-        if (pr) pr.addEventListener('click', function(){
-            var table = document.getElementById('historyTable');
-            if (!table) return alert('No table to print');
-            var win = window.open('', '_blank');
-            win.document.write('<html><head><title>Print Equipment History</title>');
-            win.document.write('<link rel="stylesheet" href="../../assets/css/base.css"/>');
-            win.document.write('<style>table{width:100%; border-collapse:collapse;} th,td{padding:8px; border:1px solid #ddd;}</style>');
-            win.document.write('</head><body>');
-            win.document.write(table.outerHTML);
-            win.document.write('</body></html>');
-            win.document.close();
-            setTimeout(function(){ win.print(); win.close(); }, 400);
-        });
-
-        // View pictures: open first image in new tab (normalize relative paths)
-        document.querySelectorAll('.view-pictures-btn').forEach(function(b){
-            b.addEventListener('click', function(){
-                var data = b.getAttribute('data-pictures') || '[]';
-                try { var list = JSON.parse(data); } catch(e){ return; }
-                if (!Array.isArray(list) || list.length === 0) return;
-                var u = String(list[0] || '').trim();
-                if (!/^https?:\/\//i.test(u) && !u.startsWith('/')) u = '/' + u.replace(/^\/+/, '');
-                window.open(u, '_blank');
-            });
-        });
-
-        // Sync top scrollbar with table horizontal scroll for history table
-        (function(){
-            var topScroll = document.querySelector('.history-table-scroll-x');
-            var tableWrap = document.querySelector('.history-table-wrap');
-            if (!topScroll || !tableWrap) return;
-            var table = tableWrap.querySelector('table');
-            if (!table) return;
-            var adjust = function(){
-                try {
-                    var desired = Math.max(table.scrollWidth, tableWrap.clientWidth + 1);
-                    topScroll.firstElementChild.style.width = desired + 'px';
-                    // sync initial positions
-                    topScroll.scrollLeft = tableWrap.scrollLeft;
-                } catch(e){}
-            };
-            // Run immediately and slightly after to allow layout to settle
-            adjust();
-            setTimeout(adjust, 100);
-            window.addEventListener('load', function(){ setTimeout(adjust, 50); });
-            topScroll.onscroll = function(){ tableWrap.scrollLeft = topScroll.scrollLeft; };
-            tableWrap.onscroll = function(){ topScroll.scrollLeft = tableWrap.scrollLeft; };
-            window.addEventListener('resize', function(){ setTimeout(adjust, 50); });
-        })();
-    })();
-    </script>
-</body>
-</html>
-
+<?php
+portal_end();

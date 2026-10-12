@@ -273,3 +273,19 @@
     flex: 0 0 100% !important;
   }
 }
+
+/* Moved out of the inline <style> block in the old index.php. */
+.admin-container {
+  background-image: url('../../assets/images/bg.svg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center top;
+}
+
+/* Override layout backgrounds on this page only so the wallpaper is not hidden */
+.admin-container,
+.admin-layout,
+.content-area,
+.main-content {
+  background-color: transparent !important;
+}

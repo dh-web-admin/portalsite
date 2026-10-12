@@ -1,38 +1,23 @@
 <?php
-require_once __DIR__ . '/../../session_init.php';
-
-if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
-    header('Location: /auth/login.php');
-    exit();
-}
+/**
+ * Account Settings — own profile, contact details, and password change.
+ */
+require_once __DIR__ . '/../../src/bootstrap.php';
 
 // Sensitive area: require a fresh password confirmation.
 require_once __DIR__ . '/../../partials/reauth.php';
 require_reauth();
 
-require_once __DIR__ . '/../../config/config.php';
-
-$email = $_SESSION['email'];
-$name  = $_SESSION['name'];
+$email = current_email();
+$name  = current_name();
 
 // Fetch user details. Guard against older schemas that lack first_name/last_name.
 $first_name = '';
 $last_name = '';
 $role = 'laborer';
 
-// Detect if first_name/last_name columns exist
-$hasFirstName = false;
-$hasLastName = false;
-
-$col = $conn->query("SHOW COLUMNS FROM users LIKE 'first_name'");
-if ($col && $col->num_rows > 0) {
-    $hasFirstName = true;
-}
-
-$col = $conn->query("SHOW COLUMNS FROM users LIKE 'last_name'");
-if ($col && $col->num_rows > 0) {
-    $hasLastName = true;
-}
+$hasFirstName = db_column_exists('users', 'first_name');
+$hasLastName  = db_column_exists('users', 'last_name');
 
 // Build select list depending on available columns
 $select = 'SELECT role, email';
@@ -44,11 +29,7 @@ if ($hasLastName) {
 }
 $select .= ' FROM users WHERE email = ? LIMIT 1';
 
-$stmt = $conn->prepare($select);
-$stmt->bind_param('s', $email);
-$stmt->execute();
-$res  = $stmt->get_result();
-$user = $res ? $res->fetch_assoc() : null;
+$user = db_row($select, [$email]);
 
 if ($user) {
     if ($hasFirstName) {
@@ -60,7 +41,6 @@ if ($user) {
     $role  = $user['role'] ?? $role;
     $email = $user['email'] ?? $email;
 }
-$stmt->close();
 
 // If schema lacks first/last name, try to split session name into parts
 if (!$hasFirstName && !$hasLastName) {
@@ -71,20 +51,13 @@ if (!$hasFirstName && !$hasLastName) {
 
 // Fetch legacy profile_image column if it exists
 $profileImage = null;
-$colRes = $conn->query("SHOW COLUMNS FROM users LIKE 'profile_image'");
-if ($colRes && $colRes->num_rows > 0) {
-    $stmt = $conn->prepare('SELECT profile_image FROM users WHERE email = ? LIMIT 1');
-    $stmt->bind_param('s', $email);
-    $stmt->execute();
-    $res = $stmt->get_result();
-    $row = $res ? $res->fetch_assoc() : null;
+if (db_column_exists('users', 'profile_image')) {
+    $row = db_row('SELECT profile_image FROM users WHERE email = ? LIMIT 1', [$email]);
     $profileImage = $row ? $row['profile_image'] : null;
-    $stmt->close();
 }
 
 // Fetch user_details
-$userDetails = [];
-$stmt = $conn->prepare('
+$userDetails = db_row('
     SELECT
         u.id AS user_id,
         ud.profile_picture,
@@ -96,19 +69,11 @@ $stmt = $conn->prepare('
     LEFT JOIN user_details ud ON ud.user_id = u.id
     WHERE u.email = ?
     LIMIT 1
-');
-$stmt->bind_param('s', $email);
-$stmt->execute();
-$res = $stmt->get_result();
-$row = $res ? $res->fetch_assoc() : null;
+', [$email]) ?? [];
 
-if ($row) {
-    $userDetails = $row;
-    if (!empty($row['profile_picture'])) {
-        $profileImage = $row['profile_picture'];
-    }
+if (!empty($userDetails['profile_picture'])) {
+    $profileImage = $userDetails['profile_picture'];
 }
-$stmt->close();
 
 $displayName = trim(($first_name ? $first_name : $name) . ' ' . ($last_name ? $last_name : ''));
 
@@ -124,32 +89,35 @@ if (!$initials) {
 
 $hasPhoto = !empty($profileImage);
 
-// Better stylesheet versioning for both localhost and production
-$pageStyleFile = __DIR__ . '/style.css';
-$pageStyleVersion = file_exists($pageStyleFile) ? filemtime($pageStyleFile) : time();
+// Read once, here, so both the inline HTML status divs below and the
+// page-data island (read by script.js) see the same values; the originals
+// unset these from $_SESSION so a refresh doesn't replay the message.
+$passwordSuccess = $_SESSION['password_success'] ?? null;
+unset($_SESSION['password_success']);
+$passwordError = $_SESSION['password_error'] ?? null;
+unset($_SESSION['password_error']);
+$passwordLogout = !empty($_SESSION['password_logout']);
+unset($_SESSION['password_logout']);
+
+// style.css is auto-linked and cache-busted by portal_start() from this
+// page's own directory; no need for a hand-rolled filemtime version here.
+//
+// Not passed as main_class: that option applies to BOTH .content-area and
+// .main-content, and .ac-page carries real margin/padding that would then
+// apply twice (nested, not scoped to one element). A plain inner wrapper
+// keeps it applied exactly once, as the original had it on .main-content.
+portal_start(__DIR__, [
+    'title' => 'Account Details',
+    'page_data' => [
+        'hasPhoto'        => $hasPhoto,
+        'initials'        => $initials,
+        'passwordSuccess' => $passwordSuccess,
+        'passwordError'   => $passwordError,
+        'passwordLogout'  => $passwordLogout,
+    ],
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <meta name="theme-color" content="#4f46e5">
-    <title>Account Details</title>
-
-    <link rel="stylesheet" href="../../assets/css/base.css">
-    <link rel="stylesheet" href="../../assets/css/admin-layout.css">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css">
-    <link rel="stylesheet" href="style.css?v=<?php echo (int)$pageStyleVersion; ?>">
-</head>
-<body class="admin-page">
-<div class="admin-container">
-    <?php include __DIR__ . '/../../partials/portalheader.php'; ?>
-
-    <div class="admin-layout">
-        <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
-
-        <main class="content-area">
-            <div class="main-content ac-page">
+                <div class="ac-page">
                 <div class="ac-card">
 
                     <!-- LEFT: Avatar panel -->
@@ -219,21 +187,15 @@ $pageStyleVersion = file_exists($pageStyleFile) ? filemtime($pageStyleFile) : ti
                             </button>
 
                             <div id="leftChangePanel" class="left-change-pw-content" hidden>
-                                <?php if (isset($_SESSION['password_success'])): ?>
+                                <?php if ($passwordSuccess !== null): ?>
                                     <div class="ac-status ac-status--success">
-                                        <?php
-                                        echo htmlspecialchars($_SESSION['password_success']);
-                                        unset($_SESSION['password_success']);
-                                        ?>
+                                        <?php echo htmlspecialchars($passwordSuccess); ?>
                                     </div>
                                 <?php endif; ?>
 
-                                <?php if (isset($_SESSION['password_error'])): ?>
+                                <?php if ($passwordError !== null): ?>
                                     <div class="ac-status ac-status--error">
-                                        <?php
-                                        echo htmlspecialchars($_SESSION['password_error']);
-                                        unset($_SESSION['password_error']);
-                                        ?>
+                                        <?php echo htmlspecialchars($passwordError); ?>
                                     </div>
                                 <?php endif; ?>
 
@@ -420,418 +382,7 @@ $pageStyleVersion = file_exists($pageStyleFile) ? filemtime($pageStyleFile) : ti
                     </div>
                         <!-- Save button removed from card footer; it will appear inside the left avatar column -->
                 </div>
-            </div>
-        </main>
-    </div>
-</div>
+                </div>
 
-<script src="../../assets/js/mobile-menu.js"></script>
-<script>
-(function () {
-    'use strict';
-
-    const photoInput = document.getElementById('accPhotoInput');
-    const avatarWrap = document.getElementById('accAvatarWrap');
-    const uploadBtn = document.getElementById('leftUploadBtn');
-    const statusEl = document.getElementById('accStatus');
-    const saveBtn = document.getElementById('accSaveBtn');
-
-    let hasPhoto = <?php echo $hasPhoto ? 'true' : 'false'; ?>;
-
-    const existingRemoveBtn = document.getElementById('accRemoveBtn');
-    if (existingRemoveBtn) {
-        existingRemoveBtn.addEventListener('click', accRemovePhoto);
-    }
-
-    window.accTriggerPicker = function () {
-        if (photoInput) {
-            photoInput.click();
-        }
-    };
-
-    function showStatus(type, msg) {
-        statusEl.classList.remove('ac-status--success', 'ac-status--error', 'ac-status--visible');
-
-        if (type === 'success') {
-            statusEl.classList.add('ac-status--success');
-        }
-        if (type === 'error') {
-            statusEl.classList.add('ac-status--error');
-        }
-
-        statusEl.classList.add('ac-status--visible');
-        statusEl.textContent = (type === 'success' ? '✓ ' : '✗ ') + msg;
-
-        clearTimeout(statusEl._timer);
-        statusEl._timer = setTimeout(() => {
-            statusEl.classList.remove('ac-status--visible', 'ac-status--success', 'ac-status--error');
-            statusEl.textContent = '';
-        }, 4200);
-    }
-
-    if (photoInput) {
-        photoInput.addEventListener('change', function () {
-            const file = photoInput.files[0];
-            if (!file) {
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                const initials = document.getElementById('accAvatarInitials');
-                if (initials) {
-                    initials.remove();
-                }
-
-                const existingFrame = avatarWrap.querySelector('.left-avatar-frame');
-                if (existingFrame) {
-                    existingFrame.remove();
-                }
-
-                let img = document.getElementById('accAvatarImg');
-                if (!img) {
-                    img = document.createElement('img');
-                    img.id = 'accAvatarImg';
-                    img.className = 'left-avatar-img left-avatar-plain';
-                    img.alt = 'Profile photo';
-                    avatarWrap.insertBefore(img, avatarWrap.firstChild);
-                }
-                img.src = ev.target.result;
-
-                let rem = document.getElementById('accRemoveBtn');
-                if (!rem) {
-                    rem = document.createElement('button');
-                    rem.id = 'accRemoveBtn';
-                    rem.type = 'button';
-                    rem.className = 'left-avatar-remove';
-                    rem.title = 'Remove photo';
-                    rem.textContent = '✕';
-                    avatarWrap.appendChild(rem);
-                }
-
-                rem.removeEventListener('click', accRemovePhoto);
-                rem.addEventListener('click', accRemovePhoto);
-
-                if (uploadBtn) {
-                    uploadBtn.textContent = 'Change Photo';
-                }
-
-                hasPhoto = true;
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    window.accSubmit = function (e) {
-        e.preventDefault();
-
-        saveBtn.disabled = true;
-        const spinner = saveBtn.querySelector('.ac-spinner');
-        if (spinner) {
-            spinner.style.opacity = 1;
-        }
-
-        const fd = new FormData(document.getElementById('accDetailsForm'));
-        if (photoInput.files && photoInput.files[0]) {
-            fd.set('profile_picture', photoInput.files[0]);
-        }
-
-        fetch('../../api/save_user_details.php', {
-            method: 'POST',
-            body: fd,
-            credentials: 'same-origin'
-        })
-        .then(r => r.text())
-        .then(text => {
-            let data = null;
-            try {
-                data = JSON.parse(text);
-            } catch (err) {
-                console.error('save_user_details: invalid JSON response', text);
-                showStatus('error', 'Network error. Please try again.');
-                return;
-            }
-
-            if (data && data.success) {
-                if (data.url) {
-                    const img = document.getElementById('accAvatarImg');
-                    if (img) {
-                        img.src = data.url;
-                    }
-                }
-                showStatus('success', 'Details saved successfully.');
-            } else {
-                console.error('save_user_details error payload', data);
-                showStatus('error', 'Could not save. Please try again.');
-            }
-        })
-        .catch((err) => {
-            console.error('save_user_details network/fetch error', err);
-            showStatus('error', 'Network error. Please try again.');
-        })
-        .finally(() => {
-            saveBtn.disabled = false;
-            if (spinner) {
-                spinner.style.opacity = 0;
-            }
-        });
-
-        return false;
-    };
-
-    function accRemovePhoto(ev) {
-        if (ev) {
-            ev.preventDefault();
-        }
-
-        if (!confirm('Remove profile photo?')) {
-            return;
-        }
-
-        const fd = new FormData();
-        fd.append('remove_picture', '1');
-
-        fetch('../../api/save_user_details.php', {
-            method: 'POST',
-            body: fd,
-            credentials: 'same-origin'
-        })
-        .then(r => r.text())
-        .then(text => {
-            let data = null;
-            try {
-                data = JSON.parse(text);
-            } catch (err) {
-                console.error('remove: invalid json', text);
-                showStatus('error', 'Network error');
-                return;
-            }
-
-            if (data && data.success) {
-                const img = document.getElementById('accAvatarImg');
-                if (img) {
-                    img.remove();
-                }
-
-                const rem = document.getElementById('accRemoveBtn');
-                if (rem) {
-                    rem.remove();
-                }
-
-                const initials = document.createElement('div');
-                initials.id = 'accAvatarInitials';
-                initials.className = 'left-avatar-frame left-avatar-empty';
-                initials.textContent = <?php echo json_encode($initials); ?>;
-                avatarWrap.insertBefore(initials, avatarWrap.firstChild);
-
-                if (uploadBtn) {
-                    uploadBtn.textContent = 'Upload Photo';
-                }
-
-                hasPhoto = false;
-                showStatus('success', 'Photo removed');
-            } else {
-                showStatus('error', (data && data.error) ? data.error : 'Could not remove photo');
-            }
-        })
-        .catch(err => {
-            console.error('remove error', err);
-            showStatus('error', 'Network error');
-        });
-    }
-
-    window.accTogglePw = function (id, btn) {
-        const el = document.getElementById(id);
-        if (!el) {
-            return;
-        }
-
-        const isPassword = el.type === 'password';
-        el.type = isPassword ? 'text' : 'password';
-        btn.textContent = isPassword ? 'Hide' : 'Show';
-    };
-
-    const changeToggle = document.getElementById('leftChangeToggle');
-    const changePanel = document.getElementById('leftChangePanel');
-
-    if (changeToggle && changePanel) {
-        changeToggle.addEventListener('click', function () {
-            const expanded = this.getAttribute('aria-expanded') === 'true';
-            this.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-
-            if (expanded) {
-                changePanel.classList.remove('open');
-                setTimeout(() => {
-                    changePanel.hidden = true;
-                }, 260);
-            } else {
-                changePanel.hidden = false;
-                requestAnimationFrame(() => changePanel.classList.add('open'));
-
-                const first = changePanel.querySelector('input');
-                if (first) {
-                    setTimeout(() => first.focus(), 260);
-                }
-            }
-        });
-    }
-
-    (function () {
-        const pwForm = document.querySelector('.left-pw-form');
-        if (!pwForm) {
-            return;
-        }
-
-        function clientValidate(current, nw, confirmPw) {
-            if (!current || !nw || !confirmPw) {
-                return 'All fields are required';
-            }
-            if (nw !== confirmPw) {
-                return 'New passwords do not match';
-            }
-            if (nw.length < 8) {
-                return 'Password must be at least 8 characters';
-            }
-            if (!/[0-9]/.test(nw)) {
-                return 'Password must contain at least one number';
-            }
-            if (!/[A-Z]/.test(nw)) {
-                return 'Password must contain at least one uppercase letter';
-            }
-            if (!/[!@#$%^&*()_+\-=\[\]{};:'"\\|,.<>\/?]/.test(nw)) {
-                return 'Password must contain at least one special character';
-            }
-            return null;
-        }
-
-        pwForm.addEventListener('submit', function (ev) {
-            ev.preventDefault();
-
-            const cur = pwForm.current_password.value.trim();
-            const nw = pwForm.new_password.value;
-            const conf = pwForm.confirm_password.value;
-
-            const vErr = clientValidate(cur, nw, conf);
-            if (vErr) {
-                showStatus('error', vErr);
-                return;
-            }
-
-            const fd = new FormData(pwForm);
-
-            fetch('../../api/change_own_password.php', {
-                method: 'POST',
-                body: fd,
-                credentials: 'same-origin',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(r => r.text())
-            .then(text => {
-                let data = null;
-                try {
-                    data = JSON.parse(text);
-                } catch (err) {
-                    console.error('change_password: invalid JSON response', text);
-                    showStatus('error', 'Network error while changing password');
-                    return;
-                }
-
-                if (data && data.success) {
-                    showStatus('success', data.message || 'Password updated');
-                    setTimeout(() => {
-                        window.location.href = '/PortalSite/auth/logout.php';
-                    }, 2200);
-                } else {
-                    showStatus('error', data.error || 'Could not change password');
-                }
-            })
-            .catch(err => {
-                console.error('change_password ajax error', err);
-                showStatus('error', 'Network error while changing password');
-            });
-        });
-    })();
-
-    if (avatarWrap) {
-        avatarWrap.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                window.accTriggerPicker();
-            }
-        });
-    }
-
-    function showReadonlyPopup(el, msg) {
-        const popup = document.createElement('div');
-        popup.className = 'readonly-popup';
-        popup.textContent = msg || 'This field is not editable';
-
-        document.body.appendChild(popup);
-
-        const rect = el.getBoundingClientRect();
-        const x = rect.left + rect.width / 2 + window.scrollX;
-        const y = rect.top + window.scrollY;
-
-        popup.style.left = x + 'px';
-        popup.style.top = y + 'px';
-
-        requestAnimationFrame(() => popup.classList.add('show'));
-
-        clearTimeout(popup._timer);
-        popup._timer = setTimeout(() => {
-            popup.classList.remove('show');
-            setTimeout(() => {
-                if (popup.parentNode) {
-                    popup.parentNode.removeChild(popup);
-                }
-            }, 200);
-        }, 1600);
-    }
-
-    ['first_name', 'last_name', 'email'].forEach(function (id) {
-        const f = document.getElementById(id);
-        if (!f) {
-            return;
-        }
-
-        f.addEventListener('keydown', function (ev) {
-            const allowKeys = ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
-            if (allowKeys.indexOf(ev.key) !== -1) {
-                return;
-            }
-
-            ev.preventDefault();
-            showReadonlyPopup(f, 'This field cannot be edited here');
-        });
-
-        f.addEventListener('paste', function (ev) {
-            ev.preventDefault();
-            showReadonlyPopup(f, 'This field cannot be edited here');
-        });
-    });
-
-    <?php if (isset($_SESSION['password_success'])): ?>
-    (function () {
-        try {
-            showStatus('success', <?php echo json_encode($_SESSION['password_success']); ?>);
-        } catch (e) {}
-        <?php if (isset($_SESSION['password_logout']) && $_SESSION['password_logout']): ?>
-        setTimeout(function () {
-            window.location.href = '/PortalSite/auth/logout.php';
-        }, 2500);
-        <?php unset($_SESSION['password_logout']); ?>
-        <?php endif; ?>
-        <?php unset($_SESSION['password_success']); ?>
-    })();
-    <?php elseif (isset($_SESSION['password_error'])): ?>
-    (function () {
-        try {
-            showStatus('error', <?php echo json_encode($_SESSION['password_error']); ?>);
-        } catch (e) {}
-        <?php unset($_SESSION['password_error']); ?>
-    })();
-    <?php endif; ?>
-})();
-</script>
-</body>
-</html>
+<?php
+portal_end();

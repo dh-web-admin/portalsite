@@ -121,3 +121,22 @@
 .emp-detail-empty {
   color: #64748b;
 }
+
+/* Moved out of the inline <style> block in the old index.php. */
+
+/* Selected employee in the left-hand list */
+.resource-card {
+  transition: background .15s ease, border-left .15s ease;
+}
+.resource-card.active {
+  background: #f1f5ff;
+  border-left: 4px solid #7c3aed;
+}
+
+/* Selected employee's name, beside the "Employee Details" heading */
+#selectedEmployee {
+  margin-left: 14px;
+  color: #475569;
+  font-size: 15px;
+  font-weight: 600;
+}

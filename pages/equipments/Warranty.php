@@ -1,52 +1,28 @@
 <?php
-require_once __DIR__ . '/../../session_init.php';
-require_once __DIR__ . '/../../config/config.php';
-
-if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
-    header('Location: /auth/login.php');
-    exit();
-}
-
-$email = $_SESSION['email'];
-$roleStmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
-$roleStmt->bind_param('s', $email);
-$roleStmt->execute();
-$roleRes = $roleStmt->get_result();
-$user = $roleRes ? $roleRes->fetch_assoc() : null;
-$role = $user ? $user['role'] : 'laborer';
-$roleStmt->close();
-
-// Prevent permissions.php from echoing UI-hide CSS/JS before redirects (would break headers)
-if (!defined('IS_API')) {
-    define('IS_API', true);
-}
-require_once __DIR__ . '/../../partials/permissions.php';
-
-// Ensure permission helpers use the correct role for this request
-$GLOBALS['role'] = $role;
-$_SESSION['role'] = $role;
-
-if (!can_access($role, 'equipments')) {
-    header('Location: /pages/dashboard/');
-    exit();
-}
+/**
+ * Warranty Uploads — file manager for one equipment's warranty documents.
+ *
+ * The original defined IS_API before loading partials/permissions.php
+ * specifically to suppress its auto-hide echo, because that echo would have
+ * been sent to the browser before the header('Location: ...') redirects
+ * below it — "headers already sent". src/bootstrap.php now wraps every
+ * request in ob_start(), so a redirect works correctly however much has
+ * already been echoed; that workaround is no longer needed here.
+ */
+require_once __DIR__ . '/../../src/bootstrap.php';
 
 $canEdit = can_edit_page('equipments');
 $equipment_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if ($equipment_id <= 0) {
     die("Invalid equipment ID.");
 }
-$fileStmt = $conn->prepare("SELECT id, file_url, filename, original_name, mime_type, size_bytes, created_at FROM uploads WHERE equipment_id=? AND field='warranty' ORDER BY created_at DESC");
-$fileStmt->bind_param('i', $equipment_id);
-if (!$fileStmt->execute()) {
-    die("SQL execute error: " . $fileStmt->error);
-}
-$res = $fileStmt->get_result();
-if (!$res) {
-    die("SQL get_result error: " . $fileStmt->error);
-}
-$uploads = $res->fetch_all(MYSQLI_ASSOC);
-$fileStmt->close();
+
+$uploads = db_rows(
+    "SELECT id, file_url, filename, original_name, mime_type, size_bytes, created_at
+       FROM uploads WHERE equipment_id=? AND field='warranty' ORDER BY created_at DESC",
+    [$equipment_id],
+    'i'
+);
 
 $fileList = [];
 // Use stored `file_url` where possible; normalize legacy /PortalSite/ prefix.
@@ -74,95 +50,17 @@ foreach ($uploads as $row) {
     ];
 }
 $fileCount = count($fileList);
+
+portal_start(__DIR__, [
+    'title' => 'Warranty Uploads',
+    'css'   => ['Warranty.css'],
+    'js'    => ['Warranty.js'],
+    'page_data' => [
+        'canEdit'      => $canEdit,
+        'equipmentId'  => $equipment_id,
+    ],
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Warranty Uploads</title>
-<link rel="stylesheet" href="../../assets/css/base.css" />
-<link rel="stylesheet" href="../../assets/css/admin-layout.css" />
-<link rel="stylesheet" href="../../assets/css/dashboard.css" />
-<style>
-.file-list li.selected { background:#eef2ff; }
-</style>
-<!-- Button and preview stylings from Airfilters.php -->
-<style>
-.equipment-btn--secondary {
-    padding: 10px 28px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 15px;
-    background: #f3f4f6;
-    color: #6b7280;
-    border: none;
-    text-decoration: none;
-    display: inline-block;
-    margin: 18px 0 0 0;
-    transition: background 0.2s;
-}
-.equipment-btn--secondary:hover {
-    background: #e5e7eb !important;
-    color: #374151 !important;
-    text-decoration: none !important;
-}
-.download-print-btn {
-    padding: 10px 22px 10px 16px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
-    border: none;
-    background: #667eea;
-    color: #fff;
-    margin-right: 18px;
-    transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
-    box-shadow: 0 2px 8px #0001;
-    outline: none;
-    text-align: center;
-    min-width: 140px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-}
-.download-print-btn:last-child {
-    margin-right: 0;
-}
-.download-print-btn .icon {
-    font-size: 20px;
-    display: inline-block;
-    vertical-align: middle;
-    transition: color 0.18s;
-}
-.download-print-btn:active, .download-print-btn.active {
-    background: #667eea !important;
-    color: #fff !important;
-    box-shadow: 0 2px 8px #0001;
-}
-.download-print-btn:active .icon, .download-print-btn.active .icon {
-    color: #fff !important;
-    stroke: #fff !important;
-}
-.download-print-btn:hover, .download-print-btn:focus {
-    background: #f3f4f6 !important;
-    color: #3b4cca !important;
-    box-shadow: 0 4px 16px #0002;
-    transform: translateY(-2px) scale(1.04);
-    text-decoration: none;
-}
-.download-print-btn:hover .icon, .download-print-btn:focus .icon {
-    color: #3b4cca !important;
-    stroke: #3b4cca !important;
-}
-</style>
-</head>
-<body class="admin-page">
-<div class="admin-container">
-    <?php include __DIR__ . '/../../partials/portalheader.php'; ?>
-    <div class="admin-layout">
-        <?php include __DIR__ . '/../../partials/sidebar.php'; ?>
-        <main class="content-area">
             <div style="display:flex;flex-direction:row;gap:40px;align-items:flex-start;min-height:480px;width:100%;">
                 <div style="flex:2 1 0;min-width:400px;max-width:60vw;">
                     <a id="backBtn" href="index.php" class="equipment-btn equipment-btn--secondary" style="padding: 10px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; background: #f3f4f6; color: #6b7280; border: none; text-decoration: none; display: inline-block; margin-bottom:18px; transition: background 0.2s;">Back ← </a>
@@ -219,193 +117,5 @@ $fileCount = count($fileList);
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
-</div>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var IS_ADMIN = <?php echo $canEdit ? 'true' : 'false'; ?>;
-    var backBtn = document.getElementById('backBtn');
-    if (backBtn) {
-        backBtn.addEventListener('click', function(e){
-            try {
-                var ref = document.referrer || '';
-                if (ref && ref.indexOf(location.origin) === 0) {
-                    e.preventDefault();
-                    history.back();
-                }
-            } catch (err) {}
-        });
-    }
-
-    var fileList = document.getElementById('filterFileList');
-    var previewWindow = document.getElementById('filterPreviewWindow');
-    var previewCountMsg = document.getElementById('filterPreviewCountMsg');
-    var uploadBtn = document.getElementById('uploadFilterBtn');
-    var fileInput = document.getElementById('filterFileInput');
-    var selectedFileUrl = null;
-    var selectedFileName = null;
-    var equipmentId = <?php echo json_encode($equipment_id); ?>;
-    function showPreview(url, name) {
-        previewWindow.innerHTML = '';
-        if (!url) {
-            previewWindow.innerHTML = '<span class="no-image">No file selected</span>';
-            previewCountMsg.textContent = '';
-            return;
-        }
-        var ext = url.split('.').pop().toLowerCase();
-        var isImage = ['jpg','jpeg','png','gif','bmp','webp','svg'].includes(ext);
-        previewCountMsg.textContent = name;
-        if (isImage) {
-            var img = document.createElement('img');
-            img.src = url;
-            img.alt = name;
-            img.style.width = '100%';
-            img.style.height = '100%';
-            img.style.objectFit = 'contain';
-            img.style.borderRadius = '12px';
-            img.style.display = 'block';
-            img.onerror = function() { previewWindow.innerHTML += '<span style="color:#b91c1c;">Image could not be loaded.</span>'; };
-            previewWindow.appendChild(img);
-        } else {
-            var link = document.createElement('a');
-            link.href = url;
-            link.textContent = 'Download/View File';
-            link.target = '_blank';
-            previewWindow.appendChild(link);
-        }
-    }
-    fileList.addEventListener('click', function(e) {
-        var item = e.target.closest('.filter-file-item');
-        if (!item) return;
-        // Handle delete button
-        if (e.target.classList.contains('delete-upload-btn')) {
-            if (!IS_ADMIN) return;
-            var fileId = item.getAttribute('data-file-id');
-            var fileName = item.querySelector('span').textContent.trim();
-            if (confirm('Are you sure you want to delete "' + fileName + '"? This cannot be undone.')) {
-                fetch('../../api/delete_equipment_upload.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: 'id=' + encodeURIComponent(fileId)
-                })
-                .then(r => r.json())
-                .then(res => {
-                    var msgBox = document.getElementById('uploadStatusMsg');
-                    if (res.success) {
-                        item.remove();
-                        previewWindow.innerHTML = '<span class="no-image">No file selected</span>';
-                        previewCountMsg.textContent = '';
-                        if (msgBox) {
-                            msgBox.style.display = 'block';
-                            msgBox.textContent = 'File deleted.';
-                            msgBox.style.color = '#22c55e';
-                        }
-                    } else {
-                        if (msgBox) {
-                            msgBox.style.display = 'block';
-                            msgBox.textContent = 'Delete failed: ' + (res.error || 'Unknown error');
-                            msgBox.style.color = '#dc2626';
-                        } else {
-                            alert('Delete failed: ' + (res.error || 'Unknown error'));
-                        }
-                    }
-                }).catch(function(err){
-                    var msgBox = document.getElementById('uploadStatusMsg');
-                    if (msgBox) {
-                        msgBox.style.display = 'block';
-                        msgBox.textContent = 'Delete failed: ' + (err && err.message ? err.message : 'Network error');
-                        msgBox.style.color = '#dc2626';
-                    }
-                });
-            }
-            return;
-        }
-        // Preview logic
-        fileList.querySelectorAll('.filter-file-item').forEach(i => i.classList.remove('selected'));
-        item.classList.add('selected');
-        selectedFileUrl = item.getAttribute('data-file-url');
-        selectedFileName = item.textContent.trim();
-        showPreview(selectedFileUrl, selectedFileName);
-    });
-    if (IS_ADMIN) {
-        if (uploadBtn) {
-            uploadBtn.addEventListener('click', function() { fileInput.click(); });
-        }
-    }
-    fileInput.addEventListener('change', function() {
-        if (!IS_ADMIN) return;
-        if (!equipmentId || !fileInput.files.length) return;
-        var files = Array.from(fileInput.files);
-        var uploads = files.map(file => {
-            var formData = new FormData();
-            formData.append('equipment_id', equipmentId);
-            formData.append('file', file);
-            formData.append('field', 'warranty');
-            // Use relative path for API endpoint
-            return fetch('../../api/add_equipment_upload.php', { method:'POST', body:formData }).then(r => r.json());
-        });
-        Promise.all(uploads).then(results => {
-            var success = results.filter(r => r && r.success).length;
-            var fail = results.length - success;
-            var msgBox = document.getElementById('uploadStatusMsg');
-            // Always clear file input after upload
-            fileInput.value = '';
-            if (msgBox) {
-                msgBox.style.display = 'block';
-                if (success > 0 && fail === 0) {
-                    msgBox.textContent = success + ' file(s) uploaded successfully!';
-                    msgBox.style.color = '#22c55e';
-                } else if (success > 0 && fail > 0) {
-                    msgBox.textContent = success + ' uploaded, ' + fail + ' failed.';
-                    msgBox.style.color = '#eab308';
-                } else {
-                    msgBox.textContent = 'Upload failed.';
-                    msgBox.style.color = '#dc2626';
-                }
-            }
-            setTimeout(function(){ location.reload(); }, 1200);
-        }).catch(function(err){
-            fileInput.value = '';
-            var msgBox = document.getElementById('uploadStatusMsg');
-            if (msgBox) {
-                msgBox.style.display = 'block';
-                msgBox.textContent = 'Upload failed: ' + (err && err.message ? err.message : 'Network error');
-                msgBox.style.color = '#dc2626';
-            }
-        });
-    });
-    document.getElementById('downloadFilterBtn').addEventListener('click', function() {
-        if (!selectedFileUrl) return;
-        var a = document.createElement('a');
-        a.href = selectedFileUrl;
-        a.download = selectedFileName || 'file';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    });
-    document.getElementById('printFilterBtn').addEventListener('click', function() {
-        if (!selectedFileUrl) return;
-        var ext = selectedFileUrl.split('.').pop().toLowerCase();
-        var isImage = ['jpg','jpeg','png','gif','bmp','webp','svg'].includes(ext);
-        var isDoc = ['pdf','txt','doc','docx','xls','xlsx','csv'].includes(ext);
-        var printWindow = window.open('', '', 'width=900,height=700');
-        if (isImage) {
-            printWindow.document.write('<html><head><title>Print</title></head><body style="margin:0;padding:0;"><img src="' + selectedFileUrl + '" style="max-width:100vw;max-height:100vh;display:block;margin:auto;" /></body></html>');
-        } else if (isDoc) {
-            if (ext === 'pdf') {
-                printWindow.document.write('<html><head><title>Print</title></head><body style="margin:0;padding:0;"><embed src="' + selectedFileUrl + '" type="application/pdf" width="100%" height="100%"></embed></body></html>');
-            } else {
-                printWindow.document.write('<html><head><title>Print</title></head><body style="margin:0;padding:0;"><iframe src="' + selectedFileUrl + '" style="width:100vw;height:100vh;border:none;"></iframe></body></html>');
-            }
-        } else {
-            printWindow.document.write('<html><head><title>Print</title></head><body><p>Cannot print this file type.</p></body></html>');
-        }
-        printWindow.document.close();
-        printWindow.focus();
-        setTimeout(function(){ printWindow.print(); printWindow.close(); }, 600);
-    });
-});
-</script>
-<script src="../../assets/js/mobile-menu.js"></script>
-<script src="../../assets/js/logout-confirm.js"></script>
-</body>
-</html>
+<?php
+portal_end();

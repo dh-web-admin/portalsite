@@ -1,0 +1,190 @@
+.main-content { margin-top: 32px; }
+.dimension-table-area { overflow-x: auto; margin-left:0; margin-right:0; max-width: 60vw; }
+/* Keep the left table visible while scrolling */
+.dimension-table-area {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 160px; /* leave space for fixed top bar */
+    align-self: flex-start;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+.dimension-table {
+    border-collapse: separate; border-spacing: 0; width: 100%;
+    background:#fff; border-radius:16px;
+    box-shadow:0 4px 24px rgba(30,41,59,0.08);
+    overflow:hidden; table-layout:fixed;
+}
+.dimension-table thead th{
+    text-align:center; vertical-align:middle;
+    position:relative; font-size:13px; font-weight:bold;
+    padding:2px 4px; border-bottom:2px solid #d1d5db;
+    z-index:2; letter-spacing:0.01em; white-space:pre-line;
+    line-height:1.05; word-break:break-word;
+    color:#22223b; background:#f8fafc;
+    border-right:1px solid #e5e7eb;
+}
+.dimension-table thead th:last-child{ border-right:none; }
+
+.dimension-table tbody td{
+    text-align:center; vertical-align:middle;
+    font-size:13px; font-weight:400;
+    padding:1px 4px; border-bottom:1px solid #f1f1f1;
+    background:#fff; line-height:1.05; height:20px; white-space:nowrap;
+}
+.dimension-table tbody tr:nth-child(even) td { background:#f8fafc; }
+.dimension-table tbody tr:hover td { background:#e0e7ff; transition: background 0.2s; }
+.dimension-table tbody tr.selected td { background:#c7d2fe !important; }
+.dimension-table tbody tr.disabled-row { opacity:0.5; pointer-events:none; }
+
+.edit-dimension-btn {
+    display:none;
+    background:#9ca3af; color:#fff; border:none; border-radius:8px;
+    padding:10px 32px; font-size:16px; font-weight:600; cursor:pointer;
+    box-shadow:0 2px 6px rgba(156,163,175,0.15);
+    transition: background 0.15s, transform 0.1s;
+    margin:0 auto;
+}
+.edit-dimension-btn:hover { background:#6b7280; transform:translateY(-1px); }
+.dimension-table tbody tr:hover .edit-dimension-btn { display:inline-block; }
+
+.dimension-image-list{
+    width:100%; min-height:320px; max-height:480px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:flex-start;
+    background:#fff; border-radius:10px; box-shadow:0 1px 4px #0001;
+    margin-bottom:18px; padding:18px; position:relative;
+}
+.dimension-image-list img{
+    width:100%; height:auto; border-radius:12px; box-shadow:0 2px 8px #0002;
+    margin:0 auto 18px auto; display:block; object-fit:cover; aspect-ratio:16/9;
+}
+.dimension-image-list .no-image{ color:#aaa; font-size:1.1rem; text-align:center; width:100%; }
+
+#addImageBtn{
+    background:#6c7ae0; color:#fff; border:none; border-radius:8px;
+    padding:10px 24px; font-size:16px; font-weight:600; cursor:pointer;
+    box-shadow:0 2px 6px rgba(156,163,175,0.15);
+    margin-top:12px; width:90%; display:block; transition: all 0.2s ease;
+    position: sticky; top: 8px; z-index:5; /* stick to top of panel */
+}
+#addImageBtn:hover:not(:disabled){ background:#5a68d0; transform:translateY(-2px); box-shadow:0 4px 12px rgba(108,122,224,0.3); }
+#addImageBtn:disabled{ opacity:0.5; cursor:not-allowed; }
+
+#dimensionImagePanel{
+    flex:1 1 0; min-width:320px; max-width:520px;
+    background:#f8fafc; border-radius:14px; box-shadow:0 2px 8px #0001;
+    padding:32px 18px; box-sizing:border-box;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    min-height:520px;
+    /* Fix panel height so the image scroller can show exactly 2 images per view */
+    height: calc(100vh - 180px);
+    overflow: hidden;
+    position: relative;
+}
+
+#uploadBtnContainer{
+    display:none; width:100%; padding:12px 0; margin-bottom:16px;
+    background:#667eea; border-radius:12px; box-shadow:0 4px 16px rgba(102,126,234,0.3);
+    text-align:center;
+}
+#uploadBtnContainer.visible{ display:block; }
+#uploadImagesBtn{
+    display:inline-block !important;
+    background:#fff; color:#667eea; border:none; border-radius:8px;
+    padding:12px 32px; font-weight:700; cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    transition:all 0.2s ease;
+    letter-spacing:0.5px; text-transform:uppercase; font-size:14px;
+}
+#uploadImagesBtn:disabled{ opacity:0.6; cursor:not-allowed; background:#e5e7eb; color:#9ca3af; }
+
+#dimensionImagePreviewList{
+    width:100%; display:flex; flex-wrap:wrap; gap:12px; padding:16px;
+    background:#f9fafb; border-radius:8px; margin-bottom:12px; border:2px dashed #d1d5db;
+}
+#dimensionImagePreviewList img{
+    width:100px; height:100px; object-fit:cover; border-radius:8px;
+    border:2px solid #667eea; box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.download-print-btn {
+    padding: 10px 22px 10px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    border: none;
+    background: #667eea;
+    color: #fff;
+    margin-right: 18px;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.1s;
+    box-shadow: 0 2px 8px #0001;
+    outline: none;
+    text-align: center;
+    min-width: 140px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.download-print-btn:last-child { margin-right: 0; }
+.download-print-btn:hover, .download-print-btn:focus {
+    background: #f3f4f6 !important;
+    color: #3b4cca !important;
+    box-shadow: 0 4px 16px #0002;
+    transform: translateY(-2px) scale(1.04);
+    text-decoration: none;
+}
+
+@media print {
+    .no-print, .no-print * { display:none !important; }
+    .main-content { box-shadow:none !important; background:#fff !important; }
+}
+/* Uploaded image card + delete button */
+.uploaded-image-card{
+    width:100%; position:relative; border-radius:12px; overflow:hidden; background:#fff; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,0.06);
+    /* each card takes half of the visible scroller so 2 cards per view */
+    flex: 0 0 calc((100% - 18px) / 2);
+    scroll-snap-align: start;
+}
+.uploaded-image-card img{ width:100%; height:100%; display:block; border-radius:8px; object-fit:contain; }
+/* hide delete control until hovered */
+.delete-image-btn{ position:absolute; top:8px; right:8px; z-index:10; background:rgba(0,0,0,0.6); color:#fff; border:none; height:36px; border-radius:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0 10px; overflow:hidden; transition: all 0.12s ease; opacity:0; pointer-events:none; }
+.delete-image-btn .icon{ display:inline-block; }
+.delete-image-btn .label{ display:inline-block; margin-left:8px; opacity:0; transform:translateX(6px); transition: opacity 0.12s, transform 0.12s; white-space:nowrap; font-weight:600; }
+.uploaded-image-card:hover .delete-image-btn{ background:rgba(0,0,0,0.8); opacity:1; pointer-events:auto; }
+.uploaded-image-card:hover .delete-image-btn .label{ opacity:1; transform:translateX(0); }
+
+/* image scroller buttons removed - using native scrollbar for image list */
+
+.edit-dimension-modal-content {
+    background:#fff; border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.18);
+    padding:36px 32px 28px 32px; min-width:600px; max-width:98vw; width:700px;
+    display:flex; flex-direction:column; align-items:stretch;
+}
+.edit-dimension-modal-title { margin-bottom:22px; font-size:1.45rem; font-weight:700; color:#374151; text-align:center; }
+.edit-dimension-modal-grid { display:flex; flex-direction:row; gap:32px; margin-bottom:18px; }
+.edit-dimension-modal-col { flex:1 1 0; display:flex; flex-direction:column; gap:16px; }
+.edit-dimension-field { display:flex; flex-direction:column; gap:6px; }
+.edit-dimension-field label { font-weight:600; color:#374151; margin-bottom:2px; font-size:15px; }
+.edit-dimension-field input[type="text"] {
+    width:100%; padding:10px 12px; border-radius:6px; border:1px solid #d1d5db;
+    font-size:15px; background:#f9fafb; transition:border 0.18s;
+}
+.edit-dimension-field input[type="text"]:focus {
+    border:1.5px solid #667eea; outline:none; background:#fff;
+}
+.edit-dimension-modal-actions { display:flex; gap:18px; justify-content:flex-end; margin-top:10px; }
+.edit-dimension-cancel-btn {
+    background:#e5e7eb; color:#374151; border:none; border-radius:6px;
+    padding:10px 24px; font-size:15px; font-weight:600; cursor:pointer; transition:background 0.15s;
+}
+.edit-dimension-cancel-btn:hover { background:#d1d5db; }
+.edit-dimension-save-btn {
+    background:#43b77a; color:#fff; border:none; border-radius:6px;
+    padding:10px 24px; font-size:15px; font-weight:600; cursor:pointer; transition:background 0.15s;
+}
+.edit-dimension-save-btn:hover { background:#369e63; }
+@media (max-width:900px){
+    .edit-dimension-modal-content{ min-width:0; width:98vw; padding:18px 6vw; }
+    .edit-dimension-modal-grid{ flex-direction:column; gap:12px; }
+}
