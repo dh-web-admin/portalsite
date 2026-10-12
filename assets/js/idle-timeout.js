@@ -57,7 +57,7 @@
   }
 
   function pingServer() {
-    fetch(basePath + "/api/session_ping.php", { credentials: "same-origin" }).catch(function () {
+    fetch(basePath + "/api/_shared/session_ping.php", { credentials: "same-origin" }).catch(function () {
       /* best effort — a failed ping just means the next real request settles it */
     });
   }

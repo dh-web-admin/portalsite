@@ -1,7 +1,7 @@
 <?php
 // Touches the session so a "Stay Logged In" click (assets/js/idle-timeout.js)
 // resets the server-side inactivity clock, not just the client-side one.
-require_once __DIR__ . '/../session_init.php';
+require_once __DIR__ . '/../../session_init.php';
 
 header('Content-Type: application/json; charset=utf-8');
 

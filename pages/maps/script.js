@@ -1528,7 +1528,7 @@
                     clientForm.append('state', form.querySelector('[name="state"]')?.value || '');
                     clientForm.append('current_employer', form.querySelector('[name="name"]')?.value || '');
                     if (currentService) clientForm.append('client_type', currentService);
-                    fetch('../../api/add_client.php', { method: 'POST', body: clientForm, credentials: 'same-origin' })
+                    fetch('../../api/_shared/add_client.php', { method: 'POST', body: clientForm, credentials: 'same-origin' })
                       .then(function(r){ return r.json(); })
                       .then(function(res){ if (!res || !res.success) console.warn('add_client failed', res); })
                       .catch(function(e){ console.error('add_client error', e); });

@@ -677,7 +677,7 @@ var PAGE_DATA = (function(){
 					saveAddBtn.disabled = true;
 					saveAddBtn.textContent = 'Saving...';
 					
-					fetch('../../api/add_client.php', {
+					fetch('../../api/_shared/add_client.php', {
 						method: 'POST',
 						body: formData,
 						credentials: 'same-origin'
