@@ -19,19 +19,8 @@ if (!defined('PORTAL_BOOTSTRAP')) {
     http_response_code(403);
     exit;
 }
+require PORTAL_ROOT . '/layouts/parts/head.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <meta name="theme-color" content="#667eea" />
-  <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
-<?php foreach ($css as $href): ?>
-  <link rel="stylesheet" href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>" />
-<?php endforeach; ?>
-<?= $headExtra ?>
-</head>
 <body class="<?= htmlspecialchars($bodyClass, ENT_QUOTES, 'UTF-8') ?>">
 <?php
 /*

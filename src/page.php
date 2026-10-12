@@ -34,7 +34,7 @@ if (!function_exists('portal_start')) {
     /** Shared state between portal_start() and portal_end(). */
     function &portal_page_state(): array
     {
-        static $state = ['open' => false, 'dir' => '', 'js' => [], 'foot' => ''];
+        static $state = ['open' => false, 'dir' => '', 'js' => [], 'foot' => '', 'layout' => 'portal'];
         return $state;
     }
 
@@ -79,7 +79,8 @@ if (!function_exists('portal_start')) {
      *   js?:array<int,string>,
      *   page_data?:mixed,
      *   head?:string,
-     *   sidebar?:bool
+     *   sidebar?:bool,
+     *   layout?:string
      * } $opts
      *   css/js   — extra files. A bare name resolves inside $pageDir; a path
      *              starting with / is treated as project-absolute.
@@ -90,6 +91,9 @@ if (!function_exists('portal_start')) {
      *              an inline <style> block.
      *   sidebar  — false to omit the control panel (it self-hides for users
      *              without admin_panel access regardless).
+     *   layout   — 'portal' (default): header + sidebar + content wrappers.
+     *              'blank': no chrome, for login/logout/print — just base.css,
+     *              the page's own assets, and whatever <head> markup it adds.
      */
     function portal_start(string $pageDir, array $opts = []): void
     {
@@ -98,16 +102,21 @@ if (!function_exists('portal_start')) {
 
         $state['open'] = true;
         $state['dir']  = rtrim(str_replace('\\', '/', $pageDir), '/');
+        $layout        = (string)($opts['layout'] ?? 'portal');
+        $state['layout'] = $layout;
 
         $title      = (string)($opts['title'] ?? 'Portal');
         $bodyClass  = trim('admin-page ' . (string)($opts['body_class'] ?? ''));
         $mainClass  = trim((string)($opts['main_class'] ?? ''));
         $showSide   = $opts['sidebar'] ?? true;
 
-        // Resolve stylesheets: the three global ones, then anything the page
-        // asked for, then its own style.css last so it can override.
+        // Resolve stylesheets: the global ones for this layout, then anything
+        // the page asked for, then its own style.css last so it can override.
+        // The portal chrome (header/sidebar) needs admin-layout.css and
+        // dashboard.css; a blank page has neither, so it skips both.
+        $globals = $layout === 'blank' ? ['base.css'] : ['base.css', 'admin-layout.css', 'dashboard.css'];
         $css = [];
-        foreach (['base.css', 'admin-layout.css', 'dashboard.css'] as $global) {
+        foreach ($globals as $global) {
             $css[] = portal_asset(PORTAL_ROOT . '/assets/css/' . $global);
         }
         foreach ((array)($opts['css'] ?? []) as $extra) {
@@ -128,7 +137,7 @@ if (!function_exists('portal_start')) {
         $pageData = array_key_exists('page_data', $opts) ? $opts['page_data'] : null;
         $headExtra = (string)($opts['head'] ?? '');
 
-        require PORTAL_ROOT . '/layouts/portal.php';
+        require PORTAL_ROOT . '/layouts/' . ($layout === 'blank' ? 'blank.php' : 'portal.php');
     }
 
     /** Close the page shell and emit the footer scripts. */
@@ -139,7 +148,7 @@ if (!function_exists('portal_start')) {
         $state['open'] = false;
 
         $js = $state['js'];
-        require PORTAL_ROOT . '/layouts/portal_foot.php';
+        require PORTAL_ROOT . '/layouts/' . ($state['layout'] === 'blank' ? 'blank_foot.php' : 'portal_foot.php');
     }
 
     /**

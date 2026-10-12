@@ -1,8 +1,9 @@
 <?php
 /**
- * Control panel navigation.
+ * Control panel navigation — the shell. The nav content itself lives in
+ * admin_panel.php, included below.
  *
- * The new home of partials/sidebar.php. Three differences:
+ * The new home of partials/sidebar.php. Three differences from that file:
  *
  *   1. No role lookup of its own — the old file ran a third copy of the role
  *      query whenever $role happened not to be set in the caller's scope.
@@ -30,19 +31,5 @@ if ($navRole === null || !can_access((string)$navRole, 'admin_panel')) {
         <button type="button" class="side-nav-collapse-btn" id="sideNavCollapseBtn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
           <span class="chevron" aria-hidden="true">&#10094;</span>
         </button>
-        <p class="adminnav">Control Panel</p>
-        <div class="nav-group" id="usersGroup">
-          <div class="nav-toggle">
-            <button class="nav-btn" id="usersToggle" type="button">Users &#9662;</button>
-          </div>
-          <div class="sub-nav">
-            <a href="<?= htmlspecialchars(base_url('/admin/register_new.php'), ENT_QUOTES, 'UTF-8') ?>" class="nav-btn">Add User</a>
-            <a href="<?= htmlspecialchars(base_url('/admin/user_list.php'), ENT_QUOTES, 'UTF-8') ?>" class="nav-btn">List Users</a>
-            <?php include __DIR__ . '/../../partials/permissions_nav.php'; ?>
-          </div>
-        </div>
-
-        <div class="nav-group" id="maintenanceGroup">
-          <a href="<?= htmlspecialchars(base_url('/admin/backup.php'), ENT_QUOTES, 'UTF-8') ?>" class="nav-btn">Backups</a>
-        </div>
+<?php require __DIR__ . '/admin_panel.php'; ?>
       </aside>
