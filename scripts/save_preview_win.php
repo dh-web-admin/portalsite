@@ -1,5 +1,5 @@
 <?php
-// Generates an HTML preview for the project-win email using the template from pages/Bid_tracking/api/update_bid.php
+// Generates an HTML preview for the project-win email using the template from pages/bid_tracking/api/update_bid.php
 $dst = __DIR__ . '/preview_win.html';
 require_once __DIR__ . '/../config/config.php';
 // Get one recent bid that has project_name

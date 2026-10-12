@@ -264,7 +264,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                             if ($filterVal === '') {
                                 echo '<div class="equipment-filter-placeholder" data-equipment-id="' . $equipmentId . '">';
                                 echo '<img src="../../images/nofilter.svg" alt="__" style="height:28px;vertical-align:middle;" />';
-                                echo '<button class="equipment-add-filter-btn" onclick="window.location.href=\'Airfilters.php?id=' . $equipmentId . '\'" style="display:none;">Add Filter</button>';
+                                echo '<button class="equipment-add-filter-btn" onclick="window.location.href=\'airfilters.php?id=' . $equipmentId . '\'" style="display:none;">Add Filter</button>';
                                 echo '</div>';
                             } else {
                                 $fv = strtolower($filterVal);
@@ -316,15 +316,15 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                     <div class="equipment-future-section">
                                                 <div class="equipment-tabs-container">
             <div class="equipment-tabs">
-                <a class="equipment-tab" href="Airfilters.php?id=<?php echo $equipmentId; ?>">Filters</a>
-                <a class="equipment-tab" href="Tires.php?id=<?php echo $equipmentId; ?>">Tires</a>
+                <a class="equipment-tab" href="airfilters.php?id=<?php echo $equipmentId; ?>">Filters</a>
+                <a class="equipment-tab" href="tires.php?id=<?php echo $equipmentId; ?>">Tires</a>
                 <a class="equipment-tab" href="oil_status.php?id=<?php echo $equipmentId; ?>">Oil</a>
                 <button class="equipment-tab">Manuals</button>
-                <a class="equipment-tab" href="Warranty.php?id=<?php echo $equipmentId; ?>">Warranty</a>
+                <a class="equipment-tab" href="warranty.php?id=<?php echo $equipmentId; ?>">Warranty</a>
                 <a class="equipment-tab" href="parts.php?id=<?php echo $equipmentId; ?>">Parts</a>
                 <a class="equipment-tab" href="all_dimensions.php?id=<?php echo $equipmentId; ?>">Dimensions</a>
                 <button class="equipment-tab">Photos</button>
-                <a class="equipment-tab" id="wishlistBtn" href="whishlist.php?id=<?php echo (int)$equipmentId; ?>" style="margin-left:6px;">Wishlist</a>
+                <a class="equipment-tab" id="wishlistBtn" href="wishlist.php?id=<?php echo (int)$equipmentId; ?>" style="margin-left:6px;">Wishlist</a>
                 <a class="equipment-tab" href="notes.php?id=<?php echo (int)$equipmentId; ?>" style="margin-left:6px;">Notes</a>
             </div>
         </div>

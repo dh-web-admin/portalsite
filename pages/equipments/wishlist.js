@@ -33,7 +33,7 @@
             chip.dataset.eid = eq.equipment_id;
             chip.textContent = (eq.number && eq.number !== '') ? eq.number : ('#' + eq.equipment_id);
             chip.addEventListener('click', function() {
-                var url = 'whishlist.php?id=' + eq.equipment_id;
+                var url = 'wishlist.php?id=' + eq.equipment_id;
                 window.location.href = url;
             });
             ribbon.appendChild(chip);
@@ -53,7 +53,7 @@
             backBtn.addEventListener('click', function(e){
                 try {
                     var ref = document.referrer || '';
-                    var isPrevWishlist = ref && ref.indexOf(location.origin) === 0 && ref.indexOf('/pages/equipments/whishlist.php') !== -1;
+                    var isPrevWishlist = ref && ref.indexOf(location.origin) === 0 && ref.indexOf('/pages/equipments/wishlist.php') !== -1;
                     if (isPrevWishlist) {
                         return;
                     }

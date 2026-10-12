@@ -382,7 +382,7 @@ portal_start(__DIR__, [
 													   data-sort-oil-status="<?php echo htmlspecialchars($oilState); ?>"
 													   data-sort-air-filters="<?php echo htmlspecialchars($filterState); ?>"
 													   data-sort-current-hours="<?php echo htmlspecialchars((string)$hoursSort); ?>"
-													   data-warranty-href="<?php echo htmlspecialchars('Warranty.php?id=' . (int)$eq['equipment_id'], ENT_QUOTES); ?>"
+													   data-warranty-href="<?php echo htmlspecialchars('warranty.php?id=' . (int)$eq['equipment_id'], ENT_QUOTES); ?>"
 													>
 														<td>
 															<div class="equipment-number-cell">
@@ -459,7 +459,7 @@ portal_start(__DIR__, [
 														<?php
 														$filterCondition = isset($eq['air_filters_condition_pct']) ? (float)$eq['air_filters_condition_pct'] : null;
 														$filterStatus = $eq['air_filters_status'] ?? ($eq['air_filters'] ?? null);
-														$filterHref = 'Airfilters.php?id=' . (int)$eq['equipment_id'];
+														$filterHref = 'airfilters.php?id=' . (int)$eq['equipment_id'];
 														$filterSvgMap = [
 															'green' => 'greenfilter.svg',
 															'yellow' => 'yellowfilter.svg',
@@ -470,16 +470,16 @@ portal_start(__DIR__, [
 															<?php if ($filterStatus === null || !isset($filterSvgMap[$filterStatus])): ?>
 																<div class="filter-placeholder">
 																	<?php echo_svg_inline('nofilter.svg', 28); ?>
-																	<button class="add-filter-btn" title="Add filter" onclick="window.location.href='Airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>'">Add</button>
+																	<button class="add-filter-btn" title="Add filter" onclick="window.location.href='airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>'">Add</button>
 																</div>
 															<?php else: ?>
-																<a class="airfilters-status-link" href="Airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="Air filters condition: <?php echo htmlspecialchars((string)$filterCondition); ?>%">
+																<a class="airfilters-status-link" href="airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="Air filters condition: <?php echo htmlspecialchars((string)$filterCondition); ?>%">
 																	<img src="images/<?php echo htmlspecialchars($filterSvgMap[$filterStatus]); ?>" alt="<?php echo htmlspecialchars($filterStatus); ?> air filter" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
 														</td>
 														<td class="tires-cell">
-															<?php $tiresHref = 'Tires.php?id=' . (int)$eq['equipment_id']; ?>
+															<?php $tiresHref = 'tires.php?id=' . (int)$eq['equipment_id']; ?>
 															<a href="<?php echo htmlspecialchars($tiresHref, ENT_QUOTES); ?>" title="View tires" style="display:inline-block;">
 																<img src="images/tires.svg" alt="Tires" style="height:28px;vertical-align:middle;" />
 															</a>
@@ -499,11 +499,11 @@ portal_start(__DIR__, [
 																?>
 																<span class="warranty-display">
 																	<?php if ($warrantyFiles > 0): ?>
-																		<a href="Warranty.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="View warranty" style="display:inline-block;">
-																			<img src="images/warrenty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" />
+																		<a href="warranty.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="View warranty" style="display:inline-block;">
+																			<img src="images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" />
 																		</a>
 																	<?php else: ?>
-																		<img src="images/nowarrenty.svg" alt="No warranty" title="No warranty uploaded" style="height:28px;vertical-align:middle;opacity:0.7;" />
+																		<img src="images/no_warranty.svg" alt="No warranty" title="No warranty uploaded" style="height:28px;vertical-align:middle;opacity:0.7;" />
 																	<?php endif; ?>
 																</span>
 																<?php if (!empty($canEditEquipments) && $warrantyFiles === 0): ?>

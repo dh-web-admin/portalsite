@@ -162,8 +162,8 @@ $filterNames = array_values(array_unique($filterNames));
 
 portal_start(__DIR__, [
     'title' => 'Air Filters',
-    'css'   => ['Airfilters.css'],
-    'js'    => ['Airfilters.js'],
+    'css'   => ['airfilters.css'],
+    'js'    => ['airfilters.js'],
     'page_data' => [
         'equipments'      => $equipments,
         'filtersByEquip'  => $filtersByEquip,

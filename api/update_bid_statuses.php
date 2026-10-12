@@ -4,7 +4,7 @@ require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
 // require permissions: only editors may trigger via web
 require_once __DIR__ . '/../partials/permissions.php';
-require_edit_api('Bid_tracking');
+require_edit_api('bid_tracking');
 
 try {
   $sql = "UPDATE bids SET status = 'pending' WHERE status = 'bidding' AND bid_date IS NOT NULL AND DATE(bid_date) < CURDATE()";

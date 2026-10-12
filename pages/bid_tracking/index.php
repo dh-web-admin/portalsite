@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../../src/bootstrap.php';
 
 // Determine if current user can edit this page (used to show add button)
-$canEditBidTracking = function_exists('can_edit_page') ? can_edit_page('Bid_tracking') : false;
+$canEditBidTracking = function_exists('can_edit_page') ? can_edit_page('bid_tracking') : false;
 
 // Load bids table
 $bidColumns = [];

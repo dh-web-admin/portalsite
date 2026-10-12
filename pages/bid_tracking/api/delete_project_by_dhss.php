@@ -5,8 +5,8 @@ if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../partials/permissions.php';
 header('Content-Type: application/json; charset=utf-8');
 
-// require edit permission for Bid_tracking
-try { require_edit_api('Bid_tracking'); } catch (Throwable $ex) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit(); }
+// require edit permission for bid_tracking
+try { require_edit_api('bid_tracking'); } catch (Throwable $ex) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit(); }
 
 $dhss = isset($_POST['dhss_project_number']) ? trim((string)$_POST['dhss_project_number']) : '';
 if ($dhss === '') {

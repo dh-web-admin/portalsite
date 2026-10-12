@@ -53,8 +53,8 @@ $fileCount = count($fileList);
 
 portal_start(__DIR__, [
     'title' => 'Warranty Uploads',
-    'css'   => ['Warranty.css'],
-    'js'    => ['Warranty.js'],
+    'css'   => ['warranty.css'],
+    'js'    => ['warranty.js'],
     'page_data' => [
         'canEdit'      => $canEdit,
         'equipmentId'  => $equipment_id,

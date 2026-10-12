@@ -280,6 +280,17 @@ function portal_ensure_permission_schema(): bool {
             KEY `idx_role` (`role`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
 
+        // One-time rename: the Bid Tracking page key used to be 'Bid_tracking'
+        // (mixed case, inconsistent with every other key). A no-op once no row
+        // still has the old key, so it's left running rather than tracked.
+        $conn->query("UPDATE portal_pages SET page_key = 'bid_tracking' WHERE page_key = 'Bid_tracking'");
+        $conn->query("UPDATE role_page_permissions SET page_key = 'bid_tracking' WHERE page_key = 'Bid_tracking'");
+        try {
+            $conn->query("UPDATE user_page_permissions SET page_key = 'bid_tracking' WHERE page_key = 'Bid_tracking'");
+        } catch (Throwable $e) {
+            // Table doesn't exist on installs that never used per-user overrides.
+        }
+
         // Seed once: an empty role table means this database predates the move.
         $res = $conn->query('SELECT COUNT(*) AS c FROM role_page_permissions');
         $row = $res ? $res->fetch_assoc() : null;

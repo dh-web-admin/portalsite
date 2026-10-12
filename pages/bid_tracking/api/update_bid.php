@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../../partials/permissions.php';
 // (Optional) Better mysqli error reporting during development
 // mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-require_edit_api('Bid_tracking');
+require_edit_api('bid_tracking');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -231,17 +231,17 @@ if ($rstmt) {
             if ($usersRes) {
                 while ($u = $usersRes->fetch_assoc()) {
                     if (empty($u['email'])) continue;
-                    // Determine whether this user can access the Bid_tracking page.
+                    // Determine whether this user can access the bid_tracking page.
                     $hasAccess = false;
                     try {
-                        $ovr = get_user_page_override($u['email'], 'Bid_tracking');
+                        $ovr = get_user_page_override($u['email'], 'bid_tracking');
                         if ($ovr !== null) {
                             $hasAccess = !empty($ovr['can_access']);
                         } else {
                             // No per-user override: fall back to role defaults
                             $role = isset($u['role']) ? $u['role'] : '';
                             $allowed = allowed_pages_for_role($role);
-                            $hasAccess = in_array('Bid_tracking', $allowed, true);
+                            $hasAccess = in_array('bid_tracking', $allowed, true);
                         }
                     } catch (Throwable $e) {
                         // If anything goes wrong, be conservative and skip email for this user

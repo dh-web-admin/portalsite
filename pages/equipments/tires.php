@@ -53,8 +53,8 @@ $currentHours = isset($equipment['current_hours']) ? (string)$equipment['current
 $tireId = isset($tire['tire_id']) ? (int)$tire['tire_id'] : 0;
 portal_start(__DIR__, [
     'title' => 'Tires',
-    'css'   => ['Tires.css'],
-    'js'    => ['Tires.js'],
+    'css'   => ['tires.css'],
+    'js'    => ['tires.js'],
     'page_data' => [
         'canEdit'       => $canEditEquipments,
         'equipmentId'   => $equipmentId,

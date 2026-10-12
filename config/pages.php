@@ -46,7 +46,7 @@ return [
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic', 'operator', 'laborer'],
     ],
-    'Bid_tracking' => [
+    'bid_tracking' => [
         'label' => 'Bid Tracking',
         'icon'  => '📋',
         'tile'  => true,

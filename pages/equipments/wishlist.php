@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
         $stmt->execute();
         $stmt->close();
         // Redirect to prevent re-submission on refresh
-        header('Location: whishlist.php?id=' . $equipmentId . '&deleted=1');
+        header('Location: wishlist.php?id=' . $equipmentId . '&deleted=1');
         exit();
     }
 }
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_id'], $_POST['ed
         $stmt->execute();
         $stmt->close();
     }
-    header('Location: whishlist.php?id=' . $equipmentId . '&updated=1');
+    header('Location: wishlist.php?id=' . $equipmentId . '&updated=1');
     exit();
 }
 
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['item_text'], $_POST['
         $stmt->execute();
         $stmt->close();
         // Redirect to prevent re-submission on refresh
-        header('Location: whishlist.php?id=' . $eid . '&added=1');
+        header('Location: wishlist.php?id=' . $eid . '&added=1');
         exit();
     }
 }
@@ -79,8 +79,8 @@ foreach ($allEquipments as $eq) {
 
 portal_start(__DIR__, [
     'title' => 'Equipment Wishlist',
-    'css'   => ['whishlist.css'],
-    'js'    => ['whishlist.js'],
+    'css'   => ['wishlist.css'],
+    'js'    => ['wishlist.js'],
     'page_data' => [
         'allEquipments' => $allEquipments,
         'equipmentId'   => $equipmentId,

@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../../partials/permissions.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-try { require_edit_api('Bid_tracking'); } catch (Throwable $ex) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit(); }
+try { require_edit_api('bid_tracking'); } catch (Throwable $ex) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit(); }
 
 // Read POST data
 $dhss = isset($_POST['dhss_project_number']) ? trim($_POST['dhss_project_number']) : null;
