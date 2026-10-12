@@ -85,7 +85,7 @@ PortalSite/
 │   ├── pages_health.php | debug_session.php | debug_page_load.php | health.php
 │
 ├── assets/                            # Static assets
-│   ├── css/                           # Stylesheets (see assets/css/.CSS_ORGANIZATION.md)
+│   ├── css/                           # Stylesheets (see docs/css-organization.md)
 │   │   ├── base.css | admin-layout.css | dashboard.css | login.css | ...
 │   ├── js/
 │   │   └── mobile-menu.js             # Hamburger/overlay for mobile sidebar
@@ -94,7 +94,7 @@ PortalSite/
 │
 └── docs/
   ├── Readme-Portal-Organization.md  # This document
-  └── RESPONSIVE_DESIGN.md           # Responsive approach details
+  └── responsive-design.md           # Responsive approach details
 ```
 
 ## File Descriptions
@@ -313,7 +313,7 @@ PortalSite/
 │   ├── pages_health.php | debug_session.php | debug_page_load.php | health.php
 │
 ├── assets/                            # Static assets
-│   ├── css/                           # Stylesheets (see assets/css/.CSS_ORGANIZATION.md)
+│   ├── css/                           # Stylesheets (see docs/css-organization.md)
 │   │   ├── base.css | admin-layout.css | dashboard.css | login.css | ...
 │   ├── js/
 │   │   └── mobile-menu.js             # Hamburger/overlay for mobile sidebar
@@ -322,7 +322,7 @@ PortalSite/
 │
 └── docs/
   ├── Readme-Portal-Organization.md  # This document
-  └── RESPONSIVE_DESIGN.md           # Responsive approach details
+  └── responsive-design.md           # Responsive approach details
 ```
 
 ## File Descriptions
@@ -576,7 +576,7 @@ All files in this directory require:
 
 #### assets/css/
 
-See `assets/css/.CSS_ORGANIZATION.md` for detailed CSS file structure and mapping.
+See `docs/css-organization.md` for detailed CSS file structure and mapping.
 
 #### assets/images/
 
@@ -1011,7 +1011,7 @@ PortalSite/
 │   ├── pages_health.php | debug_session.php | debug_page_load.php | health.php
 │
 ├── assets/                            # Static assets
-│   ├── css/                           # Stylesheets (see assets/css/.CSS_ORGANIZATION.md)
+│   ├── css/                           # Stylesheets (see docs/css-organization.md)
 │   │   ├── base.css | admin-layout.css | dashboard.css | login.css | ...
 │   ├── js/
 │   │   └── mobile-menu.js             # Hamburger/overlay for mobile sidebar
@@ -1020,7 +1020,7 @@ PortalSite/
 │
 └── docs/
   ├── Readme-Portal-Organization.md  # This document
-  └── RESPONSIVE_DESIGN.md           # Responsive approach details
+  └── responsive-design.md           # Responsive approach details
 ```
 
 ## File Descriptions
@@ -1274,7 +1274,7 @@ All files in this directory require:
 
 #### assets/css/
 
-See `assets/css/.CSS_ORGANIZATION.md` for detailed CSS file structure and mapping.
+See `docs/css-organization.md` for detailed CSS file structure and mapping.
 
 #### assets/images/
 
@@ -1548,7 +1548,7 @@ CREATE TABLE users (
 
 #### assets/css/
 
-See `assets/css/.CSS_ORGANIZATION.md` for detailed CSS file structure and mapping.
+See `docs/css-organization.md` for detailed CSS file structure and mapping.
 
 #### assets/images/
 

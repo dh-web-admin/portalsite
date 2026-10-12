@@ -158,12 +158,12 @@ The project uses modular CSS files for better maintainability:
 - `login.css` - Login page
 - `forgot-password.css` - Password recovery page
 
-See [CSS_ORGANIZATION.md](CSS_ORGANIZATION.md) for details.
+See [css-organization.md](docs/css-organization.md) for details.
 
 ## 📖 Documentation
 
 - [PHP Organization Guide](PHP_ORGANIZATION.md)
-- [CSS Organization Guide](CSS_ORGANIZATION.md)
+- [CSS Organization Guide](docs/css-organization.md)
 
 ## ⚠️ Important Notes
 

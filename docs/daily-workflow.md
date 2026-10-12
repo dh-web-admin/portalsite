@@ -463,8 +463,8 @@ Keep this file handy and refer to it whenever you need a reminder!
 **Questions?** Check:
 
 - This file: `DAILY_WORKFLOW.md`
-- Setup guide: `GITHUB_SETUP.md`
+- Setup guide: `github-setup.md`
 - PHP structure: `PHP_ORGANIZATION.md`
-- CSS structure: `CSS_ORGANIZATION.md`
+- CSS structure: `css-organization.md`
 
 **Last Updated:** December 30, 2025
