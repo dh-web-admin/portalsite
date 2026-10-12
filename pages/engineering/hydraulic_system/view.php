@@ -28,8 +28,8 @@ portal_start(__DIR__, [
               <span class="current">Hydraulic Systems</span>
             </nav>
             <div class="eng-topbar-actions">
-              <a href="hydraulic_components_list.php" class="eng-action-btn eng-action-btn--components">View all components</a>
-              <a href="hydraulic_inventory.php" class="eng-action-btn eng-action-btn--inventory">View Inventory</a>
+              <a href="components_list.php" class="eng-action-btn eng-action-btn--components">View all components</a>
+              <a href="inventory.php" class="eng-action-btn eng-action-btn--inventory">View Inventory</a>
             </div>
           </div>
 

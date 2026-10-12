@@ -1,7 +1,7 @@
 <?php
 /**
  * Interactive hydraulic diagram — single unified view of every layer in
- * images/hydraulic components.svg (no more per-tab layer switching).
+ * assets/images/hydraulic components.svg (no more per-tab layer switching).
  *
  * Source structure, per top-level <g inkscape:groupmode="layer">:
  *   Each direct child of a layer is a per-component WRAPPER group, itself
@@ -28,7 +28,7 @@
  *     number opens in the side panel, until you click blank space.
  */
 
-$hcSvgFile = __DIR__ . '/images/hydraulic components.svg';
+$hcSvgFile = __DIR__ . '/assets/images/hydraulic components.svg';
 $hcInline = '';
 
 if (!function_exists('hc_force_visible')) {
@@ -220,7 +220,7 @@ if (is_readable($hcSvgFile)) {
 
         html += '<div class="hc-group-list">';
         byNumber.forEach(function (group) {
-          var href = 'hydraulic_components_list.php?highlight=' + encodeURIComponent(group.number);
+          var href = 'components_list.php?highlight=' + encodeURIComponent(group.number);
           html += '<a class="hc-group-card" href="' + href + '" title="View ' + escapeHtml(group.number) + ' in All Components">' +
             '<div class="hc-group-card-top">' +
               '<span class="hc-group-card-number">' + escapeHtml(group.number) + '</span>' +

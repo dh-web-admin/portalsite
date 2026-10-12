@@ -1,7 +1,7 @@
 <?php
 /**
  * All Components — parts/spec list for the Hydraulic Systems diagram.
- * Reachable via the "View all components" button on hydraulic_systems.php;
+ * Reachable via the "View all components" button on view.php;
  * not a hub-level section (not in _sections.php), and lives alongside its
  * sibling hydraulic-system pages in this subfolder, so it builds its own
  * portal_start() call instead of going through _section_top.php/_bottom.php.
@@ -42,15 +42,15 @@ function hc_fmt($v)
 portal_start(__DIR__, [
     'title' => 'All Components — Hydraulic Systems',
     'css'   => ['../style.css'],
-    'js'    => ['hydraulic_components_list.js'],
+    'js'    => ['components_list.js'],
 ]);
 ?>
           <div class="eng-topbar">
-            <a href="hydraulic_systems.php" class="eng-back-btn">&larr; Back</a>
+            <a href="view.php" class="eng-back-btn">&larr; Back</a>
             <nav class="eng-breadcrumb">
               <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
               <span aria-hidden="true">/</span>
-              <a href="hydraulic_systems.php">Hydraulic Systems</a>
+              <a href="view.php">Hydraulic Systems</a>
               <span aria-hidden="true">/</span>
               <span class="current">All Components</span>
             </nav>

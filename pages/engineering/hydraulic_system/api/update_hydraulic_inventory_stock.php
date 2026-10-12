@@ -1,7 +1,7 @@
 <?php
 // Upserts the "on hand" stock count for one distinct part on the Hydraulic
 // Systems inventory page. Keyed by part_key (a hash of part_no + manufacturer
-// description + description computed identically in hydraulic_inventory.php),
+// description + description computed identically in hydraulic_system/inventory.php),
 // not by an editable field, since that's what ties this row back to the
 // live rollup of hydraulic_component_specs.
 require_once __DIR__ . '/../../../../session_init.php';

@@ -1,7 +1,7 @@
 <?php
-// Inventory — reachable via the "View Inventory" button on hydraulic_systems.php.
+// Inventory — reachable via the "View Inventory" button on view.php.
 // Not a hub-level section (not in _sections.php); builds its own chrome like
-// its sibling hydraulic_components_list.php.
+// its sibling components_list.php.
 // This is a live rollup, not its own data set: every row here is derived
 // from hydraulic_component_specs (the "All Components" list) by collapsing
 // rows that are the SAME physical part — identical part_no, manufacturer
@@ -103,15 +103,15 @@ usort($parts, function ($a, $b) {
 portal_start(__DIR__, [
     'title' => 'Inventory — Hydraulic Systems',
     'css'   => ['../style.css'],
-    'js'    => ['hydraulic_inventory.js'],
+    'js'    => ['inventory.js'],
 ]);
 ?>
           <div class="eng-topbar">
-            <a href="hydraulic_systems.php" class="eng-back-btn">&larr; Back</a>
+            <a href="view.php" class="eng-back-btn">&larr; Back</a>
             <nav class="eng-breadcrumb">
               <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
               <span aria-hidden="true">/</span>
-              <a href="hydraulic_systems.php">Hydraulic Systems</a>
+              <a href="view.php">Hydraulic Systems</a>
               <span aria-hidden="true">/</span>
               <span class="current">Inventory</span>
             </nav>

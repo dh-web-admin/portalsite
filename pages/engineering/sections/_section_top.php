@@ -15,7 +15,7 @@
  * first /pages/<key> segment, so it covers every sub-page in this folder the
  * same way it covers the hub.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 require_once __DIR__ . '/_sections.php';
 
 $SECTION_SLUG  = $SECTION_SLUG ?? '';
