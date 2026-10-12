@@ -582,7 +582,7 @@ var PAGE_DATA = (function(){
 					deleteViewBtn.disabled = true;
 					deleteViewBtn.textContent = 'Deleting...';
 					
-					fetch('../../api/delete_client.php', {
+					fetch('api/delete_client.php', {
 						method: 'POST',
 						body: formData,
 						credentials: 'same-origin'
@@ -742,7 +742,7 @@ var PAGE_DATA = (function(){
 					saveEditBtn.disabled = true;
 					saveEditBtn.textContent = 'Saving...';
 					
-					fetch('../../api/update_client.php', {
+					fetch('api/update_client.php', {
 						method: 'POST',
 						body: formData,
 						credentials: 'same-origin'

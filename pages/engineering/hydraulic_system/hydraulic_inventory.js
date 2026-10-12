@@ -154,7 +154,7 @@
           body.append('on_hand', value);
 
           input.classList.add('hc-inv-saving');
-          fetch('../../../api/update_hydraulic_inventory_stock.php', {
+          fetch('api/update_hydraulic_inventory_stock.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: body.toString()
@@ -233,7 +233,7 @@
           if (!window.confirm('Remove this supplier?')) { return; }
           var id = btn.getAttribute('data-supplier-id');
           btn.disabled = true;
-          fetch('../../../api/delete_hydraulic_inventory_supplier.php', {
+          fetch('api/delete_hydraulic_inventory_supplier.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'id=' + encodeURIComponent(id)
@@ -402,7 +402,7 @@
         body.append('unit_price', priceInput.value.trim());
 
         [nameInput, priceInput].forEach(function (el) { el.classList.add('hc-inv-saving'); });
-        fetch('../../../api/update_hydraulic_inventory_supplier.php', {
+        fetch('api/update_hydraulic_inventory_supplier.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: body.toString()
@@ -445,7 +445,7 @@
         body.append('supplier_name', name);
         body.append('unit_price', priceInput.value.trim());
 
-        fetch('../../../api/add_hydraulic_inventory_supplier.php', {
+        fetch('api/add_hydraulic_inventory_supplier.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: body.toString()

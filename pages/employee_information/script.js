@@ -154,7 +154,7 @@
             return;
           }
 
-          fetch('../../api/save_employee_details.php', {
+          fetch('api/save_employee_details.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
@@ -202,7 +202,7 @@
 
       function loadDetailsForUser(userId){
         if (!userId) return;
-        fetch('../../api/get_employee_details.php?user_id=' + encodeURIComponent(userId), { credentials: 'same-origin' })
+        fetch('api/get_employee_details.php?user_id=' + encodeURIComponent(userId), { credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(json){
             clearAndPopulate((json && json.success) ? (json.data || {}) : null);
@@ -220,7 +220,7 @@
 
       // Suggestions are optional: the page works without the endpoint.
       try {
-        fetch('../../api/get_employee_field_suggestions.php', { credentials: 'same-origin' })
+        fetch('api/get_employee_field_suggestions.php', { credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(json){
             if (!json) return;

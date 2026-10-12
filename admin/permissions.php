@@ -676,7 +676,7 @@ HTML,
         if (selectAllAccess) { selectAllAccess.checked = false; selectAllAccess.indeterminate = false; }
         if (selectAllEdit) { selectAllEdit.checked = false; selectAllEdit.indeterminate = false; }
 
-        var url = '../api/get_user_permissions.php?user_id=' + encodeURIComponent(userId);
+        var url = 'api/get_user_permissions.php?user_id=' + encodeURIComponent(userId);
         fetch(url, { credentials: 'same-origin' })
             .then(function(r){ return r.json(); })
             .then(function(json){
@@ -708,7 +708,7 @@ HTML,
         if (selectAllAccess) { selectAllAccess.checked = false; selectAllAccess.indeterminate = false; }
         if (selectAllEdit) { selectAllEdit.checked = false; selectAllEdit.indeterminate = false; }
 
-        fetch('../api/get_role_permissions.php?role=' + encodeURIComponent(role), { credentials: 'same-origin' })
+        fetch('api/get_role_permissions.php?role=' + encodeURIComponent(role), { credentials: 'same-origin' })
             .then(function(r){ return r.json(); })
             .then(function(json){
                 if (!json || !json.success) {
@@ -1010,12 +1010,12 @@ HTML,
 
         if (permMode === 'role') {
             if (!permRole) return;
-            url = '../api/save_role_permissions.php';
+            url = 'api/save_role_permissions.php';
             fd.append('role', permRole);
         } else {
             var userId = userIdInput.value;
             if (!userId) return;
-            url = '../api/save_user_permissions.php';
+            url = 'api/save_user_permissions.php';
             fd.append('user_id', userId);
         }
 

@@ -67,7 +67,7 @@
                 if (el) { body.append(f, el.value); }
             });
 
-            fetch('../../../api/add_hydraulic_component_spec.php', {
+            fetch('api/add_hydraulic_component_spec.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: body.toString()
@@ -165,7 +165,7 @@
                 if (el) { body.append(f, el.value); }
             });
 
-            fetch('../../../api/update_hydraulic_component_spec.php', {
+            fetch('api/update_hydraulic_component_spec.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: body.toString()

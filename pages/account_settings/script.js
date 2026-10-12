@@ -121,7 +121,7 @@ var PAGE_DATA = (function(){
             fd.set('profile_picture', photoInput.files[0]);
         }
 
-        fetch('../../api/save_user_details.php', {
+        fetch('api/save_user_details.php', {
             method: 'POST',
             body: fd,
             credentials: 'same-origin'
@@ -176,7 +176,7 @@ var PAGE_DATA = (function(){
         const fd = new FormData();
         fd.append('remove_picture', '1');
 
-        fetch('../../api/save_user_details.php', {
+        fetch('api/save_user_details.php', {
             method: 'POST',
             body: fd,
             credentials: 'same-origin'
@@ -304,7 +304,7 @@ var PAGE_DATA = (function(){
 
             const fd = new FormData(pwForm);
 
-            fetch('../../api/change_own_password.php', {
+            fetch('api/change_own_password.php', {
                 method: 'POST',
                 body: fd,
                 credentials: 'same-origin',

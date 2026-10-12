@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
         equipmentList.forEach(function(btn) {
             var eqid = btn.getAttribute('data-eqid');
             var label = btn.getAttribute('data-label');
-            fetch('../../api/fetch_equipment_filters.php?equipment_id=' + encodeURIComponent(eqid))
+            fetch('api/fetch_equipment_filters.php?equipment_id=' + encodeURIComponent(eqid))
                 .then(response => response.json())
                 .then(data => {
                     allData.push({ label: label, filters: data });
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             var formData = new FormData(form);
             formData.append('equipment_id', equipment_id);
-            fetch('../../api/add_filter_info.php', {
+            fetch('api/add_filter_info.php', {
                 method: 'POST',
                 body: formData
             })
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
         editForm.addEventListener('submit', function(e) {
             e.preventDefault();
             var formData = new FormData(editForm);
-            fetch('../../api/update_filter_info.php', {
+            fetch('api/update_filter_info.php', {
                 method: 'POST',
                 body: formData
             })
@@ -237,7 +237,7 @@ document.querySelectorAll('.equipment-list-btn').forEach(function(btn) {
         document.getElementById('equipmentDetailsPlaceholder').style.display = 'none';
 
         // AJAX fetch filters info for this equipment
-        fetch('../../api/fetch_equipment_filters.php?equipment_id=' + encodeURIComponent(eqid))
+        fetch('api/fetch_equipment_filters.php?equipment_id=' + encodeURIComponent(eqid))
             .then(response => response.json())
             .then(data => {
                 let tableHtml = '<div style="font-size:1.1rem;color:#374151;margin-bottom:18px;font-weight:600;">' + label + '</div>';

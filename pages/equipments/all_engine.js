@@ -71,7 +71,7 @@ document.getElementById('editEngineModal').addEventListener('click', function(e)
 document.getElementById('editEngineForm').addEventListener('submit', function(e){
     e.preventDefault();
     var fd = new FormData(this);
-    fetch('../../api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    fetch('api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
     .then(function(res){
         if (!res.ok || !res.json || !res.json.success) {

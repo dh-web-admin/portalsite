@@ -46,14 +46,14 @@
           // fetch users (admin/developer only)
           var users = [];
           try {
-            var uresp = await fetch('../../api/get_assignable_users.php', { credentials: 'same-origin' });
+            var uresp = await fetch('api/get_assignable_users.php', { credentials: 'same-origin' });
             var uj = await uresp.json(); if (uj && uj.success && Array.isArray(uj.users)) users = uj.users;
           } catch(e) { console.warn('fetch users failed', e); }
 
           // fetch existing assignments
           var assignments = {};
           try {
-            var aresp = await fetch('../../api/get_field_assignments.php?ts=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
+            var aresp = await fetch('api/get_field_assignments.php?ts=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
             var aj = await aresp.json(); if (aj && aj.success && aj.assignments) assignments = aj.assignments;
           } catch(e) { console.warn('fetch assignments failed', e); }
 
@@ -84,7 +84,7 @@
           var payload = {};
           rows.forEach(function(s){ var f = (s.dataset.field||'').toString().trim(); var v = s.value || ''; payload[f.toLowerCase()] = v ? parseInt(v,10) : null; });
           var fd = new FormData(); fd.append('assignments', JSON.stringify(payload));
-          var resp = await fetch('../../api/save_field_assignments.php', { method: 'POST', credentials: 'same-origin', body: fd });
+          var resp = await fetch('api/save_field_assignments.php', { method: 'POST', credentials: 'same-origin', body: fd });
           var j = await resp.json();
           if (j && j.success) {
             try { if (typeof showToast === 'function') showToast('Field assignments saved', 'success'); } catch(e){}
@@ -214,7 +214,7 @@
         if (!pid) return;
         if (!confirm('Create a copy of this project?')) return;
         var fd = new FormData(); fd.append('project_id', pid);
-        fetch('../../api/clone_project.php', { method:'POST', body: fd, credentials: 'same-origin' })
+        fetch('api/clone_project.php', { method:'POST', body: fd, credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(json){
             if (json && json.success) {
@@ -289,7 +289,7 @@
           var newName = (input.value || '').trim();
           if (!pid || newName === '') { alert('Please enter a project name'); return; }
           var fd = new FormData(); fd.append('project_id', pid); fd.append('new_name', newName);
-          fetch('../../api/rename_project.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+          fetch('api/rename_project.php', { method: 'POST', body: fd, credentials: 'same-origin' })
             .then(function(r){ return r.json(); })
             .then(function(json){ if (json && json.success) { window.location.reload(); } else { alert((json && json.message) ? json.message : 'Rename failed'); } })
             .catch(function(err){ console.error('Rename error', err); alert('Rename failed: ' + (err && err.message ? err.message : err)); });
@@ -301,7 +301,7 @@
           if (!pid) return;
           if (!confirm('Delete this project? This action cannot be undone.')) return;
           var fd = new FormData(); fd.append('project_id', pid);
-          fetch('../../api/delete_project.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+          fetch('api/delete_project.php', { method: 'POST', body: fd, credentials: 'same-origin' })
             .then(function(r){ return r.text(); })
             .then(function(text){
               var json = null;
@@ -325,7 +325,7 @@
         function setStatus(pid, statusValue){
           if (!pid) return;
           var fd = new FormData(); fd.append('project_id', pid); fd.append('column', 'Status'); fd.append('value', statusValue);
-          fetch('../../api/update_project_cell.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+          fetch('api/update_project_cell.php', { method: 'POST', body: fd, credentials: 'same-origin' })
             .then(function(r){ return r.json(); })
             .then(function(json){ if (json && json.success) { window.location.reload(); } else { alert((json && json.message) ? json.message : 'Failed to update status'); } })
             .catch(function(err){ console.error('Status update error', err); alert('Failed to update status: ' + (err && err.message ? err.message : err)); });
@@ -441,7 +441,7 @@
 
         table.classList.add('saving-project-order');
 
-        return fetch('../../api/save_project_order.php', {
+        return fetch('api/save_project_order.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -741,7 +741,7 @@
         createBtn.textContent = 'Checking...';
 
         // Check for existing project name
-        fetch('../../api/check_project_name.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'project_name=' + encodeURIComponent(name) })
+        fetch('api/check_project_name.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'project_name=' + encodeURIComponent(name) })
           .then(function(r){ return r.json(); })
           .then(function(j){
             try {
@@ -768,7 +768,7 @@
       function actuallyCreate(name) {
         createBtn.disabled = true; createBtn.textContent = 'Creating...';
         var fd = new FormData(); fd.append('project_name', name);
-        fetch('../../api/create_project_checklist.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+        fetch('api/create_project_checklist.php', { method: 'POST', body: fd, credentials: 'same-origin' })
           .then(function(resp){ return resp.json(); })
           .then(function(json){
             if (json && json.success) {
@@ -897,7 +897,7 @@
           // set button label immediately (page will navigate)
           filterBtn.textContent = label + ' ▾';
 
-          fetch('../../api/save_checklist_filter.php', {
+          fetch('api/save_checklist_filter.php', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -1189,7 +1189,7 @@ editBtn.addEventListener('click', function(e){
     var it = pending[k];
     return { project_id: it.project_id, column: it.column, value: it.value };
   }) };
-  fetch('../../api/update_project_cells.php', {
+  fetch('api/update_project_cells.php', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
@@ -1414,7 +1414,7 @@ editBtn.addEventListener('click', function(e){
                   }
                 } catch(e) {}
 
-                var aresp = await fetch('../../api/get_field_assignments.php?ts=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
+                var aresp = await fetch('api/get_field_assignments.php?ts=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
                 var aj = await aresp.json();
                 var assignments = {}; var usersMap = {};
                 if (aj && aj.success) { assignments = aj.assignments || {}; if (aj.user_map) usersMap = aj.user_map; }

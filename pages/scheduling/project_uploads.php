@@ -2,7 +2,7 @@
 /**
  * Shared helpers for images attached to a scheduled project's office notes.
  *
- * Mirrors the equipment upload mechanism (api/add_equipment_upload.php) but
+ * Mirrors the equipment upload mechanism (pages/equipments/api/add_equipment_upload.php) but
  * stores rows in `scheduled_project_uploads` and files under uploads/scheduling/.
  *
  * Images added from the "Add Project" modal are staged against a random

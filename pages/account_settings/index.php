@@ -199,7 +199,7 @@ portal_start(__DIR__, [
                                     </div>
                                 <?php endif; ?>
 
-                                <form action="../../api/change_own_password.php" method="POST" class="left-pw-form">
+                                <form action="api/change_own_password.php" method="POST" class="left-pw-form">
                                     <div class="left-pw-field">
                                         <label for="current_password">Old Password</label>
                                         <div class="pw-input-wrap">

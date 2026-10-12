@@ -258,7 +258,7 @@
 		var payload = { filters: filters, fluids: fluids };
 		var fd = new FormData();
 		fd.append('payload', JSON.stringify(payload));
-		fetch(API_BASE + 'api/save_addhours_changes.php', { method:'POST', body:fd, credentials:'same-origin' })
+		fetch(API_BASE + 'pages/equipments/api/save_addhours_changes.php', { method:'POST', body:fd, credentials:'same-origin' })
 			.then(function(resp){ return resp.text().then(function(text){ try { return JSON.parse(text); } catch (e){ throw { type:'parse', text:text }; } }); })
 			.then(function(json){
 				if (!json || !json.success) throw new Error((json && json.error) ? json.error : 'Save failed');

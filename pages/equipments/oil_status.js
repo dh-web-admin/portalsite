@@ -236,7 +236,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 	function resetPartHours(partId){
 		if (!confirm('Reset this part\'s hours to current equipment hours?')) return;
 		var fd = new FormData(); fd.append('id', partId);
-		fetch(API_BASE + 'api/reset_equipment_oil_part_hours.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+		fetch(API_BASE + 'pages/equipments/api/reset_equipment_oil_part_hours.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 		.then(function(r){ return r.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text, status:r.status }; } }); })
 		.then(function(json){
 			if (!json || !json.success) throw new Error((json && json.message) ? json.message : 'Reset failed');
@@ -381,7 +381,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		fd.append('change_date', changeDate);
 		fd.append('equipment_hours', hoursVal);
 		fd.append('changed_by', changedByVal);
-		fetch(API_BASE + 'api/add_fluid_report.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+		fetch(API_BASE + 'pages/equipments/api/add_fluid_report.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 			.then(function(r){ return r.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text, status:r.status }; } }); })
 			.then(function(json){
 				if (!json || !json.success) throw new Error((json && (json.error || json.message)) || 'Save failed');
@@ -439,7 +439,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		data.append('notes', document.getElementById('notesInput').value);
 		data.append('oil_life', document.getElementById('oilLifeInput').value || 0);
 
-		fetch(API_BASE + 'api/add_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
+		fetch(API_BASE + 'pages/equipments/api/add_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
 		.then(function(r){
 			return r.text().then(function(text){
 				try { return JSON.parse(text); }
@@ -513,7 +513,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		data.append('total', document.getElementById('editTotal').value);
 		data.append('notes', document.getElementById('editNotes').value);
 		data.append('oil_life', document.getElementById('editOilLife').value || 0);
-		fetch(API_BASE + 'api/update_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
+		fetch(API_BASE + 'pages/equipments/api/update_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
 		.then(function(r){
 			return r.text().then(function(text){
 				try { return JSON.parse(text); }
@@ -545,7 +545,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		if (!id) return alert('Invalid part id');
 		if (!confirm('Delete this part? This action cannot be undone.')) return;
 		var fd = new FormData(); fd.append('id', id);
-		fetch(API_BASE + 'api/delete_equipment_oil_part.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+		fetch(API_BASE + 'pages/equipments/api/delete_equipment_oil_part.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 		.then(function(r){ return r.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text, status:r.status }; } }); })
 		.then(function(json){
 			if (!json || !json.success) throw new Error((json && json.message) ? json.message : 'Delete failed');

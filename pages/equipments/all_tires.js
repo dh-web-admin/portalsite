@@ -74,7 +74,7 @@ document.getElementById('editTireForm').addEventListener('submit', function(e) {
     var formData = new FormData(this);
     formData.set('tire_id', tid || '');
     formData.set('equipment_id', eid);
-    fetch('../../api/update_tire_info.php', {
+    fetch('api/update_tire_info.php', {
         method: 'POST',
         body: formData
     })

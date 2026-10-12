@@ -188,7 +188,7 @@ HTML,
             var form = new FormData();
             form.append('user_id', userId);
 
-            fetch('../api/unlock_user.php', { method: 'POST', body: form, credentials: 'same-origin' })
+            fetch('api/unlock_user.php', { method: 'POST', body: form, credentials: 'same-origin' })
                 .then(function(r){ return r.json(); })
                 .then(function(json){
                     if (!json || !json.success) {
@@ -227,7 +227,7 @@ HTML,
             var form = new FormData();
             form.append('user_id', userId);
 
-            fetch('../api/lock_user.php', { method: 'POST', body: form, credentials: 'same-origin' })
+            fetch('api/lock_user.php', { method: 'POST', body: form, credentials: 'same-origin' })
                 .then(function(r){ return r.json(); })
                 .then(function(json){
                     if (!json || !json.success) {
@@ -314,7 +314,7 @@ HTML,
             form.append('email', newEmail);
             // ensure the API receives a valid role (update_user.php requires role validation)
             try { form.append('role', (modalRole && modalRole.value) ? modalRole.value : ''); } catch(e) {}
-            fetch('../api/update_user.php', { method: 'POST', body: form, credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(json){ if (json.success) { modalEmail.textContent = newEmail; modalNewEmailInput.style.display = 'none'; modalConfirmAddEmail.style.display = 'none'; if (modalShowResetBtn) modalShowResetBtn.style.display = ''; toasts('Email added'); } else { toasts(json.error || 'Failed to add email', true); } }).catch(function(e){ console.error(e); toasts('Request failed', true); });
+            fetch('api/update_user.php', { method: 'POST', body: form, credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(json){ if (json.success) { modalEmail.textContent = newEmail; modalNewEmailInput.style.display = 'none'; modalConfirmAddEmail.style.display = 'none'; if (modalShowResetBtn) modalShowResetBtn.style.display = ''; toasts('Email added'); } else { toasts(json.error || 'Failed to add email', true); } }).catch(function(e){ console.error(e); toasts('Request failed', true); });
         });
 
         if (modalShowResetBtn) {
@@ -344,7 +344,7 @@ HTML,
                 if (newPass !== confirm) { toasts('Passwords do not match', true); return; }
             }
             var form = new FormData(); form.append('id', id); form.append('role', roleVal); if (newPass) form.append('password', newPass);
-            fetch('../api/update_user.php', { method: 'POST', body: form, credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(json){ if (json.success) { modalStatus.style.display='block'; modalStatus.style.color='#10b981'; modalStatus.textContent = 'Saved'; toasts('User updated'); setTimeout(function(){ window.location.reload(); }, 700); } else { modalStatus.style.display='block'; modalStatus.style.color='#f44336'; modalStatus.textContent = json.error || 'Update failed'; } }).catch(function(e){ console.error(e); modalStatus.style.display='block'; modalStatus.style.color='#f44336'; modalStatus.textContent = 'Update failed'; });
+            fetch('api/update_user.php', { method: 'POST', body: form, credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(json){ if (json.success) { modalStatus.style.display='block'; modalStatus.style.color='#10b981'; modalStatus.textContent = 'Saved'; toasts('User updated'); setTimeout(function(){ window.location.reload(); }, 700); } else { modalStatus.style.display='block'; modalStatus.style.color='#f44336'; modalStatus.textContent = json.error || 'Update failed'; } }).catch(function(e){ console.error(e); modalStatus.style.display='block'; modalStatus.style.color='#f44336'; modalStatus.textContent = 'Update failed'; });
         });
 
         // Remove user
@@ -354,7 +354,7 @@ HTML,
             var id = editModal.dataset.userId || '';
             var form = new FormData();
             if (id) form.append('id', id); else form.append('email', email);
-            fetch('../api/remove_user.php', { method: 'POST', body: form, credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(json){
+            fetch('api/remove_user.php', { method: 'POST', body: form, credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(json){
                 if (json && json.success) {
                     toasts('User removed');
                     closeEditModal();
@@ -448,7 +448,7 @@ HTML,
                     var newRole = sel.value;
                     var id = row.getAttribute('data-user-id');
                     var form = new FormData(); form.append('id', id); form.append('role', newRole);
-                    fetch('../api/update_user.php', { method: 'POST', body: form, credentials: 'same-origin' })
+                    fetch('api/update_user.php', { method: 'POST', body: form, credentials: 'same-origin' })
                         .then(function(res){ return res.json(); })
                         .then(function(json){
                             if (json.success) {
@@ -610,7 +610,7 @@ HTML,
                     form.append('id', id);
                     form.append('new_password', newPass);
                     
-                    fetch('../api/update_user_password.php', { method: 'POST', body: form, credentials: 'same-origin' })
+                    fetch('api/update_user_password.php', { method: 'POST', body: form, credentials: 'same-origin' })
                         .then(function(res){ return res.json(); })
                         .then(function(json){
                             if (json.success) {

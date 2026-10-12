@@ -101,7 +101,7 @@ var PAGE_DATA = (function(){
 
       function openAddModal() {
         if (!addModal) return;
-        fetch('../../api/get_next_project_number.php', { credentials: 'same-origin' })
+        fetch('api/get_next_project_number.php', { credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(data){ if (data && data.suggested && dhssInput) dhssInput.value = data.suggested; })
           .catch(function(){})
@@ -141,7 +141,7 @@ var PAGE_DATA = (function(){
           var submitBtn = document.getElementById('confirmAddProject');
           if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Creating...'; }
 
-          fetch('../../api/create_project.php', { method: 'POST', credentials: 'same-origin', body: fd })
+          fetch('api/create_project.php', { method: 'POST', credentials: 'same-origin', body: fd })
             .then(function(r){ return r.json(); })
             .then(function(data){
               if (data && data.success) {
@@ -167,7 +167,7 @@ var PAGE_DATA = (function(){
       var bidColumns = PAGE_DATA.bidColumns || [];
       var allTableColumns = PAGE_DATA.allTableColumns || [];
       var gcColumns = PAGE_DATA.gcColumns || [];
-      var updateUrl = '../../api/update_bid.php'; // ✅ WORKS on local + Railway for /pages/... structure
+      var updateUrl = 'api/update_bid.php'; // ✅ WORKS on local + Railway for /pages/... structure
 
       // Helper: set status control color based on status value
       function setStatusColor(val) {
@@ -464,7 +464,7 @@ var PAGE_DATA = (function(){
       function fetchGcDirectory() {
         if (gcDirectoryCache) return Promise.resolve(gcDirectoryCache);
         if (gcDirectoryPromise) return gcDirectoryPromise;
-        gcDirectoryPromise = fetch('../../api/get_gc_clients.php', { credentials: 'same-origin' })
+        gcDirectoryPromise = fetch('api/get_gc_clients.php', { credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(j){
             if (j && j.success && Array.isArray(j.clients)) {
@@ -638,7 +638,7 @@ var PAGE_DATA = (function(){
           if (!container) return;
           container.innerHTML = '<div style="padding:12px;color:#6b7280">Loading contractors&hellip;</div>';
           var qs = projectKey ? '?dhss_project_number=' + encodeURIComponent(projectKey) : '';
-          fetch('../../api/get_general_contractors.php' + qs, { credentials: 'same-origin' })
+          fetch('api/get_general_contractors.php' + qs, { credentials: 'same-origin' })
             .then(function(r){ return r.json(); })
             .then(function(j){
               try {
@@ -675,10 +675,10 @@ var PAGE_DATA = (function(){
                           var name = selOpt ? (selOpt.getAttribute('data-name') || selOpt.textContent) : '';
                           var id = clientSel.value || '';
                           if (!id) {
-                            var fdclear = new FormData(); fdclear.append('dhss_project_number', projectKey || ''); fetch('../../api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: fdclear }).catch(function(){});
+                            var fdclear = new FormData(); fdclear.append('dhss_project_number', projectKey || ''); fetch('api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: fdclear }).catch(function(){});
                           } else {
                             var fd2 = new FormData(); fd2.append('id', id); fd2.append('dhss_project_number', projectKey || '');
-                            fetch('../../api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: fd2 }).then(function(r){ return r.json(); }).then(function(res){ if (res && res.success) { try { loadGcList(projectKey); applyGcWinnerHighlight(projectKey, name); showToast && showToast('Winner updated', 'success'); } catch(e){} } else { showToast && showToast('Failed to set winner', 'error'); } }).catch(function(){ showToast && showToast('Failed to set winner', 'error'); });
+                            fetch('api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: fd2 }).then(function(r){ return r.json(); }).then(function(res){ if (res && res.success) { try { loadGcList(projectKey); applyGcWinnerHighlight(projectKey, name); showToast && showToast('Winner updated', 'success'); } catch(e){} } else { showToast && showToast('Failed to set winner', 'error'); } }).catch(function(){ showToast && showToast('Failed to set winner', 'error'); });
                           }
                         } catch(e){}
                       };
@@ -1119,7 +1119,7 @@ var PAGE_DATA = (function(){
               try {
                 var payload = collectGcClientPayload();
                 if (!payload.length) return Promise.resolve(null);
-                return fetch('../../api/save_gc_clients.php', {
+                return fetch('api/save_gc_clients.php', {
                   method: 'POST',
                   credentials: 'same-origin',
                   headers: { 'Content-Type': 'application/json' },
@@ -1232,7 +1232,7 @@ var PAGE_DATA = (function(){
             var saveBtn = document.getElementById('saveEditBid');
             if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
 
-            var theUpdateUrl = (typeof updateUrl !== 'undefined' && updateUrl) ? updateUrl : '../../api/update_bid.php';
+            var theUpdateUrl = (typeof updateUrl !== 'undefined' && updateUrl) ? updateUrl : 'api/update_bid.php';
 
             // If there are new GC rows, save them into the general_contractor table (do NOT clone bids)
             (new Promise(function(resolve, reject){
@@ -1250,7 +1250,7 @@ var PAGE_DATA = (function(){
                 if (typeof c.is_union !== 'undefined') form.append('is_union', c.is_union);
                 else if (typeof c.union !== 'undefined') form.append('is_union', c.union);
                 if (dhss) form.append('dhss_project_number', dhss);
-                return fetch('../../api/add_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: form }).then(function(r){ return r.json(); });
+                return fetch('api/add_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: form }).then(function(r){ return r.json(); });
               });
               Promise.all(tasks).then(function(results){
                 // If any failed, reject
@@ -1351,7 +1351,7 @@ var PAGE_DATA = (function(){
                       if (g.is_union !== undefined) form.append('is_union', g.is_union);
                       var dhss = document.getElementById('editDhssProjectNumber') ? document.getElementById('editDhssProjectNumber').value.trim() : '';
                       if (dhss) form.append('dhss_project_number', dhss);
-                      updateTasks.push(fetch('../../api/update_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: form }).then(function(r){ return r.json ? r.json() : null; }));
+                      updateTasks.push(fetch('api/update_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: form }).then(function(r){ return r.json ? r.json() : null; }));
                     });
                   }
                   if (!updateTasks.length) return resolveUpdates(null);
@@ -1371,7 +1371,7 @@ var PAGE_DATA = (function(){
                     var fdSet = new FormData();
                     if (selectedId) fdSet.append('id', selectedId);
                     if (dhss) fdSet.append('dhss_project_number', dhss);
-                    fetch('../../api/set_winner_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: fdSet }).then(function(r){ return r.json ? r.json() : null; }).then(function(j){ resolveWinner(j); }).catch(function(err){ console.warn('set_winner failed', err); resolveWinner(null); });
+                    fetch('api/set_winner_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: fdSet }).then(function(r){ return r.json ? r.json() : null; }).then(function(j){ resolveWinner(j); }).catch(function(err){ console.warn('set_winner failed', err); resolveWinner(null); });
                   } catch(e) { resolveWinner(null); }
                 }).then(function(){
                   // Remove GC fields from the bid update - GC data should only live in general_contractor table
@@ -1453,7 +1453,7 @@ var PAGE_DATA = (function(){
                     if (newReasonVal) {
                       var rf = new FormData();
                       rf.append('reason', newReasonVal);
-                      fetch('../../api/save_bid_reason.php', { method: 'POST', credentials: 'same-origin', body: rf })
+                      fetch('api/save_bid_reason.php', { method: 'POST', credentials: 'same-origin', body: rf })
                         .catch(function(){});
                     }
                   } catch(e){}
@@ -1559,7 +1559,7 @@ var PAGE_DATA = (function(){
                           var tasks = dels.map(function(id){
                             try {
                               var f = new FormData(); f.append('id', id);
-                              return fetch('../../api/delete_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: f }).then(function(r){ return r.json ? r.json() : null; }).catch(function(){ return null; });
+                              return fetch('api/delete_general_contractor.php', { method: 'POST', credentials: 'same-origin', body: f }).then(function(r){ return r.json ? r.json() : null; }).catch(function(){ return null; });
                             } catch(e){ return null; }
                           });
                           Promise.all(tasks).then(function(results){
@@ -1623,7 +1623,7 @@ var PAGE_DATA = (function(){
 
               if (doProject) {
                 var fd = new FormData(); fd.append('dhss_project_number', dhss);
-                fetch('../../api/delete_project_by_dhss.php', { method: 'POST', credentials: 'same-origin', body: fd })
+                fetch('api/delete_project_by_dhss.php', { method: 'POST', credentials: 'same-origin', body: fd })
                   .then(function(r){ return r.json ? r.json() : r.text(); })
                   .then(function(data){
                     if (data && data.success) {
@@ -1638,7 +1638,7 @@ var PAGE_DATA = (function(){
                   }).catch(function(){ try { showToast('Delete failed', 'error'); } catch(e){}; deleteBtn.disabled = false; deleteBtn.textContent = 'Delete'; });
               } else {
                 var fd = new FormData(); fd.append('bid_id', bidId);
-                fetch('../../api/delete_bid.php', { method: 'POST', credentials: 'same-origin', body: fd })
+                fetch('api/delete_bid.php', { method: 'POST', credentials: 'same-origin', body: fd })
                   .then(function(r){ return r.json ? r.json() : r.text(); })
                   .then(function(data){
                     if (data && data.success) {
@@ -2650,7 +2650,7 @@ function populateClientWinners(projectKey, selectedValue) {
     // Prefer sourcing client winners from the general_contractor table via API
     if (key) {
       try {
-        fetch('../../api/get_general_contractors.php?dhss_project_number=' + encodeURIComponent(key), { credentials: 'same-origin' })
+        fetch('api/get_general_contractors.php?dhss_project_number=' + encodeURIComponent(key), { credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(j){
             try { if (key) gcProjectCache[key] = j || {}; } catch(e){}
@@ -2678,7 +2678,7 @@ function populateClientWinners(projectKey, selectedValue) {
                 }
               } catch(e){}
               try {
-                clientSel.onchange = function(){ try { var selOpt = clientSel.options[clientSel.selectedIndex]; var name = selOpt ? (selOpt.getAttribute('data-name') || selOpt.textContent) : ''; var id = clientSel.value || ''; if (!id) { /* clear winners for project */ try { if (key && gcProjectCache) delete gcProjectCache[key]; } catch(e) {} fetch('../../api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: new FormData() }).catch(function(){}); } else { var fd = new FormData(); fd.append('id', id); fd.append('dhss_project_number', key); fetch('../../api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: fd }).then(function(r){ return r.json(); }).then(function(res){ if (res && res.success) { try { if (key && gcProjectCache) delete gcProjectCache[key]; loadGcList(key); if (typeof syncGcDisplayForProjects === 'function') syncGcDisplayForProjects(); applyGcWinnerHighlight(key, name); showToast && showToast('Winner updated', 'success'); } catch(e){} } else { showToast && showToast('Failed to set winner', 'error'); } }).catch(function(){ showToast && showToast('Failed to set winner', 'error'); }); } } catch(e){} };
+                clientSel.onchange = function(){ try { var selOpt = clientSel.options[clientSel.selectedIndex]; var name = selOpt ? (selOpt.getAttribute('data-name') || selOpt.textContent) : ''; var id = clientSel.value || ''; if (!id) { /* clear winners for project */ try { if (key && gcProjectCache) delete gcProjectCache[key]; } catch(e) {} fetch('api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: new FormData() }).catch(function(){}); } else { var fd = new FormData(); fd.append('id', id); fd.append('dhss_project_number', key); fetch('api/set_winner_general_contractor.php', { method:'POST', credentials:'same-origin', body: fd }).then(function(r){ return r.json(); }).then(function(res){ if (res && res.success) { try { if (key && gcProjectCache) delete gcProjectCache[key]; loadGcList(key); if (typeof syncGcDisplayForProjects === 'function') syncGcDisplayForProjects(); applyGcWinnerHighlight(key, name); showToast && showToast('Winner updated', 'success'); } catch(e){} } else { showToast && showToast('Failed to set winner', 'error'); } }).catch(function(){ showToast && showToast('Failed to set winner', 'error'); }); } } catch(e){} };
               } catch(e){}
               try { applyGcWinnerHighlight(key, clientSel.options[clientSel.selectedIndex] ? (clientSel.options[clientSel.selectedIndex].getAttribute('data-name') || clientSel.options[clientSel.selectedIndex].textContent) : ''); } catch(e){}
               return;
@@ -2948,7 +2948,7 @@ function syncGcDisplayForProjects() {
         if (gcProjectInFlight[proj]) return;
 
         gcProjectInFlight[proj] = true;
-        fetch('../../api/get_general_contractors.php?dhss_project_number=' + encodeURIComponent(proj), { credentials: 'same-origin' })
+        fetch('api/get_general_contractors.php?dhss_project_number=' + encodeURIComponent(proj), { credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(j){
             gcProjectCache[proj] = j || {};
@@ -3176,7 +3176,7 @@ function syncGcDisplayForProjects() {
             } catch(e){ days = []; }
             fd.append('preferred_days', JSON.stringify(days));
 
-            fetch('../../api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            fetch('api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
               .then(function(resp){ return resp.text(); })
               .then(function(text){
                 var data = safeParseJson(text);
@@ -3200,7 +3200,7 @@ function syncGcDisplayForProjects() {
           }
 
           function fetchEmailPrefs(cb){
-            fetch('../../api/get_email_preferences.php', { credentials: 'same-origin' })
+            fetch('api/get_email_preferences.php', { credentials: 'same-origin' })
               .then(function(r){ return r.text(); })
               .then(function(text){
                 var data = safeParseJson(text);
@@ -3284,7 +3284,7 @@ function syncGcDisplayForProjects() {
                 // include win notification preference
                 try { fd.append('win_opted', document.getElementById('winNotificationCheckbox').checked ? '1' : '0'); } catch(e) { fd.append('win_opted', '1'); }
 
-                fetch('../../api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+                fetch('api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
                   .then(function(resp){ return resp.text(); })
                   .then(function(text){
                     var data = safeParseJson(text);

@@ -221,7 +221,7 @@ if (deleteEditIssueBtn) {
             const fd = new FormData();
             fd.append('issue_id', issueId);
             
-            fetch('../../api/delete_equipment_issue.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            fetch('api/delete_equipment_issue.php', { method: 'POST', body: fd, credentials: 'same-origin' })
                 .then(async r => {
                     const text = await r.text();
                     try {
@@ -341,7 +341,7 @@ if (newIssueForm) {
         if (saveNewIssueBtn) { saveNewIssueBtn.disabled = true; saveNewIssueBtn.textContent = 'Saving...'; }
         if (newIssueError) { newIssueError.style.display = 'none'; newIssueError.textContent = ''; }
         const fd = new FormData(newIssueForm);
-        fetch('../../api/add_equipment_issue.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+        fetch('api/add_equipment_issue.php', { method: 'POST', body: fd, credentials: 'same-origin' })
             .then(async r => {
                 const text = await r.text();
                 try {
@@ -388,7 +388,7 @@ if (editIssueForm) {
             else if (fd.set) fd.set('equipment_hours_at_repair','');
             fd.append('is_edited_copy', '1');
             fd.append('original_issue_id', issueId); // Track the original issue ID
-            fetch('../../api/add_equipment_issue.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            fetch('api/add_equipment_issue.php', { method: 'POST', body: fd, credentials: 'same-origin' })
                 .then(r => r.json())
                 .then(res => {
                     if (!res.success) {
@@ -422,7 +422,7 @@ if (editIssueForm) {
             }
 
             // First, update the issue record (robustly parse response and show server text on failure)
-            fetch('../../api/update_equipment_issue.php', { method: 'POST', body: updateFd, credentials: 'same-origin' })
+            fetch('api/update_equipment_issue.php', { method: 'POST', body: updateFd, credentials: 'same-origin' })
                 .then(async r => {
                     const text = await r.text();
                     try {
@@ -450,7 +450,7 @@ if (editIssueForm) {
                         files.forEach(function(f){ fdUpload.append('files[]', f); });
 
                         try {
-                            const uplResp = await fetch('../../api/add_equipment_upload.php', { method: 'POST', body: fdUpload, credentials: 'same-origin' });
+                            const uplResp = await fetch('api/add_equipment_upload.php', { method: 'POST', body: fdUpload, credentials: 'same-origin' });
                             const uplJson = await uplResp.json();
                             if (uplJson && uplJson.success && Array.isArray(uplJson.uploaded) && uplJson.uploaded.length > 0) {
                                 // Append uploaded URLs to pictures column for this issue
@@ -460,7 +460,7 @@ if (editIssueForm) {
                                 fdFinal.append('issue_id', issueId);
                                 fdFinal.append('pictures', combined);
                                 // send a quick update to add pictures to the issue
-                                await fetch('../../api/update_equipment_issue.php', { method: 'POST', body: fdFinal, credentials: 'same-origin' });
+                                await fetch('api/update_equipment_issue.php', { method: 'POST', body: fdFinal, credentials: 'same-origin' });
                             }
                         } catch (e) {
                             console.error('Upload error', e);

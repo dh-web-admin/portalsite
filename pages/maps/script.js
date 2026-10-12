@@ -27,7 +27,7 @@
           deleteServiceBtn.textContent = 'Deleting...';
           var fd = new FormData();
           fd.append('service_name', oldName);
-          fetch('../../api/delete_service.php', { method: 'POST', credentials: 'same-origin', body: fd })
+          fetch('api/delete_service.php', { method: 'POST', credentials: 'same-origin', body: fd })
             .then(function(r){ return r.json(); })
             .then(function(data){
               if (data && data.success) {
@@ -551,7 +551,7 @@
         clearMarkers();
         currentService = service;
         
-        fetch('../../api/get_suppliers.php?service=' + encodeURIComponent(service), {
+        fetch('api/get_suppliers.php?service=' + encodeURIComponent(service), {
           method: 'GET',
           credentials: 'same-origin'
         })
@@ -682,7 +682,7 @@
           try { var v = localStorage.getItem('supplierRibbonOrder'); return v ? JSON.parse(v) : null; } catch (e) { return null; }
         }
 
-        fetch('../../api/get_services.php', {
+        fetch('api/get_services.php', {
           method: 'GET',
           credentials: 'same-origin'
         })
@@ -761,7 +761,7 @@
                   try {
                     var order = Array.from(ribbon.querySelectorAll('.map-ribbon-btn')).map(function(b){ return b.getAttribute('data-map'); });
                     // Try save to server; if it fails, persist locally so refresh preserves order for this browser
-                    fetch('../../api/update_service_order.php', { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ order: JSON.stringify(order) }) })
+                    fetch('api/update_service_order.php', { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ order: JSON.stringify(order) }) })
                       .then(function(res){ if (!res.ok) throw new Error('Server returned ' + res.status); return res.json(); })
                       .then(function(json){ if (json && json.success) { try { localStorage.removeItem('supplierRibbonOrder'); } catch(e){} } else { saveRibbonOrderLocal(order); } })
                       .catch(function(err){ console.warn('Persisting ribbon order to server failed, saving locally', err); saveRibbonOrderLocal(order); });
@@ -872,7 +872,7 @@
           if (confirmAddServiceBtn) { confirmAddServiceBtn.disabled = true; confirmAddServiceBtn.textContent = 'Adding...'; }
           var formData = new FormData();
           formData.append('service_name', name);
-          fetch('../../api/add_service.php', { method: 'POST', credentials: 'same-origin', body: formData })
+          fetch('api/add_service.php', { method: 'POST', credentials: 'same-origin', body: formData })
             .then(function(r){ return r.json(); })
             .then(function(data){
               if (data && data.success) {
@@ -901,7 +901,7 @@
           var fd = new FormData();
           fd.append('old_name', oldName);
           fd.append('new_name', newName);
-          fetch('../../api/rename_service.php', { method: 'POST', credentials: 'same-origin', body: fd })
+          fetch('api/rename_service.php', { method: 'POST', credentials: 'same-origin', body: fd })
             .then(function(r){ return r.json(); })
             .then(function(data){
               if (data && data.success) {
@@ -949,7 +949,7 @@
       function populateRemoveServiceSelect() {
         if (!removeServiceSelect) return;
         removeServiceSelect.innerHTML = '<option value="">Loading...</option>';
-        fetch('../../api/get_services.php', { credentials: 'same-origin' })
+        fetch('api/get_services.php', { credentials: 'same-origin' })
           .then(r=>r.json())
           .then(function(data){
             if (data.success) {
@@ -972,7 +972,7 @@
           if (!serviceName) { alert('Please enter a service name'); return; }
           addServiceBtn.disabled = true; addServiceBtn.textContent = 'Adding...';
           var formData = new FormData(); formData.append('service_name', serviceName);
-          fetch('../../api/add_service.php', { method:'POST', body:formData, credentials:'same-origin'})
+          fetch('api/add_service.php', { method:'POST', body:formData, credentials:'same-origin'})
             .then(r=>r.json())
             .then(function(data){
               if (data.success) { newServiceInput.value=''; loadRibbon(); populateRemoveServiceSelect(); alert('Service added'); }
@@ -990,7 +990,7 @@
           if (!confirm('Remove service "'+selected+'"? This does not delete suppliers.')) return;
           removeServiceBtn.disabled = true; removeServiceBtn.textContent='Removing...';
           var formData = new FormData(); formData.append('service_name', selected);
-          fetch('../../api/delete_service.php', { method:'POST', body:formData, credentials:'same-origin'})
+          fetch('api/delete_service.php', { method:'POST', body:formData, credentials:'same-origin'})
             .then(r=>r.json())
             .then(function(data){
               if (data.success) { alert('Service removed'); loadRibbon(); populateRemoveServiceSelect(); }
@@ -1062,7 +1062,7 @@
         supplierColorOverrides = supplierColorOverrides || {}; supplierColorOverrides[targetName] = color;
         (suppliersCache||[]).forEach(function(s){ if(s && s.name===targetName){ s.color=color; s.pin_color=color; } });
         (currentMarkers||[]).forEach(function(m){ try{ if(m && m.supplierData && m.supplierData.name===targetName){ m.setIcon(createColoredIcon(color)); } }catch(e){} });
-        fetch('../../api/set_supplier_color.php', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'name='+encodeURIComponent(targetName)+'&color='+encodeURIComponent(color), credentials:'same-origin' }).catch(function(err){ console.error('set_supplier_color error', err); });
+        fetch('api/set_supplier_color.php', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'name='+encodeURIComponent(targetName)+'&color='+encodeURIComponent(color), credentials:'same-origin' }).catch(function(err){ console.error('set_supplier_color error', err); });
       }
 
       /* =========================
@@ -1260,7 +1260,7 @@
         try {
           var svc = (typeof currentService !== 'undefined' && currentService) ? String(currentService) : '';
           if (!svc) return;
-          fetch('../../api/get_suppliers.php?service=' + encodeURIComponent(svc), { method:'GET', credentials:'same-origin' })
+          fetch('api/get_suppliers.php?service=' + encodeURIComponent(svc), { method:'GET', credentials:'same-origin' })
             .then(function(r){ return r.json(); })
             .then(function(data){
               if (!data || !data.suppliers) return;
@@ -1278,7 +1278,7 @@
         var svc = (typeof currentService !== 'undefined' && currentService) ? String(currentService) : '';
         var key = svc + '||' + q;
         if (clientsByServiceCache[key]) { cb(clientsByServiceCache[key]); return; }
-        var url = '../../api/get_clients_by_type.php?type=' + encodeURIComponent(svc) + '&q=' + encodeURIComponent(q || '');
+        var url = 'api/get_clients_by_type.php?type=' + encodeURIComponent(svc) + '&q=' + encodeURIComponent(q || '');
         fetch(url, { method: 'GET', credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(data){ if (data && data.clients) { clientsByServiceCache[key] = data.clients; cb(data.clients); } else cb([]); })
@@ -1289,7 +1289,7 @@
       function fetchAllClients(q, cb) {
         var key = (q || '').toLowerCase();
         if (clientsAllCache[key]) { cb(clientsAllCache[key]); return; }
-        var url = '../../api/get_clients_by_type.php?type=&q=' + encodeURIComponent(q || '');
+        var url = 'api/get_clients_by_type.php?type=&q=' + encodeURIComponent(q || '');
         fetch(url, { method: 'GET', credentials: 'same-origin' })
           .then(function(r){ return r.json(); })
           .then(function(data){ if (data && data.clients) { clientsAllCache[key] = data.clients; cb(data.clients); } else cb([]); })
@@ -1442,7 +1442,7 @@
             return;
           }
 
-          fetch('../../api/add_supplier.php', {
+          fetch('api/add_supplier.php', {
             method: 'POST',
             body: formData,
             credentials: 'same-origin'
@@ -1692,7 +1692,7 @@
           return;
         }
         
-        fetch('../../api/delete_supplier.php', {
+        fetch('api/delete_supplier.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
@@ -1806,7 +1806,7 @@
             submitBtn.textContent = 'Saving...';
           }
           
-          fetch('../../api/update_supplier.php', {
+          fetch('api/update_supplier.php', {
             method: 'POST',
             body: formData,
             credentials: 'same-origin'
@@ -1888,7 +1888,7 @@
         }
 
         // Fetch from API, include service filter so backend can scope suggestions
-        var url = '../../api/get_supplier_field_values.php?field=' + encodeURIComponent(field);
+        var url = 'api/get_supplier_field_values.php?field=' + encodeURIComponent(field);
         if (service) url += '&service=' + encodeURIComponent(service);
 
         fetch(url, {

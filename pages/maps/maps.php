@@ -213,7 +213,7 @@ if (!can_access($role, 'maps')) {
 
         function loadServices() {
           setLoadingServices();
-          fetch("../../api/get_services.php", { credentials: "same-origin" })
+          fetch("api/get_services.php", { credentials: "same-origin" })
             .then(function (r) { return r.json(); })
             .then(function (data) {
                   // If there are no existing buttons, create them in order
@@ -286,7 +286,7 @@ if (!can_access($role, 'maps')) {
           tableBody.innerHTML = "";
           renderHeader();
 
-          fetch("../../api/get_suppliers.php?service=" + encodeURIComponent(service), { credentials: "same-origin" })
+          fetch("api/get_suppliers.php?service=" + encodeURIComponent(service), { credentials: "same-origin" })
             .then(function (r) { return r.json(); })
             .then(function (data) {
               if (!data || !data.success) {
@@ -403,7 +403,7 @@ if (!can_access($role, 'maps')) {
                   var lngVal = String(parsed.lng);
                   perSave.disabled = true; var old = perSave.textContent; perSave.textContent = 'Saving...';
                   var form = new FormData(); form.append('id', sid); form.append('latitude', latVal); form.append('longitude', lngVal);
-                  fetch('../../api/update_supplier_coordinates.php', { method: 'POST', body: form, credentials: 'same-origin' })
+                  fetch('api/update_supplier_coordinates.php', { method: 'POST', body: form, credentials: 'same-origin' })
                     .then(function(r){ return r.json(); })
                     .then(function(resp){
                       if (resp && resp.success) {
@@ -502,7 +502,7 @@ if (!can_access($role, 'maps')) {
                 var u = candidates[i];
                 var form = new FormData(); form.append('id', u.id); form.append('latitude', u.latitude); form.append('longitude', u.longitude);
                 try {
-                  var res = await fetch('../../api/update_supplier_coordinates.php', { method: 'POST', body: form, credentials: 'same-origin' });
+                  var res = await fetch('api/update_supplier_coordinates.php', { method: 'POST', body: form, credentials: 'same-origin' });
                   var json = await res.json();
                   if (!(json && json.success)) { anyFailed = true; console.error('Failed update', u.id, json); }
                 } catch (e) { anyFailed = true; console.error(e); }

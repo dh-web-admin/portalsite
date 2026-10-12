@@ -255,7 +255,7 @@
 				if (newErrBox) { newErrBox.style.display = 'none'; newErrBox.textContent = ''; }
 
 				var fd = new FormData(newForm);
-				fetch('../../api/add_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+				fetch('api/add_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
 						if (!res.ok || !res.json || !res.json.success) {
@@ -332,7 +332,7 @@
 
 				// Fetch and show uploaded files for this equipment
 				if (equipmentId) {
-					fetch('../../api/get_equipment_uploads.php?equipment_id=' + encodeURIComponent(equipmentId))
+					fetch('api/get_equipment_uploads.php?equipment_id=' + encodeURIComponent(equipmentId))
 					.then(function(r){ return r.json(); })
 					.then(function(data){
 						if (!data.success) return;
@@ -590,7 +590,7 @@
 				fd.append('equipment_id', hoursEquipmentId.value);
 				fd.append('current_hours', hoursInput.value);
 
-				fetch('../../api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+				fetch('api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
 						if (!res.ok || !res.json || !res.json.success) {
@@ -626,7 +626,7 @@
 				fd.append('equipment_id', typeEquipmentId.value);
 				fd.append('type', typeInput.value);
 
-				fetch('../../api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+				fetch('api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
 						if (!res.ok || !res.json || !res.json.success) {
@@ -661,7 +661,7 @@
 				fd.append('equipment_id', locationEquipmentId.value);
 				fd.append('location', locationInput.value);
 
-				fetch('../../api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+				fetch('api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
 						if (!res.ok || !res.json || !res.json.success) {
@@ -701,7 +701,7 @@
 				fd.append('field', 'warranty');
 				Array.prototype.forEach.call(warrantyFilesInput.files, function(file){ fd.append('files[]', file); });
 
-				fetch('../../api/add_equipment_upload.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+				fetch('api/add_equipment_upload.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
 						if (!res.ok || !res.json || !res.json.success) {
@@ -736,7 +736,7 @@
 				if (editErrBox) { editErrBox.style.display = 'none'; editErrBox.textContent = ''; }
 
 				var fd = new FormData(editForm);
-				fetch('../../api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+				fetch('api/update_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
 						if (!res.ok || !res.json || !res.json.success) {
@@ -787,7 +787,7 @@
 					var eqid = document.getElementById('edit_equipment_id').value;
 					if (!eqid || !confirm('Are you sure you want to delete this equipment? This cannot be undone.')) return;
 					deleteBtn.disabled = true;
-					fetch('../../api/delete_equipment.php', {
+					fetch('api/delete_equipment.php', {
 						method: 'POST',
 						body: new URLSearchParams({ equipment_id: eqid }),
 						credentials: 'same-origin'
@@ -835,7 +835,7 @@
 				files.forEach(function(file){
 					fd.append('files[]', file);
 				});
-				fetch('../../api/add_equipment_upload.php', {
+				fetch('api/add_equipment_upload.php', {
 					method: 'POST',
 					body: fd,
 					credentials: 'same-origin'
@@ -848,7 +848,7 @@
 						return;
 					}
 					// Refresh preview for this field
-					fetch('../../api/get_equipment_uploads.php?equipment_id=' + encodeURIComponent(equipmentId))
+					fetch('api/get_equipment_uploads.php?equipment_id=' + encodeURIComponent(equipmentId))
 						.then(function(r){ return r.json(); })
 						.then(function(data){
 							if (!data.success) return;

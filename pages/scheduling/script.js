@@ -3324,7 +3324,7 @@ var activeCrewEquipmentDay = '';
             render([]);
             return Promise.resolve();
           }
-          return fetch(APP_BASE_URL + '/api/get_project_uploads.php?' + scopeParams().toString(), {
+          return fetch(APP_BASE_URL + '/pages/scheduling/api/get_project_uploads.php?' + scopeParams().toString(), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
           })
             .then(function (res) { return res.json(); })
@@ -3361,7 +3361,7 @@ var activeCrewEquipmentDay = '';
             ? 'Replacing image...'
             : 'Uploading ' + count + ' image' + (count === 1 ? '' : 's') + '...');
 
-          fetch(APP_BASE_URL + '/api/add_project_upload.php', { method: 'POST', body: form })
+          fetch(APP_BASE_URL + '/pages/scheduling/api/add_project_upload.php', { method: 'POST', body: form })
             .then(function (res) { return res.json().catch(function () { return { success: false }; }); })
             .then(function (data) {
               if (!data || !data.success) {
@@ -3398,7 +3398,7 @@ var activeCrewEquipmentDay = '';
           if (!id) return Promise.resolve();
           var body = new URLSearchParams();
           body.set('id', String(id));
-          return fetch(APP_BASE_URL + '/api/delete_project_upload.php', {
+          return fetch(APP_BASE_URL + '/pages/scheduling/api/delete_project_upload.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
             body: body.toString()
@@ -3437,7 +3437,7 @@ var activeCrewEquipmentDay = '';
           if (projectId > 0 || key === '') return;
           var body = new URLSearchParams();
           body.set('draft_key', key);
-          fetch(APP_BASE_URL + '/api/delete_project_upload.php', {
+          fetch(APP_BASE_URL + '/pages/scheduling/api/delete_project_upload.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
             body: body.toString()

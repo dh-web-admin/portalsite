@@ -239,7 +239,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             data.append('make_2', document.getElementById('makeInput2').value);
             data.append('part_number_2', document.getElementById('partNumberInput2').value);
             data.append('filter_life', document.getElementById('filterLifeInput').value);
-            fetch(API_BASE + 'api/add_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
+            fetch(API_BASE + 'pages/equipments/api/add_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
                 .then(function(resp){ return resp.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text }; } }); })
                 .then(function(json){
                     if (!json || !json.success) { throw new Error((json && json.error) ? json.error : 'Unable to save'); }
@@ -295,7 +295,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             data.append('make_2', document.getElementById('editMake2').value);
             data.append('part_number_2', document.getElementById('editPartNumber2').value);
             data.append('filter_life', document.getElementById('editFilterLife').value);
-            fetch(API_BASE + 'api/update_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
+            fetch(API_BASE + 'pages/equipments/api/update_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
                 .then(function(resp){ return resp.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text }; } }); })
                 .then(function(json){
                     if (!json || !json.success) { throw new Error((json && json.error) ? json.error : 'Update failed'); }
@@ -325,7 +325,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             if (!confirm('Delete this filter? This action cannot be undone.')) return;
             var data = new FormData();
             data.append('id', id);
-            fetch(API_BASE + 'api/delete_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
+            fetch(API_BASE + 'pages/equipments/api/delete_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
                 .then(function(resp){ return resp.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text }; } }); })
                 .then(function(json){
                     if (!json || !json.success) { throw new Error((json && json.error) ? json.error : 'Delete failed'); }
@@ -467,7 +467,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             fd.append('equipment_hours', hoursVal);
             fd.append('changed_by', changedByVal);
 
-            fetch(API_BASE + 'api/add_filter_report.php', { method:'POST', body:fd, credentials:'same-origin' })
+            fetch(API_BASE + 'pages/equipments/api/add_filter_report.php', { method:'POST', body:fd, credentials:'same-origin' })
                 .then(function(r){ return r.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text, status:r.status }; } }); })
                 .then(function(json){
                     if (!json || !json.success) throw new Error((json && (json.error || json.message)) || 'Save failed');

@@ -249,7 +249,7 @@ if (is_readable($hcSvgFile)) {
       var seq = ++detailRequestSeq;
       detail.innerHTML = '<div class="hc-detail-head">Component ' + escapeHtml(id) + '</div>' +
         '<div class="hc-detail-body hc-detail-empty-msg">Loading…</div>';
-      fetch('../../../api/get_hydraulic_component_group.php?id=' + encodeURIComponent(id))
+      fetch('api/get_hydraulic_component_group.php?id=' + encodeURIComponent(id))
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (seq !== detailRequestSeq) { return; } // a newer selection superseded this request
