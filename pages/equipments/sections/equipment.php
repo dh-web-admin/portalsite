@@ -2,7 +2,7 @@
 /**
  * Equipment Details — the main per-equipment record, view and edit modes.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 // Handle save changes POST request (move this block to the top to avoid headers already sent)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !can_edit_page('equipments')) {
@@ -109,7 +109,7 @@ portal_start(__DIR__, [
 ?>
                 <div class="equipment-detail-page">
                     <div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left">
-                        <a href="index.php" class="equipment-back-btn">
+                        <a href="../index.php" class="equipment-back-btn">
                             <span>Back ← </span>
                         </a>
                     </div>
@@ -249,7 +249,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                 'red' => 'redengine.svg'
                             ];
                             if ($val !== '' && isset($svgMap[$val])) {
-                                echo '<img src="images/' . htmlspecialchars($svgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' engine" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/' . htmlspecialchars($svgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' engine" style="height:28px;vertical-align:middle;" />';
                             } else {
                                 echo '<span class="equipment-pill equipment-pill--neutral">__</span>';
                             }
@@ -263,7 +263,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                             $filterVal = trim((string)($equipment['air_filters'] ?? ''));
                             if ($filterVal === '') {
                                 echo '<div class="equipment-filter-placeholder" data-equipment-id="' . $equipmentId . '">';
-                                echo '<img src="../../images/nofilter.svg" alt="__" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/nofilter.svg" alt="__" style="height:28px;vertical-align:middle;" />';
                                 echo '<button class="equipment-add-filter-btn" onclick="window.location.href=\'airfilters.php?id=' . $equipmentId . '\'" style="display:none;">Add Filter</button>';
                                 echo '</div>';
                             } else {
@@ -274,7 +274,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                     'red' => 'redfilter.svg'
                                 ];
                                 if (isset($filterSvgMap[$fv])) {
-                                    echo '<img src="images/' . htmlspecialchars($filterSvgMap[$fv]) . '" alt="' . htmlspecialchars($filterVal) . '" style="height:28px;vertical-align:middle;" />';
+                                    echo '<img src="../assets/images/' . htmlspecialchars($filterSvgMap[$fv]) . '" alt="' . htmlspecialchars($filterVal) . '" style="height:28px;vertical-align:middle;" />';
                                 } else {
                                     echo htmlspecialchars($filterVal);
                                 }
@@ -293,10 +293,10 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                 'red' => 'redoil.svg'
                             ];
                             if ($val !== '' && isset($oilSvgMap[$val])) {
-                                echo '<img src="images/' . htmlspecialchars($oilSvgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' oil" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/' . htmlspecialchars($oilSvgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' oil" style="height:28px;vertical-align:middle;" />';
                             } else {
                                 echo '<div class="equipment-oil-placeholder" data-equipment-id="' . $equipmentId . '">';
-                                echo '<img src="../../images/nooil.svg" alt="__" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/nooil.svg" alt="__" style="height:28px;vertical-align:middle;" />';
                                 echo '<button class="equipment-add-oil-btn" onclick="window.location.href=\'oil_status.php?id=' . $equipmentId . '\'" style="display:none;">Add Oil</button>';
                                 echo '</div>';
                             }

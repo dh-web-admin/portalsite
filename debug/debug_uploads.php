@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../../session_init.php';
-require_once __DIR__ . '/../../config/config.php';
-require_once __DIR__ . '/../../partials/permissions.php';
+require_once __DIR__ . '/../session_init.php';
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../partials/permissions.php';
 $equipment_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) { header('Location: /auth/login.php'); exit(); }
 if (!can_edit_page('equipments')) { echo "Forbidden."; exit(); }

@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		if (!payload.length) return;
 		var fd = new FormData();
 		fd.append('suppliers', JSON.stringify(payload));
-		fetch('api/save_parts_suppliers.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+		fetch('../api/save_parts_suppliers.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 			.then(function(r){ return r.json(); })
 			.catch(function(err){ console.warn('save_parts_suppliers failed', err); });
 	}
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function(){
 	function fetchSupplierDirectory() {
 		if (supplierDirectoryCache) return Promise.resolve(supplierDirectoryCache);
 		if (supplierDirectoryPromise) return supplierDirectoryPromise;
-		supplierDirectoryPromise = fetch('api/get_parts_suppliers.php', { credentials: 'same-origin' })
+		supplierDirectoryPromise = fetch('../api/get_parts_suppliers.php', { credentials: 'same-origin' })
 			.then(function(r){
 				return r.text().then(function(t){
 					try { return JSON.parse(t); } catch (e) { return { success: false, message: t }; }
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		data.append('part_name', partName);
 		data.append('make', makeVal);
 		data.append('model', modelVal);
-		fetch('api/delete_part_specification.php', {
+		fetch('../api/delete_part_specification.php', {
 			method: 'POST',
 			body: data,
 			credentials: 'same-origin'
@@ -658,7 +658,7 @@ document.addEventListener('DOMContentLoaded', function(){
 			var fd = new FormData();
 			fd.append('equipment_id', PAGE_DATA.equipmentId || 0);
 			fd.append('part_name', targetName);
-			fetch('api/delete_equipment_part.php', {
+			fetch('../api/delete_equipment_part.php', {
 				method: 'POST',
 				body: fd,
 				credentials: 'same-origin'
@@ -751,7 +751,7 @@ document.addEventListener('DOMContentLoaded', function(){
 			formData.append('edit_mode', isEditMode ? '1' : '0');
 			formData.append('original_part_name', originalPartName || '');
 			
-			fetch('api/add_equipment_part.php', {
+			fetch('../api/add_equipment_part.php', {
 				method: 'POST',
 				body: formData,
 				credentials: 'same-origin'

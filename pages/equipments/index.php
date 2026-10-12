@@ -239,14 +239,14 @@ function eq_format_warranty($dateValue) {
 // Helper: echo inline SVG scaled to a given height (falls back to <img>)
 function echo_svg_inline($filename, $height = 28) {
 	$safe = basename($filename);
-	$path = __DIR__ . '/images/' . $safe;
+	$path = __DIR__ . '/assets/images/' . $safe;
 	if (file_exists($path)) {
 		$svg = file_get_contents($path);
 		// Inject style attribute on the first <svg ...> tag to force height
 		$svg = preg_replace('/<svg\b([^>]*)>/i', '<svg $1 style="height:' . intval($height) . 'px;width:auto;vertical-align:middle;">', $svg, 1);
 		echo $svg;
 	} else {
-		echo '<img src="images/' . htmlspecialchars($safe) . '" alt="' . htmlspecialchars(pathinfo($safe, PATHINFO_FILENAME)) . '" style="height:' . intval($height) . 'px;vertical-align:middle;" />';
+		echo '<img src="assets/images/' . htmlspecialchars($safe) . '" alt="' . htmlspecialchars(pathinfo($safe, PATHINFO_FILENAME)) . '" style="height:' . intval($height) . 'px;vertical-align:middle;" />';
 	}
 }
 portal_start(__DIR__, [
@@ -431,7 +431,7 @@ portal_start(__DIR__, [
 																</a>
 															<?php else: ?>
 																<a href="equipment.php?id=<?php echo (int)$eq['equipment_id']; ?>">
-																	<img src="images/<?php echo htmlspecialchars($svgMap[$val]); ?>" alt="<?php echo htmlspecialchars($val); ?> engine" style="height:28px;vertical-align:middle;" />
+																	<img src="assets/images/<?php echo htmlspecialchars($svgMap[$val]); ?>" alt="<?php echo htmlspecialchars($val); ?> engine" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
 														</td>
@@ -452,7 +452,7 @@ portal_start(__DIR__, [
 																</div>
 															<?php else: ?>
 																<a class="oil-status-link" href="oil_status.php?id=<?php echo (int)$eq['equipment_id']; ?>">
-																	<img src="images/<?php echo htmlspecialchars($oilSvgMap[$val]); ?>" alt="<?php echo htmlspecialchars($val); ?> oil" style="height:28px;vertical-align:middle;" />
+																	<img src="assets/images/<?php echo htmlspecialchars($oilSvgMap[$val]); ?>" alt="<?php echo htmlspecialchars($val); ?> oil" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
 														</td>
@@ -474,14 +474,14 @@ portal_start(__DIR__, [
 																</div>
 															<?php else: ?>
 																<a class="airfilters-status-link" href="airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="Air filters condition: <?php echo htmlspecialchars((string)$filterCondition); ?>%">
-																	<img src="images/<?php echo htmlspecialchars($filterSvgMap[$filterStatus]); ?>" alt="<?php echo htmlspecialchars($filterStatus); ?> air filter" style="height:28px;vertical-align:middle;" />
+																	<img src="assets/images/<?php echo htmlspecialchars($filterSvgMap[$filterStatus]); ?>" alt="<?php echo htmlspecialchars($filterStatus); ?> air filter" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
 														</td>
 														<td class="tires-cell">
 															<?php $tiresHref = 'tires.php?id=' . (int)$eq['equipment_id']; ?>
 															<a href="<?php echo htmlspecialchars($tiresHref, ENT_QUOTES); ?>" title="View tires" style="display:inline-block;">
-																<img src="images/tires.svg" alt="Tires" style="height:28px;vertical-align:middle;" />
+																<img src="assets/images/tires.svg" alt="Tires" style="height:28px;vertical-align:middle;" />
 															</a>
 														</td>
 														<td class="warranty-col">
@@ -500,10 +500,10 @@ portal_start(__DIR__, [
 																<span class="warranty-display">
 																	<?php if ($warrantyFiles > 0): ?>
 																		<a href="warranty.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="View warranty" style="display:inline-block;">
-																			<img src="images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" />
+																			<img src="assets/images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" />
 																		</a>
 																	<?php else: ?>
-																		<img src="images/no_warranty.svg" alt="No warranty" title="No warranty uploaded" style="height:28px;vertical-align:middle;opacity:0.7;" />
+																		<img src="assets/images/no_warranty.svg" alt="No warranty" title="No warranty uploaded" style="height:28px;vertical-align:middle;opacity:0.7;" />
 																	<?php endif; ?>
 																</span>
 																<?php if (!empty($canEditEquipments) && $warrantyFiles === 0): ?>

@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var fileId = item.getAttribute('data-file-id');
             var fileName = item.querySelector('span').textContent.trim();
             if (confirm('Are you sure you want to delete "' + fileName + '"? This cannot be undone.')) {
-                fetch('api/delete_equipment_upload.php', {
+                fetch('../api/delete_equipment_upload.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: 'id=' + encodeURIComponent(fileId)
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
             formData.append('file', file);
             formData.append('field', 'warranty');
             // Use relative path for API endpoint
-            return fetch('api/add_equipment_upload.php', { method:'POST', body:formData }).then(r => r.json());
+            return fetch('../api/add_equipment_upload.php', { method:'POST', body:formData }).then(r => r.json());
         });
         Promise.all(uploads).then(results => {
             var success = results.filter(r => r && r.success).length;

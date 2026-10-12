@@ -712,7 +712,7 @@
 						if (activeWarrantyDisplay) {
 							var row = activeWarrantyDisplay.closest('tr[data-equipment-id]');
 							var href = row ? (row.getAttribute('data-warranty-href') || '#') : '#';
-								activeWarrantyDisplay.innerHTML = '<a href="' + href + '" title="View warranty" style="display:inline-block;"><img src="images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" /></a>';
+								activeWarrantyDisplay.innerHTML = '<a href="' + href + '" title="View warranty" style="display:inline-block;"><img src="assets/images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" /></a>';
 						}
 						showSiteNotification('Warranty uploaded successfully!', 'success');
 						closeWarrantyModal();

@@ -2,7 +2,7 @@
 /**
  * Parts — per-equipment parts catalog with make/supplier details.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 // Selected equipment (optional)
 $equipmentId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -109,7 +109,7 @@ portal_start(__DIR__, [
 ?>
 				<div class="panel-wrapper">
 					<div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left" style="text-align:left;">
-						<a id="backBtn" href="index.php" class="equipment-back-btn"><span>Back ← </span></a>
+						<a id="backBtn" href="../index.php" class="equipment-back-btn"><span>Back ← </span></a>
 					</div>
 				</div>
 				

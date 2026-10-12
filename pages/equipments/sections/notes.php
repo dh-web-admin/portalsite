@@ -2,7 +2,7 @@
 /**
  * Equipment Notes — free-text notes with file attachments, per equipment.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 // Get equipment ID early for redirects
 $equipmentId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -17,7 +17,7 @@ $uploads_mount = getenv('UPLOADS_MOUNT_PATH') ?: '/portalsite/uploads';
 if ($isProduction) {
     $noteUploadDir = rtrim($uploads_mount, '/') . '/equipment/';
 } else {
-    $noteUploadDir = __DIR__ . '/../../uploads/equipment/';
+    $noteUploadDir = __DIR__ . '/../../../uploads/equipment/';
 }
 
 // Handle attachment delete BEFORE any output
@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['item_text'], $_POST['
             for ($i = 0; $i < $fileCount; $i++) {
                 if ($_FILES['attachments']['error'][$i] !== UPLOAD_ERR_OK) continue;
                 $origName = basename($_FILES['attachments']['name'][$i]);
-                require_once __DIR__ . '/../../partials/upload_guard.php';
+                require_once __DIR__ . '/../../../partials/upload_guard.php';
                 $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
                 if (upload_extension_is_dangerous($ext)) continue;
                 $safeBase = 'note_' . $noteId . '_' . uniqid() . '.' . $ext;

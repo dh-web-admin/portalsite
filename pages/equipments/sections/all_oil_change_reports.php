@@ -1,20 +1,20 @@
 <?php
 /**
- * All Filter Change Reports — per-equipment filter change history.
+ * All Oil Change Reports — per-equipment oil/fluid change history.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 portal_start(__DIR__, [
-    'title' => 'All Filter Change Reports',
-    'css'   => ['all_filter_change_reports.css'],
-    'js'    => ['all_filter_change_reports.js'],
+    'title' => 'All Oil Change Reports',
+    'css'   => ['all_oil_change_reports.css'],
+    'js'    => ['all_oil_change_reports.js'],
 ]);
 ?>
-                    <h1 class="admin-page-title" style="text-align:center;margin-top:6px;margin-bottom:18px;font-size:26px;font-weight:800;">All Filter Change Reports</h1>
+                    <h1 class="admin-page-title" style="text-align:center;margin-top:6px;margin-bottom:18px;font-size:26px;font-weight:800;">All Oil Change Reports</h1>
                     <div style="display:flex; gap:24px; align-items:flex-start;">
                         <div style="flex:0 0 320px; max-width:320px;">
                             <div style="margin-bottom: 16px;">
-                                <a href="index.php" class="equipment-btn equipment-btn--secondary" style="padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; background: #f3f4f6; color: #6b7280; border: none; text-decoration: none; display: inline-block; margin: 0; transition: background 0.2s;">Back ← </a>
+                                <a href="../index.php" class="equipment-btn equipment-btn--secondary" style="padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; background: #f3f4f6; color: #6b7280; border: none; text-decoration: none; display: inline-block; margin: 0; transition: background 0.2s;">Back ← </a>
                             </div>
 
                             <div class="equipment-card">
@@ -59,14 +59,14 @@ $eqStmt->close();
                                 </div>
                             </div>
                             <div class="equipment-card">
-                                <div class="equipment-card-title">Filter Change History</div>
+                                <div class="equipment-card-title">Oil Change History</div>
                                 <div id="historyPanel">
                                     <!-- History table will be injected here -->
 <?php
 // Determine selected equipment id from GET or default
 $selected = isset($_GET['selected']) ? (int)$_GET['selected'] : $firstId;
 if ($selected > 0) {
-    $historyStmt = db()->prepare('SELECT id, equipment_id, filter_id, filter_name, make, part_number, change_date, equipment_hours, changed_by, created_at FROM filter_reports WHERE equipment_id = ? ORDER BY change_date DESC, id DESC');
+    $historyStmt = db()->prepare('SELECT id, equipment_id, oil_part_id, part, fluid_type, change_date, equipment_hours, changed_by, created_at FROM fluid_reports WHERE equipment_id = ? ORDER BY change_date DESC, id DESC');
     $historyStmt->bind_param('i', $selected);
     $historyStmt->execute();
     $historyRes = $historyStmt->get_result();
@@ -75,7 +75,7 @@ if ($selected > 0) {
     echo '<div class="history-table-scroll-x"><div style="height:1px;width:1200px;"></div></div>';
     echo '<div class="history-table-wrap" style="overflow:auto;">';
     echo '<table class="equipment-history-table" id="historyTable">';
-    echo '<thead><tr><th>Report #</th><th>Filter</th><th>Make</th><th>Part Number</th><th>Change Date</th><th>Equipment Hours</th><th>Changed By</th><th>Recorded At</th></tr></thead>';
+    echo '<thead><tr><th>Report #</th><th>Part</th><th>Fluid Type</th><th>Change Date</th><th>Equipment Hours</th><th>Changed By</th><th>Recorded At</th></tr></thead>';
     echo '<tbody>';
 
     if ($historyRes && $historyRes->num_rows > 0) {
@@ -84,9 +84,8 @@ if ($selected > 0) {
             $createdAt = $row['created_at'] ? htmlspecialchars($row['created_at']) : '';
             echo '<tr>';
             echo '<td>' . htmlspecialchars($row['id']) . '</td>';
-            echo '<td>' . htmlspecialchars($row['filter_name'] ?? '') . '</td>';
-            echo '<td>' . htmlspecialchars($row['make'] ?? '') . '</td>';
-            echo '<td>' . htmlspecialchars($row['part_number'] ?? '') . '</td>';
+            echo '<td>' . htmlspecialchars($row['part'] ?? '') . '</td>';
+            echo '<td>' . htmlspecialchars($row['fluid_type'] ?? '') . '</td>';
             echo '<td>' . $changeDate . '</td>';
             echo '<td>' . htmlspecialchars($row['equipment_hours'] ?? '') . '</td>';
             echo '<td>' . htmlspecialchars($row['changed_by'] ?? '') . '</td>';
@@ -94,7 +93,7 @@ if ($selected > 0) {
             echo '</tr>';
         }
     } else {
-        echo '<tr><td colspan="8" style="text-align: center; padding: 24px; color: #94a3b8;">No filter change records yet. Select an equipment to view its history.</td></tr>';
+        echo '<tr><td colspan="7" style="text-align: center; padding: 24px; color: #94a3b8;">No oil change records yet. Select an equipment to view its history.</td></tr>';
     }
 
     echo '</tbody></table>';

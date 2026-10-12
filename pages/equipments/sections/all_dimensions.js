@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         var fd = new FormData(form);
 
-        fetch('api/update_dimension.php', {
+        fetch('../api/update_dimension.php', {
             method: 'POST',
             body: fd,
             credentials: 'same-origin'

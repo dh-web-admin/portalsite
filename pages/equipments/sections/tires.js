@@ -56,7 +56,7 @@
         }
 
         function fetchNote(){
-            fetch('api/get_note.php?equipment_id=' + encodeURIComponent(equipmentIdFromDom) + '&field=' + encodeURIComponent(fieldName), { credentials: 'same-origin' })
+            fetch('../api/get_note.php?equipment_id=' + encodeURIComponent(equipmentIdFromDom) + '&field=' + encodeURIComponent(fieldName), { credentials: 'same-origin' })
                 .then(function(r){ return r.json(); })
                 .then(function(j){
                     if (!j || !j.success) { renderEmpty(); return; }
@@ -80,7 +80,7 @@
 
         if (actionBtn) actionBtn.addEventListener('click', function(){
             // fetch current and enter edit
-            fetch('api/get_note.php?equipment_id=' + encodeURIComponent(equipmentIdFromDom) + '&field=' + encodeURIComponent(fieldName), { credentials: 'same-origin' })
+            fetch('../api/get_note.php?equipment_id=' + encodeURIComponent(equipmentIdFromDom) + '&field=' + encodeURIComponent(fieldName), { credentials: 'same-origin' })
                 .then(function(r){ return r.json(); })
                 .then(function(j){ enterEdit((j && j.note) ? j.note : ''); })
                 .catch(function(){ enterEdit(''); });
@@ -92,7 +92,7 @@
             fd.append('equipment_id', equipmentIdFromDom);
             fd.append('field', fieldName);
             fd.append('note', v);
-            fetch('api/save_note.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            fetch('../api/save_note.php', { method: 'POST', body: fd, credentials: 'same-origin' })
                 .then(function(r){ return r.json(); })
                 .then(function(j){
                     if (j && j.success) {
@@ -232,13 +232,13 @@
         var requests = [];
         if (activeScope === 'equipment') {
             requests.push(
-                fetch('api/update_equipment.php', { method: 'POST', body: equipFd, credentials: 'same-origin' })
+                fetch('../api/update_equipment.php', { method: 'POST', body: equipFd, credentials: 'same-origin' })
                     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
             );
         } else {
             // update_tire_info.php expects all tire fields; keep the non-edited side intact
             requests.push(
-                fetch('api/update_tire_info.php', { method: 'POST', body: tireFd, credentials: 'same-origin' })
+                fetch('../api/update_tire_info.php', { method: 'POST', body: tireFd, credentials: 'same-origin' })
                     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
             );
         }

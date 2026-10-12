@@ -2,7 +2,7 @@
 /**
  * Equipment Wishlist — free-text wishlist items per equipment.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 // Get equipment ID early for redirects
 $equipmentId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -102,7 +102,7 @@ portal_start(__DIR__, [
                 
                 <div class="wishlist-container">
                     <div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left" style="text-align:left;">
-                        <a id="backBtn" href="index.php" class="equipment-back-btn"><span>Back ← </span></a>
+                        <a id="backBtn" href="../index.php" class="equipment-back-btn"><span>Back ← </span></a>
                     </div>
                     <div class="wishlist-header">
                         <div>

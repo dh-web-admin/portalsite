@@ -2,7 +2,7 @@
 /**
  * Adjust Hours — bulk editor for filter/fluid "last changed" dates and hours.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 // Unlike the other equipments pages, this page's admin-hide block is NOT
 // redundant with the automatic one in partials/permissions.php: it hides
@@ -94,7 +94,7 @@ portal_start(__DIR__, [
 ?>
 						<div class="hours-page-wrapper">
 							<div style="margin-top:18px;margin-bottom:6px;">
-								<a href="index.php" class="btn" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;text-decoration:none;">Back ← </a>
+								<a href="../index.php" class="btn" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;text-decoration:none;">Back ← </a>
 							</div>
 							<div class="hours-page-header">
 								<div>

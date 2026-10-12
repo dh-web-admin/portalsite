@@ -2,7 +2,7 @@
 /**
  * All Tires — tire spec cheat-sheet across all equipment.
  */
-require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
 portal_start(__DIR__, [
     'title' => 'All Tires',
@@ -54,7 +54,7 @@ portal_start(__DIR__, [
                     <h1 class="admin-page-title" style="text-align:center;margin-top:32px;margin-bottom:24px;">All Tires Cheat-Sheet</h1>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                         <div>
-                            <a href="index.php" class="equipment-btn equipment-btn--secondary">Back ← </a>
+                            <a href="../index.php" class="equipment-btn equipment-btn--secondary">Back ← </a>
                         </div>
                         <div>
                             <button id="downloadCsvBtn" class="download-print-btn">
