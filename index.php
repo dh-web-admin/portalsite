@@ -45,7 +45,7 @@ if (preg_match('#^/(?:PortalSite/)?uploads/(.+)$#i', $uri, $m)) {
 }
 
 if (preg_match('~/(health(?:\.php)?)$~i', $uri)) {
-    require __DIR__ . '/health.php';
+    require __DIR__ . '/debug/health.php';
     exit;
 }
 
