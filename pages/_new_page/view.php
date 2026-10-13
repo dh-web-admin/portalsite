@@ -7,15 +7,19 @@
  *   1. Copy pages/_new_page/ to pages/<key>/.
  *   2. Add an entry for <key> to config/pages.php (label, icon, tile, roles).
  *      That's the only place a new page needs to declare itself — the
- *      dashboard tile, the sidebar nav, and the permissions screen all read
- *      it from there. partials/access_gate.php also self-registers the key
- *      the first time anyone requests it, denied for every role until you
- *      grant access in config/pages.php or the admin permissions screen.
+ *      dashboard tile and the admin permissions screen both read it from
+ *      there. (There's no separate page-nav sidebar to update: the sidebar
+ *      layouts/parts/sidebar.php renders is the admin-only Control Panel.)
+ *      partials/access_gate.php also self-registers the key the first time
+ *      anyone requests it, denied for every role until you grant access in
+ *      config/pages.php or the admin permissions screen.
  *   3. Delete style.css / script.js below if the page doesn't need them —
  *      portal_start() only links what actually exists in this directory.
- *   4. If the page needs its own endpoints, add a pages/<key>/api/ folder;
- *      see any existing page's api/ folder for the require_edit_api() /
- *      require_once bootstrap pattern each endpoint follows.
+ *   4. Need an endpoint? Copy api/example.php, rename it, replace its body
+ *      (and the '_new_page' key inside it with this page's real key).
+ *      Nothing to register anywhere: a file under api/ IS the endpoint,
+ *      reachable the moment it exists. Delete api/example.php once you've
+ *      copied it, or the whole api/ folder if this page has no endpoints.
  */
 
 require_once __DIR__ . '/../../src/bootstrap.php';
