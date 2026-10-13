@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/config.php';
 
 // Admin-only guard
 $email = $_SESSION['email'] ?? null;
-if (!$email) { header('Location: ../auth/login.php'); exit(); }
+if (!$email) { header('Location: ../auth/login/view.php'); exit(); }
 $stmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
 $stmt->bind_param('s', $email);
 $stmt->execute();

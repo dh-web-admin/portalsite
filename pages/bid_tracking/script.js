@@ -1438,7 +1438,7 @@ var PAGE_DATA = (function(){
                 return r.text().then(function(text){
                   if (ct.indexOf('text/html') !== -1 || String(text || '').trim().toLowerCase().indexOf('<!doctype html') === 0) {
                     try { showToast('Session expired - please sign in again', 'error'); } catch(e){}
-                    setTimeout(function(){ window.location.href = '/auth/login.php'; }, 900);
+                    setTimeout(function(){ window.location.href = '/auth/login/view.php'; }, 900);
                     throw new Error('Non-JSON HTML response');
                   }
                   return JSON.parse(text);

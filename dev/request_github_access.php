@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/config.php';
 
 // Ensure user is logged in
 if (!isset($_SESSION['email'])) {
-    header('Location: ../auth/login.php');
+    header('Location: ../auth/login/view.php');
     exit();
 }
 

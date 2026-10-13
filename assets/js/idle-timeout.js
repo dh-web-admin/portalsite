@@ -63,7 +63,7 @@
   }
 
   function forceLogout() {
-    window.location.href = basePath + "/auth/logout.php";
+    window.location.href = basePath + "/auth/logout/view.php";
   }
 
   function stayLoggedIn() {

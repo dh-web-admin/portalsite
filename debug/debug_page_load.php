@@ -13,7 +13,7 @@ echo "Session name: " . (isset($_SESSION['name']) ? $_SESSION['name'] : 'NOT SET
 // Admin-only guard
 if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
     echo "REDIRECT: Not logged in, redirecting to login page...<br>";
-    // header('Location: ../auth/login.php');
+    // header('Location: ../auth/login/view.php');
     // exit();
 }
 // Role check
@@ -66,7 +66,7 @@ if ($result->num_rows > 0) {
     // Verify user is admin
     if ($user['role'] !== 'admin') {
         echo "REDIRECT: User is not admin, redirecting...<br>";
-        // header("Location: ../auth/login.php");
+        // header("Location: ../auth/login/view.php");
         // exit();
     } else {
         echo "Step 5: User is admin - Page would load normally<br>";

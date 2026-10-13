@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/../session_init.php';
-require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../partials/url.php';
+require_once __DIR__ . '/../../src/bootstrap.php';
 
 // If user is already authenticated, skip login page
 if (isset($_SESSION['email']) && isset($_SESSION['name'])) {
@@ -47,24 +45,16 @@ function showError($error){
 function isActiveForm($formName, $activeForm){
   return $formName === $activeForm ? 'active' : '';
 }
+portal_start(__DIR__, [
+    'title'  => 'Login',
+    'layout' => 'blank',
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Login</title>
-    <link rel="stylesheet" href="../assets/css/base.css" />
-    <link rel="stylesheet" href="../assets/css/login.css" />
-  </head>
-  <body>
-    
-    <div class="login-container <?= isActiveForm('login', $active_form) ?>">  
-      <img src="../assets/images/logo.svg" alt="Darkhorse Logo" class="logo" /> 
+    <div class="login-container <?= isActiveForm('login', $active_form) ?>">
+      <img src="<?= htmlspecialchars(base_url('/assets/images/logo.svg'), ENT_QUOTES, 'UTF-8') ?>" alt="Darkhorse Logo" class="logo" />
       <?= showError($errors['login']) ?>
       <h1>Login</h1>
-      <form action="login_register.php" method="post" class="login-form" id="loginForm">
+      <form action="<?= htmlspecialchars(base_url('/auth/login_register.php'), ENT_QUOTES, 'UTF-8') ?>" method="post" class="login-form" id="loginForm">
         <label for="email">Email:</label>
         <input type="text" id="email" name="email" required />
         <label for="password">Password:</label>
@@ -75,32 +65,10 @@ function isActiveForm($formName, $activeForm){
         <button type="submit" name="login">Login</button>
         <div style="margin-top: 15px; text-align: center; padding: 10px; background-color: #f0f4f8; border-radius: 6px;">
           <p style="margin: 0; color: #555; font-size: 14px;">
-            Can't login? <a href="request_reset.php" style="color: #4a5fcf; text-decoration: none; font-weight: 600;">Reset your password</a> or contact your administrator.
+            Can't login? <a href="<?= htmlspecialchars(base_url('/auth/request_reset/view.php'), ENT_QUOTES, 'UTF-8') ?>" style="color: #4a5fcf; text-decoration: none; font-weight: 600;">Reset your password</a> or contact your administrator.
           </p>
         </div>
       </form>
     </div>
-    <script>
-      (function(){
-        var pwd = document.getElementById('password');
-        var btn = document.getElementById('togglePassword');
-        if (!pwd || !btn) return;
-        // Toggle handler
-        btn.addEventListener('click', function(){
-          try {
-            var isHidden = pwd.type === 'password';
-            pwd.type = isHidden ? 'text' : 'password';
-            // update pressed state and accessible label/title
-            btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
-            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
-            btn.title = isHidden ? 'Hide password' : 'Show password';
-            // update visible button text inside the input
-            btn.textContent = isHidden ? 'Hide' : 'Show';
-          } catch (e) { console.error(e); }
-        });
-        // Allow toggling via Space/Enter when button focused
-        btn.addEventListener('keydown', function(ev){ if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); btn.click(); } });
-      })();
-    </script>
-  </body>
-</html>
+<?php
+portal_end();

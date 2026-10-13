@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/config.php';
 
 // Admin-only guard
 $email = $_SESSION['email'] ?? null;
-if (!$email) { header('Location: ../auth/login.php'); exit(); }
+if (!$email) { header('Location: ../auth/login/view.php'); exit(); }
 $stmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
 $stmt->bind_param('s', $email);
 $stmt->execute();
@@ -28,7 +28,7 @@ echo 'extensions_loaded: ' . implode(',', array_slice($ext, 0, min(20, count($ex
 
 // Test basic file access (fix relative paths)
 $paths = [
-    __DIR__ . '/../auth/login.php',
+    __DIR__ . '/../auth/login/view.php',
     __DIR__ . '/../config/config.php',
     __DIR__ . '/../pages/dashboard/index.php'
 ];

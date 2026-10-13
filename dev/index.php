@@ -167,7 +167,7 @@
         <div class="actions">
           <a class="secondary" href="<?php echo htmlspecialchars(base_url('/dev/getting-started.php')); ?>">Getting Started</a>
           <a class="secondary" href="<?php echo htmlspecialchars(base_url('/pages/dashboard/')); ?>">Employee Portal</a>
-          <a id="logoutLink" href="<?php echo htmlspecialchars(base_url('/auth/logout.php')); ?>">Logout</a>
+          <a id="logoutLink" href="<?php echo htmlspecialchars(base_url('/auth/logout/view.php')); ?>">Logout</a>
         </div>
       </div>
       <header>

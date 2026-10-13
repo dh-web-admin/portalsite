@@ -9,7 +9,7 @@ require_once __DIR__ . '/../partials/url.php';
 require_once __DIR__ . '/../partials/reauth.php';
 
 if (!isset($_SESSION['email'])) {
-    header('Location: ' . base_url('/auth/login.php'));
+    header('Location: ' . base_url('/auth/login/view.php'));
     exit();
 }
 
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Confirm Your Password</title>
     <link rel="stylesheet" href="<?php echo htmlspecialchars(base_url('/assets/css/base.css')); ?>" />
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(base_url('/assets/css/login.css')); ?>" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(base_url('/auth/login/style.css')); ?>" />
   </head>
   <body>
     <div class="login-container">

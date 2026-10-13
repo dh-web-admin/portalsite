@@ -10,7 +10,7 @@ function login_reject(string $message): void {
     if (function_exists('session_write_close')) {
         @session_write_close();
     }
-    header('Location: ' . base_url('/auth/login.php'));
+    header('Location: ' . base_url('/auth/login/view.php'));
     exit();
 }
 

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/config.php';
 
 // Admin-only guard
 $email = $_SESSION['email'] ?? null;
-if (!$email) { header('Location: ../auth/login.php'); exit(); }
+if (!$email) { header('Location: ../auth/login/view.php'); exit(); }
 $stmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
 $stmt->bind_param('s', $email);
 $stmt->execute();
@@ -37,7 +37,7 @@ echo "email set: " . (isset($_SESSION['email']) ? 'YES - ' . $_SESSION['email'] 
 echo "name set: " . (isset($_SESSION['name']) ? 'YES - ' . $_SESSION['name'] : 'NO') . "\n";
 echo "</pre>";
 
-echo '<br><a href="' . htmlspecialchars(base_url('/auth/login.php')) . '">Go to Login</a>';
+echo '<br><a href="' . htmlspecialchars(base_url('/auth/login/view.php')) . '">Go to Login</a>';
 echo ' | <a href="' . htmlspecialchars(base_url('/pages/dashboard/')) . '">Go to Dashboard</a>';
 echo ' | <a href="' . htmlspecialchars(base_url('/pages/equipments.php')) . '">Go to Equipments</a>';
 ?>

@@ -6,7 +6,7 @@ require_once __DIR__ . '/../partials/url.php';
 
 // Admin-only access
 $email = $_SESSION['email'] ?? null;
-if (!$email) { header('Location: ../auth/login.php'); exit(); }
+if (!$email) { header('Location: ../auth/login/view.php'); exit(); }
 $stmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
 $stmt->bind_param('s', $email);
 $stmt->execute();
@@ -72,7 +72,7 @@ code{background:#f3f4f6;padding:2px 4px;border-radius:4px}
     <a href="<?php echo htmlspecialchars(base_url('/debug/debug_session.php')); ?>">Session Debug</a> ·
     <a href="<?php echo htmlspecialchars(base_url('/debug/debug_page_load.php')); ?>">Page Load Debug</a>
     · <a href="<?php echo htmlspecialchars(base_url('/pages/dashboard/')); ?>">Back to Dashboard</a>
-    · <a href="<?php echo htmlspecialchars(base_url('/auth/logout.php')); ?>">Logout</a>
+    · <a href="<?php echo htmlspecialchars(base_url('/auth/logout/view.php')); ?>">Logout</a>
  </p>
 <table class="table">
 <thead>

@@ -12,7 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Check if user is logged in
 if (!isset($_SESSION['email'])) {
     // Not logged in - redirect to login page
-    header('Location: ../auth/login.php');
+    header('Location: ../auth/login/view.php');
     exit();
 }
 

@@ -60,7 +60,7 @@ if (!empty($_SESSION['email'])) {
             // session gone its own auth check returns the usual JSON 401.
             if (!preg_match('#^/api/#i', $gatePath)) {
                 require_once __DIR__ . '/url.php';
-                header('Location: ' . base_url('/auth/login.php'));
+                header('Location: ' . base_url('/auth/login/view.php'));
                 exit();
             }
             return;
@@ -90,7 +90,7 @@ require_once __DIR__ . '/url.php';
 
 if (empty($_SESSION['email'])) {
     // session_init.php has already stashed intended_url for the trip back.
-    header('Location: ' . base_url('/auth/login.php'));
+    header('Location: ' . base_url('/auth/login/view.php'));
     exit();
 }
 

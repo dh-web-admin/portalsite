@@ -1,11 +1,6 @@
 <?php
-// Always start session BEFORE output
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../src/mail.php';
+require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../src/mail.php';
 
 $message = '';
 $message_type = '';
@@ -205,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_p
 
             // A successful reset also lifts a login-attempt lockout; an admin
             // can alternatively unlock from the user list without a reset.
-            require_once __DIR__ . '/../partials/account_lock.php';
+            require_once __DIR__ . '/../../partials/account_lock.php';
             account_lock_clear_after_reset($conn, $reset_email);
 
             // Clear remember_token cookie in browser (if set)
@@ -238,15 +233,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_p
         }
     }
 }
+portal_start(__DIR__, [
+    'title'  => 'Password Reset',
+    'layout' => 'blank',
+]);
 ?>
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Password Reset</title>
-    <link rel="stylesheet" href="password_reset.css">
-</head>
-<body>
-
 <div class="password-reset-container">
     <h1>Password Reset</h1>
 
@@ -293,9 +284,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_p
 
     <!-- DONE -->
     <?php if ($step === 'done'): ?>
-        <a href="login.php" class="btn-primary">Go to Login</a>
+        <a href="<?php echo htmlspecialchars(base_url('/auth/login/view.php')); ?>" class="btn-primary">Go to Login</a>
     <?php endif; ?>
 
 </div>
-</body>
-</html>
+<?php
+portal_end();

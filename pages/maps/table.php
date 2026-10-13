@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../session_init.php';
 
 // Require login
 if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
-    header('Location: /auth/login.php');
+    header('Location: /auth/login/view.php');
     exit();
 }
 

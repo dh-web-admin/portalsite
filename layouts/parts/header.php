@@ -70,6 +70,6 @@ if ($hdrAvatar !== null && strpos($hdrAvatar, 'http') !== 0 && strpos($hdrAvatar
           <img src="<?= htmlspecialchars(base_url('/assets/images/user-icon.svg'), ENT_QUOTES, 'UTF-8') ?>" alt="Account Settings" style="width: 16px; height: 16px;" />
 <?php endif; ?>
         </a>
-        <a href="<?= htmlspecialchars(base_url('/auth/logout.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn logout-btn">Logout</a>
+        <a href="<?= htmlspecialchars(base_url('/auth/logout/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn logout-btn">Logout</a>
       </div>
     </div>

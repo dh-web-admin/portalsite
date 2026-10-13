@@ -70,7 +70,7 @@
       if (a.hasAttribute("data-unsaved-ignore")) return;
       // Allow logout to proceed unblocked
       var hLower = href.toLowerCase();
-      if (hLower.indexOf("/auth/logout.php") !== -1) return;
+      if (hLower.indexOf("/auth/logout/view.php") !== -1) return;
       if (!hasChanges()) return;
       e.preventDefault();
       showModal(href);

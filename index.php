@@ -3,7 +3,7 @@
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 // ✅ Serve uploads directly from mounted volume when requested.
-// This bypasses session/auth so static files return 200 instead of redirecting to /auth/login.php.
+// This bypasses session/auth so static files return 200 instead of redirecting to /auth/login/view.php.
 if (preg_match('#^/(?:PortalSite/)?uploads/(.+)$#i', $uri, $m)) {
     $rel = rawurldecode($m[1]);
     $rel = str_replace('\\', '/', $rel);
@@ -61,7 +61,7 @@ if (isset($_SESSION['email']) && isset($_SESSION['name'])) {
     exit;
 } else {
     $isProduction = (strpos($_SERVER['HTTP_HOST'] ?? '', 'darkhorsespreader.com') !== false || getenv('RAILWAY_ENVIRONMENT'));
-    $loginPath = $isProduction ? '/auth/login.php' : '/PortalSite/auth/login.php';
+    $loginPath = $isProduction ? '/auth/login/view.php' : '/PortalSite/auth/login/view.php';
     header('Location: ' . $loginPath);
     exit;
 }

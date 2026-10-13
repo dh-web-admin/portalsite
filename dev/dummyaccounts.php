@@ -50,7 +50,7 @@
         </div>
         <div class="actions">
           <a class="secondary" href="<?php echo htmlspecialchars(base_url('/pages/dashboard/')); ?>">Employee Portal</a>
-          <a id="logoutLink" href="<?php echo htmlspecialchars(base_url('/auth/logout.php')); ?>">Logout</a>
+          <a id="logoutLink" href="<?php echo htmlspecialchars(base_url('/auth/logout/view.php')); ?>">Logout</a>
         </div>
       </div>
 
@@ -69,7 +69,7 @@
           } else {
             $r3 = $conn->query("SHOW COLUMNS FROM users LIKE 'created'");
             if ($r3 && $r3->num_rows > 0) { $hasCreatedAt = true; $createdCol = 'created'; }
-          }w
+          }
         } catch (Throwable $e) { $useIsDummy = false; $hasCreatedAt = false; }
 
         // Build safe select: if created column missing, alias an empty string so SQL doesn't fail
