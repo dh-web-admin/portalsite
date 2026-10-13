@@ -27,7 +27,7 @@ if (isset($_SESSION['email']) && isset($_SESSION['name'])) {
   } elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'developer') {
     header('Location: ' . base_url('/dev/index.php'));
   } else {
-    header('Location: ' . base_url('/pages/dashboard/'));
+    header('Location: ' . base_url('/pages/dashboard/view.php'));
   }
   exit();
 }

@@ -106,7 +106,7 @@ portal_register_page($gateKey);
 $gateRole = function_exists('get_current_role') ? get_current_role() : null;
 if ($gateRole === null || !can_access((string)$gateRole, $gateKey)) {
     $_SESSION['access_denied_page'] = $gateKey;
-    header('Location: ' . base_url('/pages/dashboard/'));
+    header('Location: ' . base_url('/pages/dashboard/view.php'));
     exit();
 }
 

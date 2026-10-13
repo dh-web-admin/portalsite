@@ -21,7 +21,7 @@ portal_start(__DIR__, ['title' => 'Dev Dashboard']);
         <h1>Dev Dashboard</h1>
         <p>This is a developer-only area. Add your developer tools here.</p>
         <ul>
-          <li><a href="<?= htmlspecialchars(base_url('/pages/dashboard/'), ENT_QUOTES, 'UTF-8') ?>">Back to Dashboard</a></li>
+          <li><a href="<?= htmlspecialchars(base_url('/pages/dashboard/view.php'), ENT_QUOTES, 'UTF-8') ?>">Back to Dashboard</a></li>
         </ul>
 <?php
 portal_end();

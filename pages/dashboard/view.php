@@ -42,7 +42,15 @@ portal_start(__DIR__, ['title' => 'Dark horse Dashboard']);
                                 }
                             }
                         ?>
-                        <a href="<?= htmlspecialchars(base_url('/pages/' . $page . '/'), ENT_QUOTES, 'UTF-8') ?>" class="tile">
+                        <?php
+                            // Every page is view.php except for_sale, a pure
+                            // redirect stub with no view of its own. Linking
+                            // the real filename directly, rather than the
+                            // bare directory, doesn't depend on .htaccess's
+                            // DirectoryIndex override.
+                            $entryFile = $page === 'for_sale' ? 'index.php' : 'view.php';
+                        ?>
+                        <a href="<?= htmlspecialchars(base_url('/pages/' . $page . '/' . $entryFile), ENT_QUOTES, 'UTF-8') ?>" class="tile">
                             <h2><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h2>
                         </a>
                     <?php endforeach; ?>

@@ -56,7 +56,7 @@ require_once __DIR__ . '/session_init.php';
 // If this is your true front controller, you should dispatch to your router instead.
 if (isset($_SESSION['email']) && isset($_SESSION['name'])) {
     $isProduction = (strpos($_SERVER['HTTP_HOST'] ?? '', 'darkhorsespreader.com') !== false || getenv('RAILWAY_ENVIRONMENT'));
-    $dashboardPath = $isProduction ? '/pages/dashboard/' : '/PortalSite/pages/dashboard/';
+    $dashboardPath = $isProduction ? '/pages/dashboard/view.php' : '/PortalSite/pages/dashboard/view.php';
     header('Location: ' . $dashboardPath);
     exit;
 } else {

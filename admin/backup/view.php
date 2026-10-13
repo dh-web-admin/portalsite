@@ -278,7 +278,7 @@ portal_start(__DIR__, [
             <?php else: ?>
                 <a class="btn" href="?show_hidden=1">View Hidden Tables</a>
             <?php endif; ?>
-            <a class="btn" href="<?php echo htmlspecialchars(base_url('/pages/dashboard/')); ?>">Home</a>
+            <a class="btn" href="<?php echo htmlspecialchars(base_url('/pages/dashboard/view.php')); ?>">Home</a>
         </div>
     </div>
     <p class="muted">

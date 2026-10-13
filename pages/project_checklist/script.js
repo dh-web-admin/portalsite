@@ -750,7 +750,7 @@
                 showDuplicateConfirm(name, j.project_id, function(choice){
                   if (choice === 'open') {
                     // navigate to existing project
-                    window.location.href = '/pages/project_checklist/index.php?project_id=' + encodeURIComponent(j.project_id);
+                    window.location.href = '/pages/project_checklist/view.php?project_id=' + encodeURIComponent(j.project_id);
                   } else {
                     // proceed to create new project with same name
                     actuallyCreate(name);

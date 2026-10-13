@@ -450,7 +450,7 @@ var PAGE_DATA = (function(){
           var idx = path.toLowerCase().indexOf('/pages/');
           base = (idx >= 0) ? path.slice(0, idx) : '';
         } catch(e) { base = ''; }
-        var url = base + '/pages/client_profile/index.php?client_id=' + encodeURIComponent(client.client_id);
+        var url = base + '/pages/client_profile/view.php?client_id=' + encodeURIComponent(client.client_id);
         try { window.open(url, '_blank'); } catch(e) { window.location.href = url; }
       }
 
@@ -1481,7 +1481,7 @@ var PAGE_DATA = (function(){
                       var modal = document.getElementById('createdProjectModal');
                       document.getElementById('cpName').textContent = cp.project_name || '';
                       var open = document.getElementById('cpOpen');
-                      var href = '/pages/project_checklist/index.php?project_id=' + encodeURIComponent(cp.project_id || '');
+                      var href = '/pages/project_checklist/view.php?project_id=' + encodeURIComponent(cp.project_id || '');
                       open.href = href;
                       modal.style.display = 'flex';
                     }

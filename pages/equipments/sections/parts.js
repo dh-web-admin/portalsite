@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function(){
 		var link = ensureSupplierLink(container);
 		if (!link) return;
 		if (client && client.client_id) {
-			link.href = getBasePath() + '/pages/client_profile/index.php?client_id=' + encodeURIComponent(client.client_id);
+			link.href = getBasePath() + '/pages/client_profile/view.php?client_id=' + encodeURIComponent(client.client_id);
 			link.style.display = 'inline-block';
 		} else {
 			link.href = '#';

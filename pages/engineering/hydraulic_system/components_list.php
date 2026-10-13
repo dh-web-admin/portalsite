@@ -48,7 +48,7 @@ portal_start(__DIR__, [
           <div class="eng-topbar">
             <a href="view.php" class="eng-back-btn">&larr; Back</a>
             <nav class="eng-breadcrumb">
-              <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
+              <a href="<?= htmlspecialchars(base_url('/pages/engineering/view.php'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
               <span aria-hidden="true">/</span>
               <a href="view.php">Hydraulic Systems</a>
               <span aria-hidden="true">/</span>

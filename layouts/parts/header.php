@@ -12,9 +12,9 @@
  *      layouts/portal_foot.php. They are deferred, so this changes only where
  *      they appear in the document, not when they run.
  *
- * Links point at directory URLs (/pages/dashboard/) rather than a specific
- * filename, so they keep working whether the target is still index.php or has
- * already been migrated to view.php.
+ * Links point at each page's view.php directly rather than its bare
+ * directory, so they don't depend on .htaccess's DirectoryIndex override
+ * (unverified under Railway's AllowOverride) being honored.
  */
 
 if (!defined('PORTAL_BOOTSTRAP')) {
@@ -59,11 +59,11 @@ if ($hdrAvatar !== null && strpos($hdrAvatar, 'http') !== 0 && strpos($hdrAvatar
       </div>
       <img src="<?= htmlspecialchars(base_url('/assets/images/eportal.svg'), ENT_QUOTES, 'UTF-8') ?>" alt="Portal logo" class="welcome-logo" />
       <div class="header-actions">
-        <a href="<?= htmlspecialchars(base_url('/pages/dashboard/'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Home</a>
+        <a href="<?= htmlspecialchars(base_url('/pages/dashboard/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Home</a>
 <?php if ($hdrRole === 'developer'): ?>
         <a href="<?= htmlspecialchars(base_url('/dev/index.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Dev Dashboard</a>
 <?php endif; ?>
-        <a href="<?= htmlspecialchars(base_url('/pages/account_settings/'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn" title="Account Settings">
+        <a href="<?= htmlspecialchars(base_url('/pages/account_settings/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn" title="Account Settings">
 <?php if ($hdrAvatar !== null): ?>
           <img src="<?= htmlspecialchars($hdrAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="Account" class="header-action-avatar sm" />
 <?php else: ?>

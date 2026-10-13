@@ -23,7 +23,7 @@ $SECTION_TITLE = $ENGINEERING_SECTIONS[$SECTION_SLUG] ?? null;
 
 // Unknown / missing slug -> send back to the hub.
 if ($SECTION_TITLE === null) {
-    header('Location: ' . base_url('/pages/engineering/'));
+    header('Location: ' . base_url('/pages/engineering/view.php'));
     exit();
 }
 
@@ -35,9 +35,9 @@ portal_start(__DIR__, [
 ]);
 ?>
           <div class="eng-topbar">
-            <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>" class="eng-back-btn">&larr; Back</a>
+            <a href="<?= htmlspecialchars(base_url('/pages/engineering/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="eng-back-btn">&larr; Back</a>
             <nav class="eng-breadcrumb">
-              <a href="<?= htmlspecialchars(base_url('/pages/engineering/'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
+              <a href="<?= htmlspecialchars(base_url('/pages/engineering/view.php'), ENT_QUOTES, 'UTF-8') ?>">Engineering</a>
               <span aria-hidden="true">/</span>
               <span class="current"><?= htmlspecialchars($SECTION_TITLE, ENT_QUOTES, 'UTF-8') ?></span>
             </nav>

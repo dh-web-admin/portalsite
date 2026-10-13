@@ -13,7 +13,7 @@ if (!isset($_SESSION['email'])) {
     exit();
 }
 
-$next = is_safe_local_redirect($_POST['next'] ?? $_GET['next'] ?? null) ?? base_url('/pages/dashboard/');
+$next = is_safe_local_redirect($_POST['next'] ?? $_GET['next'] ?? null) ?? base_url('/pages/dashboard/view.php');
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

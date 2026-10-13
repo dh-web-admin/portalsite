@@ -26,7 +26,7 @@ require PORTAL_ROOT . '/layouts/parts/head.php';
 /*
  * Data the page's script.js needs. Rendered as a JSON island rather than
  * interpolated into an inline <script>, which is what forced 4,000 lines of
- * JavaScript to live inside pages/bid_tracking/index.php: the script had to be
+ * JavaScript to live inside pages/bid_tracking/view.php: the script had to be
  * in the PHP file to see PHP variables. It no longer does.
  *
  * JSON_HEX_TAG escapes < and > so a value containing "</script>" cannot close

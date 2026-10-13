@@ -46,7 +46,7 @@ portal_start(__DIR__, [
 ]);
 ?>
         <div class="remove-container">
-          <a href="<?= htmlspecialchars(base_url('/pages/dashboard/'), ENT_QUOTES, 'UTF-8') ?>" class="back-btn">Back to Dashboard</a>
+          <a href="<?= htmlspecialchars(base_url('/pages/dashboard/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="back-btn">Back to Dashboard</a>
           <h1>Remove User</h1>
 
           <?php if ($error): ?>

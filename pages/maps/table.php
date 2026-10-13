@@ -22,7 +22,7 @@ $role = $user ? $user['role'] : 'laborer';
 $stmt->close();
 
 if (!can_access($role, 'maps')) {
-  header('Location: /pages/dashboard/');
+  header('Location: /pages/dashboard/view.php');
   exit();
 }
 ?>
