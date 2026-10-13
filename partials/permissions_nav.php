@@ -43,7 +43,7 @@ $permissionsNavOpen = isset($permissionsNavPages[$permissionsCurrentPage]);
     <summary class="nav-btn">Permissions</summary>
     <div class="permissions-submenu">
         <?php foreach ($permissionsNavPages as $permissionsPage => $permissionsLabel): ?>
-        <a href="<?php echo htmlspecialchars(base_url('/admin/' . $permissionsPage), ENT_QUOTES, 'UTF-8'); ?>" class="nav-btn"<?php echo $permissionsCurrentPage === $permissionsPage ? ' aria-current="page"' : ''; ?>><?php echo htmlspecialchars($permissionsLabel, ENT_QUOTES, 'UTF-8'); ?></a>
+        <a href="<?php echo htmlspecialchars(base_url('/admin/permissions/' . $permissionsPage), ENT_QUOTES, 'UTF-8'); ?>" class="nav-btn"<?php echo $permissionsCurrentPage === $permissionsPage ? ' aria-current="page"' : ''; ?>><?php echo htmlspecialchars($permissionsLabel, ENT_QUOTES, 'UTF-8'); ?></a>
         <?php endforeach; ?>
     </div>
 </details>

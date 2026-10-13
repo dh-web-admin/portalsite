@@ -76,6 +76,6 @@ $result = $conn->query($sql);
         </tbody>
     </table>
     <br>
-    <a href="../admin/user_list.php">Back to User List</a>
+    <a href="../admin/user_list/view.php">Back to User List</a>
 </body>
 </html>

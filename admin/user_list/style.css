@@ -1,0 +1,11 @@
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.status-active { background: #e8f5ee; color: #14804a; }
+.status-locked { background: #fdecea; color: #b42318; }
+.user-actions { display: flex; gap: 8px; align-items: center; }

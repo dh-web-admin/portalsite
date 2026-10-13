@@ -7,21 +7,21 @@
  * gone. require_reauth() stays: a stricter, separate check access_gate does
  * not perform.
  */
-require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../../src/bootstrap.php';
 
-require_once __DIR__ . '/../partials/reauth.php';
+require_once __DIR__ . '/../../partials/reauth.php';
 require_reauth();
 
 // Target user id from GET.
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if ($id <= 0) {
-    header('Location: ' . base_url('/admin/user_list.php'));
+    header('Location: ' . base_url('/admin/user_list/view.php'));
     exit();
 }
 
 $user = db_row('SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1', [$id], 'i');
 if ($user === null) {
-    header('Location: ' . base_url('/admin/user_list.php'));
+    header('Location: ' . base_url('/admin/user_list/view.php'));
     exit();
 }
 
@@ -91,11 +91,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 portal_start(__DIR__, [
     'title' => 'Edit User',
-    'css'   => ['/assets/css/edit-user.css'],
 ]);
 ?>
             <div class="edit-container">
-                <a href="<?= htmlspecialchars(base_url('/admin/user_list.php'), ENT_QUOTES, 'UTF-8') ?>" class="back-btn">Back to User List</a>
+                <a href="<?= htmlspecialchars(base_url('/admin/user_list/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="back-btn">Back to User List</a>
                 <h1>Edit User</h1>
 
                 <?php if ($error): ?>

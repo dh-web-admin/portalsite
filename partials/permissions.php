@@ -187,7 +187,7 @@ function role_has($cap) {
  * never had these tables, and as a fallback when there is no connection; both
  * cases now read config/pages.php (key, label, default roles) instead of
  * holding that data here directly, so it's declared once instead of here +
- * pages/dashboard/view.php + admin/permissions.php's JS.
+ * pages/dashboard/view.php + admin/permissions/permissions.php's JS.
  */
 
 /** config/pages.php, loaded once per request. */

@@ -1,0 +1,444 @@
+        .perm-help {
+            color: #64748b;
+            margin: 8px 0 24px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .perm-section-title {
+            margin: 32px 0 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .perm-section-title:first-of-type { margin-top: 16px; }
+        
+        .user-table {
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .user-table thead th {
+            background: #f8fafc;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            color: #475569;
+            padding: 12px 16px;
+        }
+        
+        .user-table tbody td {
+            padding: 14px 16px;
+            font-size: 14px;
+        }
+        
+        .user-table tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.15s ease;
+        }
+        
+        .user-table tbody tr:hover {
+            background: #fafbfc;
+        }
+        
+        .perm-btn { 
+            padding: 7px 16px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .perm-btn:hover {
+            background: #f8fafc;
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        
+        .perm-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .perm-modal { 
+            display: none; 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(15, 23, 42, 0.75); 
+            backdrop-filter: blur(4px);
+            z-index: 9999; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0); 
+            }
+        }
+        
+        .perm-modal.is-open { 
+            display: flex; 
+        }
+        
+        .perm-dialog { 
+            width: 100%; 
+            max-width: 800px; 
+            background: #ffffff; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            animation: slideUp 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+        
+        .perm-header { 
+            padding: 20px 24px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        
+        .perm-title { 
+            font-weight: 700; 
+            margin: 0; 
+            font-size: 18px;
+            color: #0f172a;
+        }
+        
+        .perm-close { 
+            background: transparent; 
+            border: 0; 
+            color: #94a3b8; 
+            font-size: 24px; 
+            cursor: pointer; 
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .perm-close:hover {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        
+        .perm-body { 
+            padding: 20px 24px; 
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .perm-employee-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .perm-employee-label {
+            font-weight: 600;
+            color: #64748b;
+            font-size: 13px;
+        }
+        
+        .perm-employee-value {
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .perm-grid {
+            display: grid;
+            gap: 1px;
+            background: #e2e8f0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .perm-grid-header {
+            display: grid;
+            grid-template-columns: 1fr 100px 100px;
+            background: #f8fafc;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+        }
+        
+        .perm-grid-header > div {
+            padding: 12px 16px;
+            background: #f8fafc;
+        }
+        
+        .perm-grid-header > div:not(:first-child) {
+            text-align: center;
+        }
+        
+        .perm-grid-row {
+            display: grid;
+            grid-template-columns: 1fr 100px 100px;
+            background: #ffffff;
+            transition: background-color 0.15s ease;
+        }
+        
+        .perm-grid-row:hover {
+            background: #fafbfc;
+        }
+        
+        .perm-grid-row > div {
+            padding: 14px 16px;
+            background: inherit;
+            display: flex;
+            align-items: center;
+        }
+        
+        .perm-grid-row > div:not(:first-child) {
+            justify-content: center;
+        }
+        
+        .perm-grid-row.select-all-row {
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 13px;
+            color: #475569;
+        }
+        
+        .perm-grid-row.select-all-row:hover {
+            background: #f1f5f9;
+        }
+
+        .perm-grid-spacer {
+            height: 10px;
+            background: #e2e8f0;
+        }
+
+        /* Visually highlight Admin Panel row */
+        .perm-grid-row.is-admin-panel {
+            background: #f8fafc;
+            box-shadow: inset 3px 0 0 #3b82f6;
+        }
+
+        .perm-grid-row.is-admin-panel .perm-page-label {
+            font-weight: 700;
+        }
+
+        .perm-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #1e293b;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            margin-left: 10px;
+            flex: 0 0 auto;
+        }
+        
+        .perm-page-label {
+            font-weight: 500;
+            color: #1e293b;
+            font-size: 14px;
+        }
+        
+        .perm-checkbox { 
+            width: 18px; 
+            height: 18px;
+            cursor: pointer;
+            accent-color: #3b82f6;
+            margin: 0;
+        }
+        
+        .perm-checkbox:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .perm-footer { 
+            display: flex; 
+            gap: 12px; 
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px; 
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            flex-shrink: 0;
+        }
+
+        /* Admin Panel confirmation */
+        .perm-confirm {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 10000;
+            padding: 16px;
+        }
+
+        .perm-confirm.is-open {
+            display: flex;
+        }
+
+        .perm-confirm-card {
+            width: 100%;
+            max-width: 560px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.14);
+            padding: 18px 18px 14px;
+        }
+
+        .perm-confirm-title {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .perm-confirm-text {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .perm-confirm-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 14px;
+        }
+
+        .perm-confirm-actions .perm-footer-btn {
+            min-width: auto;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .perm-confirm-allow {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+
+        .perm-confirm-remove {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .perm-confirm-remove:hover {
+            background: #f1f5f9;
+        }
+        
+        .perm-status { 
+            color: #64748b; 
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .perm-footer-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .perm-footer-btn {
+            padding: 9px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 90px;
+        }
+        
+        .perm-footer-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .perm-cancel-btn {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .perm-cancel-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        
+        .perm-save-btn {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+        
+        .perm-save-btn:hover:not(:disabled) {
+            background: #2563eb;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .perm-modal {
+                padding: 12px;
+            }
+            
+            .perm-dialog {
+                max-height: 95vh;
+            }
+            
+            .perm-grid-header,
+            .perm-grid-row {
+                grid-template-columns: 1fr 80px 80px;
+            }
+            
+            .perm-grid-header > div,
+            .perm-grid-row > div {
+                padding: 12px;
+                font-size: 12px;
+            }
+        }

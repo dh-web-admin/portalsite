@@ -7,7 +7,7 @@
  *                                from this on a fresh database, and derives
  *                                portal_page_label() from it.
  *   - pages/dashboard/view.php   builds the tile grid from it.
- *   - admin/permissions.php      sends it to the permissions-editor JS as
+ *   - admin/permissions/permissions.php sends it to the permissions-editor JS as
  *                                the authoritative label for each page key.
  *
  * 'roles' is only the DEFAULT used the first time a page/role pair is

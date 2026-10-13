@@ -7,9 +7,9 @@
  * are gone. require_reauth() stays: it is a second, stricter check — a
  * recent password re-confirmation — that access_gate does not perform.
  */
-require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../../src/bootstrap.php';
 
-require_once __DIR__ . '/../partials/reauth.php';
+require_once __DIR__ . '/../../partials/reauth.php';
 require_reauth();
 
 $message = '';
@@ -43,9 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 portal_start(__DIR__, [
     'title' => 'Remove User',
-    // admin/ has one style.css per page today, not one folder each, so the
-    // stylesheet has to be named explicitly rather than auto-detected.
-    'css'   => ['/assets/css/remove-user.css'],
 ]);
 ?>
         <div class="remove-container">
@@ -69,20 +66,5 @@ portal_start(__DIR__, [
             <button type="submit" class="add-user-btn">Remove User</button>
           </form>
         </div>
-
-        <script>
-          (function(){
-            var form = document.getElementById('removeForm');
-            var emailInput = document.getElementById('email');
-            form.addEventListener('submit', function(e){
-              var emailVal = emailInput.value.trim();
-              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-                e.preventDefault();
-                alert('Please enter a valid email address.');
-                emailInput.focus();
-              }
-            });
-          })();
-        </script>
 <?php
 portal_end();

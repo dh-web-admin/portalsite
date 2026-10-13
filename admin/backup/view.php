@@ -1,27 +1,15 @@
 <?php
-require_once __DIR__ . '/../session_init.php';
-require_once __DIR__ . '/../config/config.php';
-// URL helper for base_url()
-require_once __DIR__ . '/../partials/url.php';
-require_once __DIR__ . '/../partials/permissions.php';
+/**
+ * Database Backup — admin-only, and step-up re-authenticated.
+ *
+ * access_gate.php already gates every /admin/* request on 'admin_panel'
+ * access, so the login and admin_panel checks the original had here are
+ * gone. require_reauth() stays: a stricter, separate check access_gate does
+ * not perform.
+ */
+require_once __DIR__ . '/../../src/bootstrap.php';
 
-// Must be logged in
-if (!isset($_SESSION['email'])) {
-    http_response_code(403);
-    echo '<h2>Access denied</h2><p>You must be logged in to access this page.</p>';
-    exit();
-}
-
-// Admin Panel access check (role default or per-user override).
-$role = get_current_role() ?? ($_SESSION['role'] ?? 'laborer');
-if (!function_exists('can_access') || !can_access((string)$role, 'admin_panel')) {
-    http_response_code(403);
-    echo '<h2>Access denied</h2><p>Admin panel access is disabled for your account.</p>';
-    exit();
-}
-
-// Sensitive area: require a fresh password confirmation.
-require_once __DIR__ . '/../partials/reauth.php';
+require_once __DIR__ . '/../../partials/reauth.php';
 require_reauth();
 
 $mysqli = $conn; // config.php provides $conn
@@ -277,30 +265,11 @@ if (isset($_GET['preview_table'])) {
     exit;
 }
 // -----------------------------------------------------------------------------
+portal_start(__DIR__, [
+    'title'     => 'Database Backup (Admin)',
+    'page_data' => ['showHidden' => $show_hidden],
+]);
 ?>
-<!doctype html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Database Backup (Admin)</title>
-    <style>
-        body{font-family:Arial, Helvetica, sans-serif; margin:18px; background:#f3f4f6}
-        .tables-list{display:flex;flex-direction:column;gap:12px;max-width:1100px}
-        .table-card{border:1px solid #e5e7eb;padding:10px;border-radius:6px;background:#fff}
-        .table-card-header{display:flex;align-items:center;gap:12px}
-        .table-title{font-weight:700;flex:1}
-        .table-meta{color:#6b7280}
-        .table-actions{display:flex;gap:8px}
-        .preview{display:none;margin-top:8px;overflow-x:auto}
-        .preview.open{display:block}
-        .preview-table{border-collapse:collapse;width:max-content;min-width:100%}
-        .preview-table th,.preview-table td{border:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}
-        .preview-table td{overflow-wrap:anywhere;word-break:break-word}
-        .btn{background:#2d6cdf;color:#fff;padding:6px 10px;text-decoration:none;border-radius:4px;border:0;cursor:pointer}
-        .muted{color:#6b7280}
-    </style>
-</head>
-<body data-show-hidden="<?php echo $show_hidden ? '1' : '0'; ?>">
     <div style="display:flex;align-items:center;gap:12px;">
         <h1 style="margin:0">Database Backup (Admin)</h1>
         <div style="margin-left:auto">
@@ -344,34 +313,5 @@ if (isset($_GET['preview_table'])) {
         </div>
     <?php endforeach; ?>
     </div>
-
-    <script>
-    document.addEventListener('DOMContentLoaded', function(){
-        var toggles = document.querySelectorAll('.toggle-preview');
-        toggles.forEach(function(btn){
-            btn.addEventListener('click', function(){
-                var id = 'preview-' + btn.getAttribute('data-table');
-                var el = document.getElementById(id);
-                if (!el) return;
-                var opening = !el.classList.contains('open');
-                el.classList.toggle('open');
-                if (opening && !el.getAttribute('data-loaded')) {
-                    el.innerHTML = '<em>(loading...)</em>';
-                    var showHidden = document.body.getAttribute('data-show-hidden') === '1';
-                    var url = '?preview_table=' + encodeURIComponent(btn.getAttribute('data-table')) + (showHidden ? '&show_hidden=1' : '');
-                    fetch(url, { credentials: 'same-origin' })
-                        .then(function(r){ return r.text(); })
-                        .then(function(html){
-                            el.innerHTML = html;
-                            el.setAttribute('data-loaded', '1');
-                        })
-                        .catch(function(){
-                            el.innerHTML = '<em>(failed to load)</em>';
-                        });
-                }
-            });
-        });
-    });
-    </script>
-</body>
-</html>
+<?php
+portal_end();
