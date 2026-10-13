@@ -21,13 +21,22 @@ RewriteRule ^(PortalSite/)?(src|layouts)/ - [F,L]
 # verified caller, etc.) and must never be reachable by a browser.
 RewriteRule ^(PortalSite/)?restructure/ - [F,L]
 
-# Pages migrated to the shared layout are named view.php; the rest are still
-# index.php. Listing both keeps every /pages/<key>/ URL working either way.
+# Every page's own links point at view.php (or index.php for the one page
+# with no view, for_sale) directly, never at this bare directory form — see
+# pages/dashboard/view.php's tile grid. This DirectoryIndex is just the
+# first line of defense for a bookmark or typed URL that predates that, and
+# depends on AllowOverride granting the Indexes directive, which is
+# unverified under Railway's config (a prior deploy broke exactly this way).
 DirectoryIndex view.php index.php
 
-# Don't rewrite files or directories
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+# Second, more reliable line of defense for the same bare-directory case:
+# RewriteRule only needs AllowOverride FileInfo, already confirmed working
+# since every other rule in this file depends on it. Serves view.php for a
+# directory request without depending on DirectoryIndex being honored at
+# all. Falls through untouched where there's no view.php (for_sale).
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/view.php -f
+RewriteRule ^(.*)/$ $1/view.php [L]
 
 # Security: Block access to sensitive files
 <FilesMatch "^(config\.php|\.git|\.env)">
