@@ -1,4 +1,15 @@
 <?php
+/**
+ * For Sale — redirect stub to the standalone Shop app. No content of its own
+ * (nothing to split into a view.php/style.css), but still needs
+ * partials/access_gate.php's permission check to run before anything else,
+ * which only bootstrap.php guarantees. Stayed index.php rather than
+ * view.php: there's no competing content file to disambiguate from, and
+ * index.php is the one filename every web server finds without relying on
+ * .htaccess's DirectoryIndex override.
+ */
+require_once __DIR__ . '/../../src/bootstrap.php';
+
 // Redirect visitors to the Shop application on the same host.
 // This will send users to https://<current-host>/shop (or http depending on scheme).
 // Works for both local XAMPP (localhost/shop) and production (app.darkhorsespreader.com/shop).

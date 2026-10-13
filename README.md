@@ -91,29 +91,32 @@ $database = 'dhdatabase';
 
 ```
 PortalSite/
-├── admin/                  # Admin-only pages
-│   ├── dashboard.php       # Main dashboard
-│   ├── user_list.php       # View/manage users
-│   ├── register_new.php    # Add new users
-│   ├── edit_user.php       # Edit user details
-│   └── remove_user.php     # Delete users
-├── auth/                   # Authentication
-│   ├── login.php           # Login page
-│   ├── login_register.php  # Login handler
-│   └── forgot_password.php # Password recovery
-├── api/                    # AJAX endpoints
-│   ├── update_user.php
-│   └── update_user_password.php
-├── config/                 # Configuration
-│   ├── config.php          # Database config (not in repo)
-│   └── config.example.php  # Config template
-├── partials/               # Reusable components
-│   ├── portalheader.php
-│   └── admin_sidebar.php
-├── assets/                 # Static files
-│   ├── css/               # Stylesheets
-│   └── images/            # Images and icons
-└── index.php              # Entry point
+├── admin/                   # Admin-only pages, one folder per page
+│   ├── user_list/           #   view.php + index.php + style.css + script.js
+│   ├── register_new/ · edit_user/ · remove_user/ · backup/
+│   ├── permissions/          #   role_permissions.php + employee_permissions.php
+│   └── api/                 # Admin-only AJAX endpoints
+├── auth/                    # Authentication, one folder per page
+│   ├── login/ · logout/ · request_reset/
+│   └── login_register.php · create_sso.php · reauth.php  # handlers, no view
+├── pages/                   # Every other page, one folder per page
+│   └── <key>/view.php (or index.php) + style.css + script.js + api/
+├── api/                     # Endpoints used by more than one page
+│   └── _shared/
+├── src/                     # Autoloaded shared PHP: bootstrap.php, auth.php,
+│                             #   db.php, http.php, page.php, mail.php
+├── layouts/                 # The shared page shell (portal.php, blank.php,
+│                             #   parts/) that every page renders through
+├── config/                  # Configuration
+│   ├── config.php           # Database config (not in repo)
+│   ├── config.example.php   # Config template
+│   └── pages.php            # Page manifest: key, label, icon, default roles
+├── partials/                # Guards and helpers: access_gate.php,
+│                             #   permissions.php, reauth.php, url.php, etc.
+├── assets/                  # Truly global static files only
+│   ├── css/ · js/ · images/
+├── docs/                    # Project documentation
+└── index.php                # Front controller / entry point
 ```
 
 ## 🔐 Security Features
@@ -162,7 +165,7 @@ See [css-organization.md](docs/css-organization.md) for details.
 
 ## 📖 Documentation
 
-- [PHP Organization Guide](PHP_ORGANIZATION.md)
+- [Portal Organization Guide](docs/portal-organization.md)
 - [CSS Organization Guide](docs/css-organization.md)
 
 ## ⚠️ Important Notes

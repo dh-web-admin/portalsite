@@ -8,7 +8,6 @@ $canEditMaps = can_edit_page('maps');
 
 portal_start(__DIR__, [
     'title' => 'Maps',
-    'css'   => ['/assets/css/project-checklist.css'],
     'head'  => <<<'HTML'
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"

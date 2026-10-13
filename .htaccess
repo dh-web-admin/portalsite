@@ -16,6 +16,11 @@ RewriteRule ^PortalSite/uploads/(.*)$ /portalsite/uploads/$1 [L,PT]
 # src/ holds the shared bootstrap and helpers; layouts/ holds the page shell.
 RewriteRule ^(PortalSite/)?(src|layouts)/ - [F,L]
 
+# restructure/ is a static planning page with no auth of its own — it
+# documents internal architecture (endpoint ownership, pages with no
+# verified caller, etc.) and must never be reachable by a browser.
+RewriteRule ^(PortalSite/)?restructure/ - [F,L]
+
 # Pages migrated to the shared layout are named view.php; the rest are still
 # index.php. Listing both keeps every /pages/<key>/ URL working either way.
 DirectoryIndex view.php index.php

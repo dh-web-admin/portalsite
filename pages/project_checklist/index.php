@@ -18,7 +18,6 @@ $appBase = rtrim(str_replace('/pages/project_checklist/', '', parse_url($_SERVER
 
 portal_start(__DIR__, [
     'title' => 'Project Checklist',
-    'css'   => ['/assets/css/project-checklist.css'],
     'page_data' => [
         'appBase'                => $appBase,
         'canEditProjectChecklist' => !empty($canEditProjectChecklist),
@@ -65,7 +64,7 @@ portal_start(__DIR__, [
           <!-- Table area placed below the toolbar -->
           <div class="table-area" style="width:100%;margin:0;padding:0;">
             <div class="table-wrap" style="width:100%;padding:8px 0;">
-              <!-- Inline styles removed; consolidated into external project-checklist.css -->
+              <!-- Inline styles removed; consolidated into style.css -->
 
               <!-- Top horizontal scrollbar synced with table -->
               <div id="topScrollbar" style="height:20px;overflow-x:scroll;overflow-y:hidden;"><div></div></div>
