@@ -1,18 +1,19 @@
 <?php
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../partials/permissions.php';
 
-// Admin-only guard
+// Admin Panel guard — same check every admin/ page relies on (role default
+// or per-user override), not a hardcoded 'admin' string match. That used to
+// lock out anyone whose role is 'developer' (or anyone granted admin_panel
+// access via a per-user override) even though they're meant to have it.
 $email = $_SESSION['email'] ?? null;
 if (!$email) { header('Location: ../auth/login/view.php'); exit(); }
-$stmt = $conn->prepare('SELECT role FROM users WHERE email=? LIMIT 1');
-$stmt->bind_param('s', $email);
-$stmt->execute();
-$res = $stmt->get_result();
-$user = $res ? $res->fetch_assoc() : null;
-$role = $user['role'] ?? 'laborer';
-$stmt->close();
-if ($role !== 'admin') { header('Location: ../pages/dashboard/view.php'); exit(); }
+$role = get_current_role();
+if ($role === null || !can_access((string)$role, 'admin_panel')) {
+    header('Location: ../pages/dashboard/view.php');
+    exit();
+}
 
 http_response_code(200);
 header('Content-Type: text/plain');
