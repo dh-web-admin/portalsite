@@ -1,8 +1,6 @@
 <?php
 define('IS_API', true);
-// Debug: Log errors to a file for troubleshooting
 ini_set('log_errors', 1);
-ini_set('error_log', __DIR__ . '/../../../uploads/equipment/upload_debug.log');
 error_reporting(E_ALL);
 
 // Debug: Output file upload errors if any

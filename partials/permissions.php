@@ -161,12 +161,6 @@ function require_admin_api() {
     }
 }
 
-function role_has($cap) {
-    // Placeholder for future capability checks. For now, only admin has edit capabilities.
-    if ($cap === 'edit') return is_admin();
-    return false;
-}
-
 ?>
 <?php
 // Role-based page access rules

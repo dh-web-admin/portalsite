@@ -68,13 +68,6 @@ function normalize_numeric_like_value($raw) {
     return $raw;
 }
 
-// DEBUG: log the schema info for the `status` column so we know its runtime type
-$stypeRes = $conn->query("SHOW FULL COLUMNS FROM bids LIKE 'status'");
-if ($stypeRes) {
-    $sinfo = $stypeRes->fetch_assoc();
-    @file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " STATUS_COLUMN: " . json_encode($sinfo) . "\n", FILE_APPEND);
-}
-
 // Fetch current row before applying updates to detect status transitions
 $currentRow = null;
 $preStmt = $conn->prepare('SELECT * FROM bids WHERE bid_id = ? LIMIT 1');
@@ -102,11 +95,6 @@ foreach ($allowed as $col) {
         $values[] = $v;
     }
 }
-
-// DEBUG: dump input and computed update fields to a debug log to diagnose missing keys
-@file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " INPUT: " . json_encode(array_keys($input)) . "\n", FILE_APPEND);
-@file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " UPDATE_FIELDS: " . json_encode($updateFields) . "\n", FILE_APPEND);
-@file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " VALUES: " . json_encode($values) . "\n", FILE_APPEND);
 
 if (empty($updateFields)) {
     http_response_code(400);
@@ -163,7 +151,6 @@ if ($rstmt) {
     $rstmt->execute();
     $res = $rstmt->get_result();
     $row = $res ? $res->fetch_assoc() : null;
-    @file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " RETURNED_ROW: " . json_encode($row) . "\n", FILE_APPEND);
     $rstmt->close();
 
     // If status transitioned to 'won', send notification to all users
@@ -220,7 +207,7 @@ if ($rstmt) {
                     $ins->close();
                 }
             } catch (Throwable $e) {
-                @file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " CREATE_PROJECT_ERROR: " . $e->getMessage() . "\n", FILE_APPEND);
+                error_log('update_bid create project: ' . $e->getMessage());
             }
 
             // load mail helper
@@ -330,9 +317,7 @@ if ($rstmt) {
                             $personalText = str_replace('%NAME%', $recipientName, $text);
                             $personalHtml = str_replace('%NAME%', htmlspecialchars($recipientName), $html);
                             $resMail = sendMail($to, $subject, $personalText, $personalHtml);
-                            @file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " MAIL_SEND: " . json_encode(['to'=>$to,'res'=>$resMail]) . "\n", FILE_APPEND);
-                        } else {
-                            @file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " SKIP_MAIL_USER_OPT_OUT: " . $to . "\n", FILE_APPEND);
+                            if (empty($resMail['success'])) error_log('update_bid mail failed: ' . ($resMail['error'] ?? ''));
                         }
                     }
                 }
@@ -343,7 +328,7 @@ if ($rstmt) {
             }
         }
     } catch (Throwable $e) {
-        @file_put_contents(__DIR__ . '/update_bid_debug.log', date('c') . " MAIL_ERROR: " . $e->getMessage() . "\n", FILE_APPEND);
+        error_log('update_bid mail: ' . $e->getMessage());
     }
 
     @ob_end_clean();

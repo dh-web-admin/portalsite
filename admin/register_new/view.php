@@ -147,15 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             "</div>";
 
                         // Load mailer helper (reuse the same candidate list as the cron script)
-                        $mailerCandidates = [
-                            __DIR__ . '/../../src/mail.php',
-                            __DIR__ . '/../../partials/mailer.php',
-                            __DIR__ . '/../../partials/mailer_helper.php',
-                            __DIR__ . '/../../config/email_config.php'
-                        ];
-                        foreach ($mailerCandidates as $cand) {
-                            if (file_exists($cand)) { require_once $cand; break; }
-                        }
+                        require_once __DIR__ . '/../../src/mail.php';
 
                         // Normalize to sendMail($to,$subject,$text,$html) if possible
                         if (!function_exists('sendMail')) {

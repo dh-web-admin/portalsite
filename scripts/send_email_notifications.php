@@ -1,37 +1,16 @@
 <?php
+// Command line only (Railway cron): never run from a web request.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+
 // scripts/send_email_notifications.php
 
 require_once __DIR__ . '/../config/config.php'; // $conn (mysqli)
 
-// ----------------------------
-// Logger (use yours if exists, else fallback)
-// ----------------------------
-
-$loggerPath = __DIR__ . '/../partials/logger.php';
-$logFile = __DIR__ . '/../debug/bids_email_cron.log';
-
-if (file_exists($loggerPath)) {
-    require_once $loggerPath; // expects logit($msg)
-} else {
-
-    function logit($msg) {
-        global $logFile;
-
-        @file_put_contents(
-            $logFile,
-            '[' . date('c') . '] ' . $msg . PHP_EOL,
-            FILE_APPEND
-        );
-    }
-}
-
-
-// Ensure debug directory exists
-
-$logDir = dirname($logFile);
-
-if (!is_dir($logDir)) {
-    @mkdir($logDir, 0755, true);
+function logit($msg) {
+    error_log('[bids email] ' . $msg);
 }
 
 
@@ -40,9 +19,7 @@ if (!is_dir($logDir)) {
 // ----------------------------
 
 $mailerCandidates = [
-    __DIR__ . '/../src/mail.php',
-    __DIR__ . '/../partials/mailer.php',
-    __DIR__ . '/../partials/mailer_helper.php'
+    __DIR__ . '/../src/mail.php'
 ];
 
 

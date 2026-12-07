@@ -1,11 +1,17 @@
 <?php
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../partials/url.php';
 
 // Short-lived SSO token lifetime in seconds
 $DEFAULT_TTL = 120; // 2 minutes
 
+// Only the Shop app or a same-site path is allowed; anything else would be an open redirect.
+$shopOrigin = 'https://shop-production-ce5b.up.railway.app';
 $redirect = $_GET['redirect'] ?? '/shop';
+if (!is_string($redirect) || ($redirect !== $shopOrigin && strpos($redirect, $shopOrigin . '/') !== 0)) {
+    $redirect = is_safe_local_redirect($redirect) ?? '/shop';
+}
 
 // If there's a configured SHOP_SSO_URL, use that as the destination base
 $shop_sso_url = getenv('SHOP_SSO_URL') ?: null;

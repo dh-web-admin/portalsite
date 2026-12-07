@@ -21,9 +21,7 @@ if ($isProduction) {
 	$shopHost = 'https://shop-production-ce5b.up.railway.app';
 	$target = $shopHost;
 } else {
-	$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ? 'https' : 'http';
-	$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-	$target = $scheme . '://' . $host . '/shop';
+	$target = '/shop';
 }
 
 // Redirect to the Portal's SSO creator which will either generate a short-lived SSO token

@@ -10,12 +10,8 @@ function sendResetCode($email, $code) {
     $api_key = getenv('MAILJET_API_KEY');
     $api_secret = getenv('MAILJET_API_SECRET');
 
-    // Lightweight file logger for troubleshooting Mailjet delivery issues
-    $logFile = __DIR__ . '/../debug/password_reset_mail.log';
-    $log = function ($message) use ($logFile) {
-        $line = '[' . date('Y-m-d H:i:s') . '] ' . $message . "\n";
-        // Suppress errors if the file system is read-only; best-effort logging only
-        @file_put_contents($logFile, $line, FILE_APPEND);
+    $log = function ($message) {
+        error_log('mail: ' . $message);
     };
 
     // Fallback if env vars not set (for local testing; use caution)
@@ -88,10 +84,8 @@ function sendMail($toEmail, $subject, $textPart, $htmlPart = null) {
     $api_key = getenv('MAILJET_API_KEY');
     $api_secret = getenv('MAILJET_API_SECRET');
 
-    $logFile = __DIR__ . '/../debug/mailjet_send.log';
-    $log = function ($message) use ($logFile) {
-        $line = '[' . date('Y-m-d H:i:s') . '] ' . $message . "\n";
-        @file_put_contents($logFile, $line, FILE_APPEND);
+    $log = function ($message) {
+        error_log('mail: ' . $message);
     };
 
     if (!$api_key || !$api_secret) {

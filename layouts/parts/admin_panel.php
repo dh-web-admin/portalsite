@@ -22,7 +22,7 @@ if (!defined('PORTAL_BOOTSTRAP')) {
           <div class="sub-nav">
             <a href="<?= htmlspecialchars(base_url('/admin/register_new/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="nav-btn">Add User</a>
             <a href="<?= htmlspecialchars(base_url('/admin/user_list/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="nav-btn">List Users</a>
-            <?php include __DIR__ . '/../../partials/permissions_nav.php'; ?>
+            <?php include __DIR__ . '/permissions_nav.php'; ?>
           </div>
         </div>
 

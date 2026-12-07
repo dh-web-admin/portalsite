@@ -1,4 +1,10 @@
 <?php
+// Command line only (Railway cron): never run from a web request.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+
 // CLI script: update bids from 'bidding' to 'pending' when bid_date has passed
 require_once __DIR__ . '/../config/config.php';
 

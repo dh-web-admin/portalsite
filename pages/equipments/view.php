@@ -275,7 +275,7 @@ portal_start(__DIR__, [
 							<div class="equipment-alert equipment-alert--error" role="alert">
 								<strong>Database error:</strong>
 								<span><?php echo htmlspecialchars($equipmentsError); ?></span>
-								<div class="equipment-alert__hint">Run the migration: <code>php migrations/create_equipments_table.php</code></div>
+								<div class="equipment-alert__hint">Check that the <code>equipments</code> table exists in the database.</div>
 							</div>
 						<?php endif; ?>
 

@@ -63,5 +63,4 @@ require_once PORTAL_ROOT . '/partials/permissions.php';  // can_access(), can_ed
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/page.php';   // function definitions only; emits nothing

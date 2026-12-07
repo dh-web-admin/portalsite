@@ -225,15 +225,7 @@ if ($update->execute()) {
                 "</div>";
 
             // Load mailer helper candidates
-            $mailerCandidates = [
-                __DIR__ . '/../../src/mail.php',
-                __DIR__ . '/../../partials/mailer.php',
-                __DIR__ . '/../../partials/mailer_helper.php',
-                __DIR__ . '/../../config/email_config.php'
-            ];
-            foreach ($mailerCandidates as $cand) {
-                if (file_exists($cand)) { require_once $cand; break; }
-            }
+            require_once __DIR__ . '/../../src/mail.php';
 
             if (!function_exists('sendMail')) {
                 if (function_exists('send_mailjet')) {

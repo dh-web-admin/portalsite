@@ -33,17 +33,6 @@ if (!function_exists('db')) {
         throw new RuntimeException('No database connection is available.');
     }
 
-    /** True when the connection is up, without throwing. For health checks. */
-    function db_available(): bool
-    {
-        try {
-            db();
-            return true;
-        } catch (Throwable $e) {
-            return false;
-        }
-    }
-
     /**
      * Does $table exist in the current schema? Cached for the request.
      */

@@ -1,0 +1,65 @@
+# Web server config for Railway (Railpack/FrankenPHP), which ignores .htaccess.
+# Copied from Railpack's default plus the block rules marked below.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	log {
+		format json
+		output stderr
+		level DEBUG
+	}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+:{$PORT:80} {
+	root * /app
+
+	encode zstd br gzip
+
+	# ---- Block rules: keep in step with .htaccess ----
+
+	# Folders only PHP itself reads, never a browser.
+	@internalDirs path_regexp (?i)^/(config|src|layouts|partials|scripts|docs|logs|restructure|vendor|dev/worksheets)(/|$)
+	respond @internalDirs 404
+
+	# Hidden files such as .git, .env and .htaccess.
+	@hiddenFiles {
+		path_regexp (?i)/\.
+		not path /.well-known/*
+	}
+	respond @hiddenFiles 404
+
+	# Project files in the main folder.
+	@projectFiles path_regexp (?i)^/(Caddyfile|composer\.(json|lock)|package(-lock)?\.json|php\.ini)$
+	respond @projectFiles 404
+
+	# Logs, database dumps, backups and keys, anywhere on the site.
+	@privateTypes path_regexp (?i)\.(log|sql|bak|old|ini|conf|env|pem|key|sh|py)$
+	respond @privateTypes 404
+
+	# Documents and data files, except ones people uploaded.
+	@dataFiles {
+		path_regexp (?i)\.(md|csv|txt|ya?ml|toml|dist|example)$
+		not path /uploads/* /PortalSite/uploads/*
+	}
+	respond @dataFiles 404
+
+	# Uploaded files must never run as code.
+	@uploadedCode path_regexp (?i)^/(PortalSite/)?uploads/.*\.(php[0-9]?|pht|phtml|phar|phps)(/|$)
+	respond @uploadedCode 404
+
+	# ---- End of block rules ----
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	php_server
+}

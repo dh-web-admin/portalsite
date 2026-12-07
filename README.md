@@ -62,21 +62,9 @@ VALUES ('Admin', 'admin@example.com', '$2y$10$example_hash_here', 'admin');
 
 ### 3. Configure database connection
 
-```bash
-# Copy the example config file
-cp config/config.example.php config/config.php
-
-# Edit config.php with your database credentials
-```
-
-Update `config/config.php`:
-
-```php
-$host = 'localhost';
-$user = 'your_db_username';
-$password = 'your_db_password';
-$database = 'dhdatabase';
-```
+`config/config.php` is already in the repo and needs no changes: it uses the XAMPP
+defaults (`root`, no password, database `dhdatabase`) locally and the `DB_*`
+environment variables on Railway.
 
 ### 4. Set up web server
 
@@ -93,7 +81,7 @@ $database = 'dhdatabase';
 PortalSite/
 ├── admin/                   # Admin-only pages, one folder per page
 │   ├── user_list/           #   view.php + index.php + style.css + script.js
-│   ├── register_new/ · edit_user/ · remove_user/ · backup/
+│   ├── register_new/ · backup/
 │   ├── permissions/          #   role_permissions.php + employee_permissions.php
 │   └── api/                 # Admin-only AJAX endpoints
 ├── auth/                    # Authentication, one folder per page
@@ -104,17 +92,18 @@ PortalSite/
 ├── api/                     # Endpoints used by more than one page
 │   └── _shared/
 ├── src/                     # Autoloaded shared PHP: bootstrap.php, auth.php,
-│                             #   db.php, http.php, page.php, mail.php
+│                             #   db.php, page.php, mail.php
 ├── layouts/                 # The shared page shell (portal.php, blank.php,
 │                             #   parts/) that every page renders through
 ├── config/                  # Configuration
-│   ├── config.php           # Database config (not in repo)
-│   ├── config.example.php   # Config template
+│   ├── config.php           # Database connection (local + Railway)
 │   └── pages.php            # Page manifest: key, label, icon, default roles
 ├── partials/                # Guards and helpers: access_gate.php,
 │                             #   permissions.php, reauth.php, url.php, etc.
 ├── assets/                  # Truly global static files only
 │   ├── css/ · js/ · images/
+├── dev/                     # Developer dashboard
+│   └── php/ (pages) · api/ · scripts/ · styles/ · assets/
 ├── docs/                    # Project documentation
 └── index.php                # Front controller / entry point
 ```
@@ -155,22 +144,17 @@ The project uses modular CSS files for better maintainability:
 - `admin-layout.css` - Admin page layout
 - `dashboard.css` - Dashboard tiles
 - `user-list.css` - User list table and modals
-- `register-user.css` - User registration form
-- `edit-user.css` - User edit form
-- `remove-user.css` - User removal page
-- `login.css` - Login page
-- `forgot-password.css` - Password recovery page
 
-See [css-organization.md](docs/css-organization.md) for details.
+Every page's own styles live in the `style.css` inside its folder.
 
 ## 📖 Documentation
 
-- [Portal Organization Guide](docs/portal-organization.md)
-- [CSS Organization Guide](docs/css-organization.md)
+- [Daily Workflow Guide](docs/daily-workflow.md)
+- [Railway Deployment Guide](docs/railway-deployment.md)
 
 ## ⚠️ Important Notes
 
-- Never commit `config/config.php` to version control
+- Never put passwords in `config/config.php`: it is committed. Use environment variables instead
 - Always use environment-specific configuration
 - Keep your database credentials secure
 - Regularly backup your database

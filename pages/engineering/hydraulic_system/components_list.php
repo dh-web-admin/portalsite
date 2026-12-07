@@ -58,8 +58,7 @@ portal_start(__DIR__, [
 
           <?php if ($tableMissing): ?>
             <p class="eng-panel-placeholder">
-              The <code>hydraulic_component_specs</code> table doesn't exist yet — run
-              <code>migrations/20260910_hydraulic_component_specs.sql</code>, then add rows.
+              The <code>hydraulic_component_specs</code> table is missing from the database.
             </p>
           <?php endif; ?>
 

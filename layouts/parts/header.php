@@ -61,7 +61,7 @@ if ($hdrAvatar !== null && strpos($hdrAvatar, 'http') !== 0 && strpos($hdrAvatar
       <div class="header-actions">
         <a href="<?= htmlspecialchars(base_url('/pages/dashboard/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Home</a>
 <?php if ($hdrRole === 'developer'): ?>
-        <a href="<?= htmlspecialchars(base_url('/dev/index.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Dev Dashboard</a>
+        <a href="<?= htmlspecialchars(base_url('/dev/php/index.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Dev Dashboard</a>
 <?php endif; ?>
         <a href="<?= htmlspecialchars(base_url('/pages/account_settings/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn" title="Account Settings">
 <?php if ($hdrAvatar !== null): ?>

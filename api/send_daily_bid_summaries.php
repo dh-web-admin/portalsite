@@ -1,4 +1,10 @@
 <?php
+// Command line only (Railway cron): never run from a web request.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit;
+}
+
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../src/mail.php';
@@ -232,9 +238,9 @@ try {
         // Send
         try {
             $res = sendMail($to, 'Daily Bid Summary — 6 Day Outlook', $text, $html);
-            @file_put_contents(__DIR__ . '/daily_send.log', date('c') . " SENT to: $to result: " . json_encode($res) . "\n", FILE_APPEND);
+            error_log("daily bid email: sent to $to result: " . json_encode($res));
         } catch (Throwable $e) {
-            @file_put_contents(__DIR__ . '/daily_send.log', date('c') . " SEND_ERROR to: $to " . $e->getMessage() . "\n", FILE_APPEND);
+            error_log("daily bid email: failed for $to: " . $e->getMessage());
         }
 
     }
@@ -243,7 +249,7 @@ try {
     exit();
 
 } catch (Throwable $e) {
-    @file_put_contents(__DIR__ . '/daily_send.log', date('c') . " SCRIPT_ERROR: " . $e->getMessage() . "\n", FILE_APPEND);
+    error_log('daily bid email: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success'=>false,'error'=>$e->getMessage()]);
     exit();

@@ -74,7 +74,6 @@ try {
     }
 
     $out = ['success'=>true,'id'=>$foundId,'existing'=>true];
-    @file_put_contents(__DIR__ . '/add_general_contractor.log', date('c') . " UPSERT " . json_encode(['post'=>$_POST, 'result'=>$out]) . PHP_EOL, FILE_APPEND);
     echo json_encode($out);
     exit;
   }
@@ -93,11 +92,9 @@ try {
   $stmt->bind_param('sssssssii', $dhss, $gc, $name, $num, $email, $addr, $client_win_price, $iu, $winner);
   if ($stmt->execute()) {
     $out = ['success'=>true,'id'=>$stmt->insert_id,'existing'=>false];
-    @file_put_contents(__DIR__ . '/add_general_contractor.log', date('c') . " OK " . json_encode(['post'=>$_POST, 'result'=>$out]) . PHP_EOL, FILE_APPEND);
     echo json_encode($out);
   } else {
     $err = ['success'=>false,'message'=>'Failed to insert','db_error'=>$stmt->error ?? ''];
-    @file_put_contents(__DIR__ . '/add_general_contractor.log', date('c') . " ERR " . json_encode(['post'=>$_POST, 'error'=>$err]) . PHP_EOL, FILE_APPEND);
     error_log('add_general_contractor execute failed: ' . ($stmt->error ?? '') . ' | SQL: ' . $sql);
     http_response_code(500);
     echo json_encode($err);

@@ -76,7 +76,7 @@ if(isset($_POST['login'])){
             if ($intendedUrl !== null) {
                 header('Location: ' . $intendedUrl);
             } elseif (isset($_SESSION['role']) && $_SESSION['role'] === 'developer') {
-                header('Location: ' . base_url('/dev/index.php'));
+                header('Location: ' . base_url('/dev/php/index.php'));
             } else {
                 header('Location: ' . base_url('/pages/dashboard/view.php'));
             }

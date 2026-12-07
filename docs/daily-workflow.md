@@ -107,7 +107,7 @@ git push
 ### Example 2: Added New Feature
 
 ```bash
-# You created admin/reports.php and assets/css/reports.css
+# You created pages/reports/view.php and pages/reports/style.css
 
 git add .
 git commit -m "Add reports page with user statistics"
@@ -262,12 +262,15 @@ git status
 
 These files are automatically excluded (in .gitignore):
 
-- ❌ `config/config.php` - Contains database password
+- ❌ `.env` - Passwords and keys
+- ❌ `uploads/` - Uploaded files
 - ❌ `*.bak` - Backup files
 - ❌ `*.log` - Log files
 - ❌ `*_backup.php` - Old backup files
 
 **This is good!** Sensitive files stay on your computer only.
+
+**Note:** `config/config.php` **is** pushed to GitHub, so never put passwords in it.
 
 ---
 
@@ -462,9 +465,7 @@ Keep this file handy and refer to it whenever you need a reminder!
 
 **Questions?** Check:
 
-- This file: `DAILY_WORKFLOW.md`
-- Setup guide: `github-setup.md`
-- PHP structure: `PHP_ORGANIZATION.md`
-- CSS structure: `css-organization.md`
+- Project structure: `README.md` (main folder)
+- Deployment: `railway-deployment.md`
 
 **Last Updated:** December 30, 2025

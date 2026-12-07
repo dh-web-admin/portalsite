@@ -55,7 +55,6 @@ try {
         // log detailed stmt error for debugging
         $errMsg = 'Statement execute failed: ' . ($stmt->error ?? '');
         error_log('get_general_contractors: ' . $errMsg);
-        @file_put_contents(__DIR__ . '/get_general_contractors.log', date('c') . " EXECUTE ERR: " . $errMsg . " | GET: " . json_encode($_GET) . PHP_EOL, FILE_APPEND);
         // Fallback: try a safe non-prepared query using escaped value
         $items = [];
         try {
@@ -68,7 +67,7 @@ try {
           echo json_encode(['success' => true, 'contractors' => $items]);
           exit;
         } catch (Throwable $ex) {
-          @file_put_contents(__DIR__ . '/get_general_contractors.log', date('c') . " FALLBACK ERR: " . $ex->getMessage() . PHP_EOL, FILE_APPEND);
+          error_log('get_general_contractors fallback: ' . $ex->getMessage());
           throw $ex;
         }
       }
@@ -82,13 +81,11 @@ try {
     while ($row = $result->fetch_assoc()) $items[] = $row;
   } else {
     // log fallback query error
-    @file_put_contents(__DIR__ . '/get_general_contractors.log', date('c') . " QUERY ERR: " . ($conn->error ?? '') . " | GET: " . json_encode($_GET) . PHP_EOL, FILE_APPEND);
+    error_log('get_general_contractors query: ' . ($conn->error ?? ''));
   }
   echo json_encode(['success' => true, 'contractors' => $items]);
 } catch (Throwable $ex) {
-  // write details to a log file for easier debugging on production
   error_log('get_general_contractors exception: ' . $ex->getMessage());
-  @file_put_contents(__DIR__ . '/get_general_contractors.log', date('c') . " EXCEPTION: " . $ex->getMessage() . " | GET: " . json_encode($_GET) . " | ConnErr: " . ($conn->error ?? '') . PHP_EOL, FILE_APPEND);
   http_response_code(500);
   echo json_encode(['success' => false, 'message' => 'Database error']);
 }

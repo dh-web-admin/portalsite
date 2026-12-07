@@ -47,7 +47,7 @@ if (!$testStmt) {
     echo json_encode([
         'success' => false,
         'error' => 'Permissions table not found',
-        'message' => 'Run migrations/create_user_page_permissions_table.php'
+        'message' => 'The user_page_permissions table is missing from the database.'
     ]);
     exit();
 }

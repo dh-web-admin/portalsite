@@ -17,15 +17,16 @@ if (!function_exists('is_safe_local_redirect')) {
     /**
      * Only ever returns a same-site absolute path ("/foo?bar"), or null.
      * Rejects "//host/..." (browser reads that as another origin), absolute
-     * URLs, and anything carrying a control character into a Location
-     * header — the shared guard behind take_intended_url() and reauth.php's
+     * URLs, backslashes (browsers read "/\host" as "//host"), and anything
+     * carrying a control character into a Location header —
+     * the shared guard behind take_intended_url() and reauth.php's
      * "next" parameter, both of which redirect somewhere a caller supplied.
      */
     function is_safe_local_redirect($url): ?string {
         if (!is_string($url) || $url === '' || $url[0] !== '/' || strncmp($url, '//', 2) === 0) {
             return null;
         }
-        if (preg_match('/[\x00-\x1F\x7F]/', $url)) {
+        if (preg_match('/[\x00-\x1F\x7F\x5C]/', $url)) {
             return null;
         }
         return $url;

@@ -116,67 +116,18 @@ Value: production
 
 ---
 
-### Step 6: Update Your config.php
+### Step 6: Check config.php
 
-**Option A: Use the Railway-Compatible Config (Recommended)**
-
-Replace your `config/config.php` with the new version:
-
-```bash
-# In VS Code terminal
-cp config/config.railway.php config/config.php
-```
-
-This new config:
-
-- Uses environment variables on Railway (production)
-- Uses localhost on your computer (development)
-- Works in both environments automatically
-
-**Option B: Manually Update config.php**
-
-Edit `config/config.php` to use environment variables:
-
-```php
-<?php
-$isProduction = getenv('RAILWAY_ENVIRONMENT') !== false;
-
-if ($isProduction) {
-    // Railway production
-    $host = getenv('DB_HOST');
-    $user = getenv('DB_USER');
-    $password = getenv('DB_PASSWORD');
-    $database = getenv('DB_NAME');
-} else {
-    // Local development
-    $host = 'localhost';
-    $user = 'root';
-    $password = '';
-    $database = 'dhdatabase';
-}
-
-$conn = new mysqli($host, $user, $password, $database);
-
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
-
-$conn->set_charset("utf8mb4");
-?>
-```
+No changes are needed. `config/config.php` uses the environment variables from
+Step 5 on Railway and your local XAMPP database on your computer.
 
 ---
 
-### Step 7: Push Updated Config to GitHub
+### Step 7: Deploy
+
+Deploy the variables you added in Railway, or push to GitHub:
 
 ```bash
-# Stage the changes
-git add config/config.php
-
-# Commit
-git commit -m "Update config for Railway deployment"
-
-# Push to GitHub
 git push
 ```
 

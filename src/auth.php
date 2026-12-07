@@ -32,12 +32,6 @@ if (!function_exists('current_email')) {
         return (is_string($email) && $email !== '') ? $email : null;
     }
 
-    /** Is anyone signed in on this request? */
-    function is_signed_in(): bool
-    {
-        return current_email() !== null;
-    }
-
     /**
      * The signed-in user's row — id, name, email, role — or null.
      *
@@ -116,12 +110,5 @@ if (!function_exists('current_email')) {
 
         $name = $_SESSION['name'] ?? '';
         return (is_string($name) && $name !== '') ? $name : 'User';
-    }
-
-    /** Drop the cached row after writing to the users table. */
-    function refresh_current_user(): void
-    {
-        unset($GLOBALS['role']);
-        current_user(true);
     }
 }

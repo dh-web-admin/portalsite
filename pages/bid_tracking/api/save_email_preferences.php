@@ -125,10 +125,10 @@ try {
         if ($sent && isset($sent['success']) && $sent['success']) {
             $email_sent = true;
         } else {
-            @file_put_contents(__DIR__ . '/../../../debug/bids_email_send.log', date('c') . " CONFIRM_SEND_FAILED " . json_encode($sent) . "\n", FILE_APPEND);
+            error_log('save_email_preferences confirm failed: ' . json_encode($sent));
         }
     } catch (Throwable $e) {
-        @file_put_contents(__DIR__ . '/../../../debug/bids_email_send.log', date('c') . " CONFIRM_EXCEPTION " . $e->getMessage() . "\n", FILE_APPEND);
+        error_log('save_email_preferences confirm: ' . $e->getMessage());
     }
 
     echo json_encode(['success' => true, 'preferred_days' => $preferred, 'opted_in' => $opted, 'email_sent' => $email_sent]);

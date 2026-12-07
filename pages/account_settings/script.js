@@ -324,7 +324,7 @@ var PAGE_DATA = (function(){
                 if (data && data.success) {
                     showStatus('success', data.message || 'Password updated');
                     setTimeout(() => {
-                        window.location.href = '/PortalSite/auth/logout/view.php';
+                        window.location.href = '../../auth/logout/view.php';
                     }, 2200);
                 } else {
                     showStatus('error', data.error || 'Could not change password');
@@ -402,7 +402,7 @@ var PAGE_DATA = (function(){
             } catch (e) {}
             if (PAGE_DATA.passwordLogout) {
                 setTimeout(function () {
-                    window.location.href = '/PortalSite/auth/logout/view.php';
+                    window.location.href = '../../auth/logout/view.php';
                 }, 2500);
             }
         })();
