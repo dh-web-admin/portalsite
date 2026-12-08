@@ -8,9 +8,11 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../src/mail.php';
+if (!defined('IS_API')) define('IS_API', true); // stops permissions.php printing HTML
+require_once __DIR__ . '/../partials/permissions.php';
 
 // Script intended to be run via cron (no auth required when run from server)
-// It composes a 6-day summary (today + next 5 days) and emails users who opted in for daily updates.
+// It composes a 6-day summary (today + next 5 days) and emails everyone who can open Bid Tracking and hasn't turned daily updates off.
 
 // Set timezone
 date_default_timezone_set(@date_default_timezone_get() ?: 'UTC');
@@ -22,11 +24,13 @@ for ($i = 0; $i < 6; $i++) {
 }
 
 try {
-    // Fetch all users with emails
-    $usersRes = $conn->query("SELECT id, email, name FROM users WHERE email IS NOT NULL AND email != ''");
+    // Everyone with an email who can open Bid Tracking
+    $usersRes = $conn->query("SELECT id, email, name, role FROM users WHERE email IS NOT NULL AND email != ''");
     $users = [];
     if ($usersRes) {
-        while ($u = $usersRes->fetch_assoc()) $users[] = $u;
+        while ($u = $usersRes->fetch_assoc()) {
+            if (user_can_access($u['email'], (string)$u['role'], 'bid_tracking')) $users[] = $u;
+        }
     }
 
     // Preload bids in the next 6 days by bid_date (assuming column name contains 'date' like bid_date)

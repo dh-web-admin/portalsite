@@ -161,14 +161,6 @@
 
     /* old group divider (safe to keep) */
     .group-spacer td { padding: 0; border: 0; height: auto; }
-    .group-spacer .group-divider {
-      height: 12px;
-      width: 100%;
-      border-top: 2px solid rgba(229,231,235,0.9);
-      border-bottom: 1px solid rgba(229,231,235,0.6);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
-      display: block;
-    }
 
     /* Ensure sticky column cells retain solid backgrounds while scrolling */
     #bidsTable th[style*="position: sticky"], #bidsTable td[style*="position: sticky"] {
@@ -219,7 +211,6 @@
     .dragging { opacity:0.5; }
     .drop-placeholder { border: 2px dashed rgba(14,20,26,0.06); background: #fff; height:48px; border-radius:8px; margin:0; box-sizing:border-box; }
     .drop-placeholder .placeholder-inner { height:100%; display:flex; align-items:center; padding:8px; color:#94a3b8; font-weight:700; }
-    .drag-over { outline: 2px solid rgba(16,185,129,0.08); }
 
     /* =========================================================
        Show separators ONLY between different DHSS Project # groups
@@ -332,7 +323,6 @@
     #tableContainer thead th { position: sticky; top: 0; z-index: 20; }
 
     /* GC info / detail row styling — make multi-line contractor details readable */
-    #bidsTable tbody tr.gc-info-row td,
     #bidsTable tbody tr.gc-detail-row td {
       white-space: normal !important;
       padding: 8px 16px !important;
@@ -341,7 +331,7 @@
       vertical-align: top;
       background: #ffffff;
     }
-    #bidsTable tbody tr.gc-info-row td a, #bidsTable tbody tr.gc-detail-row td a { color: #0f5a8a; text-decoration:underline; }
+    #bidsTable tbody tr.gc-detail-row td a { color: #0f5a8a; text-decoration:underline; }
     #bidsTable tbody tr.gc-detail-row { background: rgba(249,250,251,0.6); font-size:12px; }
     #bidsTable tbody tr.primary-row td {
       background: #e5e7eb !important; /* darker gray for primary rows */
@@ -436,29 +426,6 @@
     .multi-select-menu.show { display: block; }
     .multi-select-menu label { display:flex; align-items:center; gap:8px; padding:6px 8px; cursor:pointer; }
     .multi-select-menu label:hover { background:#f8fafc; }
-                .global-search-suggestions-list {
-                  background: #fff;
-                  border: 1px solid #cbd5e1;
-                  border-radius: 6px;
-                  max-height: 220px;
-                  overflow-y: auto;
-                  width: 100%;
-                  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-                  margin-top: 2px;
-                  padding: 0;
-                  list-style: none;
-                }
-                .global-search-suggestion-item {
-                  padding: 8px 12px;
-                  cursor: pointer;
-                  border-bottom: 1px solid #f1f5f9;
-                }
-                .global-search-suggestion-item:last-child {
-                  border-bottom: none;
-                }
-                .global-search-suggestion-item:hover, .global-search-suggestion-item.active {
-                  background: #f1f5f9;
-                }
                 /* Highlighting for matched search results */
                 .search-row-match { background: rgba(59,130,246,0.04); }
                 .search-cell-match { background: rgba(59,130,246,0.12); font-weight:600; }

@@ -417,10 +417,16 @@ function allowed_pages_for_role(string $role): array {
     return $out;
 }
 
+/** Can the signed-in user open this page? */
 function can_access(string $role, string $pageKey): bool {
+    return user_can_access((string)($_SESSION['email'] ?? ''), $role, $pageKey);
+}
+
+/** Can this user open this page? For anyone, not just whoever is signed in. */
+function user_can_access(string $email, string $role, string $pageKey): bool {
     // Per-user override (if configured)
-    if (!empty($_SESSION['email'])) {
-        $ovr = get_user_page_override((string)$_SESSION['email'], $pageKey);
+    if ($email !== '') {
+        $ovr = get_user_page_override($email, $pageKey);
         if ($ovr !== null) return (bool)$ovr['can_access'];
 
         // admin_panel used to be hardcoded to admin/developer here. It is now
@@ -430,13 +436,12 @@ function can_access(string $role, string $pageKey): bool {
         // If Admin Panel is enabled for this user via the per-user admin_panel
         // flag, treat them as having the admin role's default access for other
         // pages (unless a specific override exists).
-        $adminPanelOvr = get_user_page_override((string)$_SESSION['email'], 'admin_panel');
+        $adminPanelOvr = get_user_page_override($email, 'admin_panel');
         if ($adminPanelOvr !== null && !empty($adminPanelOvr['can_access'])) {
             $role = 'admin';
         }
     }
-    $allowed = allowed_pages_for_role($role);
-    return in_array($pageKey, $allowed, true);
+    return in_array($pageKey, allowed_pages_for_role($role), true);
 }
 
 // Centralized UI-hide for non-admin viewers: hide common admin controls and icons

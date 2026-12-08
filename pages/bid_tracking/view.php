@@ -204,7 +204,8 @@ portal_start(__DIR__, [
                     <option value="lost">Lost</option>
                     <option value="bidding">Bidding</option>
                     <option value="pending">Pending</option>
-                    <option value="completed">Completed<3/option>
+                    <option value="completed">Completed</option>
+                    <option value="didntbid">Didn't Bid</option>
                   </select> 
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;border-right:1px solid rgba(15,23,42,0.06);">
@@ -395,6 +396,7 @@ portal_start(__DIR__, [
                                         <option value="bidding">Bidding</option>
                                         <option value="pending">Pending</option>
                                         <option value="completed">Completed</option>
+                                        <option value="didntbid">Didn\'t Bid</option>
                                       </select>
                                   </th>';
                           }
@@ -1073,6 +1075,7 @@ portal_start(__DIR__, [
                     <option value="bidding">Bidding</option>
                     <option value="pending">Pending</option>
                     <option value="completed">Completed</option>
+                    <option value="didntbid">Didn't Bid</option>
                   </select>
                 </div>
                 <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">

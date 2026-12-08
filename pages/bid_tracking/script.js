@@ -12,21 +12,6 @@ var PAGE_DATA = (function(){
   return el ? JSON.parse(el.textContent || '{}') : {};
 })();
 
-                // Optionally scroll to or highlight the project row in the table
-                function highlightProjectRow(dhssProjectNumber) {
-                  if (!dhssProjectNumber) return;
-                  const rows = document.querySelectorAll('#bidsTable tbody tr');
-                  for (const row of rows) {
-                    const cell = row.querySelector('td[data-col="dhss_project_number"]');
-                    if (cell && (cell.textContent || '').trim() === dhssProjectNumber) {
-                      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      row.classList.add('highlight-search');
-                      setTimeout(() => row.classList.remove('highlight-search'), 2000);
-                      break;
-                    }
-                  }
-                }
-
     // Make toast GLOBAL so other scripts can call it
     window.showToast = function(message, type) {
       var t = document.getElementById('projectToast');
@@ -162,8 +147,6 @@ var PAGE_DATA = (function(){
     })();
 
     (function(){
-        // Ensure email notifications are enabled by default for everyone (unless explicitly turned off)
-        try { if (localStorage.getItem('bids_email_enabled') === null) localStorage.setItem('bids_email_enabled', '1'); } catch(e) {}
       var bidColumns = PAGE_DATA.bidColumns || [];
       var allTableColumns = PAGE_DATA.allTableColumns || [];
       var gcColumns = PAGE_DATA.gcColumns || [];
@@ -921,14 +904,6 @@ var PAGE_DATA = (function(){
           });
         });
 
-        // Populate reason_other explicitly if present in the bid object
-        try {
-          var reasonOtherEl = modal.querySelector('[data-col="reason_other"]');
-          if (reasonOtherEl) {
-            reasonOtherEl.value = (bidObj.reason_other !== undefined && bidObj.reason_other !== null) ? bidObj.reason_other : '';
-          }
-        } catch(e) {}
-
         // Project Address is not part of bidColumns (modal-only field) - populate it explicitly.
         try {
           var projAddrEl = modal.querySelector('[data-col="project_address"]');
@@ -952,7 +927,11 @@ var PAGE_DATA = (function(){
                   var ov = (opt.value || opt.text || '').toString().toLowerCase();
                   if (ov === raw.toString().toLowerCase()) { reasonSel.value = opt.value; matched = true; }
                 });
-                if (!matched) reasonSel.value = raw;
+                if (!matched) {
+                  // A reason the user typed in: show it as "Other" so saving keeps it.
+                  reasonSel.value = 'Other';
+                  if (ro) ro.value = raw;
+                }
               }
             } catch(e) {}
             function toggleReasonOther() { if (!ro) return; ro.style.display = (reasonSel.value === 'Other') ? 'block' : 'none'; }
@@ -1140,8 +1119,6 @@ var PAGE_DATA = (function(){
               var ro = editForm.querySelector('[name="reason_other"]');
               if (rs && ro && rs.value === 'Other') {
                 fd.set('reason', ro.value || 'Other');
-                // also send reason_other field so backend can store it separately if desired
-                fd.set('reason_other', ro.value || '');
               }
             } catch (e) { /* ignore if fields not present */ }
 
@@ -1412,7 +1389,9 @@ var PAGE_DATA = (function(){
                             }
                             if (v !== null && typeof v !== 'undefined') {
                               var cleaned = ('' + v).replace(/[^0-9.\-]/g, '');
-                              if (cleaned === '') { fd.delete(col); } else { fd.set(col, cleaned); }
+                              if (('' + v).trim() === '') { fd.set(col, ''); }       // emptied on purpose: clear it
+                              else if (cleaned === '') { fd.delete(col); }          // not a number: keep the old value
+                              else { fd.set(col, cleaned); }
                             }
                           } catch(e) {}
                         });
@@ -1446,17 +1425,6 @@ var PAGE_DATA = (function(){
               })
               .then(function(data){
                 if (data && data.success) {
-                  // Save reason value to bid_reasons table so it appears in future dropdowns
-                  try {
-                    var reasonInputEl = document.getElementById('editReasonInput');
-                    var newReasonVal = reasonInputEl ? (reasonInputEl.value || '').trim() : '';
-                    if (newReasonVal) {
-                      var rf = new FormData();
-                      rf.append('reason', newReasonVal);
-                      fetch('api/save_bid_reason.php', { method: 'POST', credentials: 'same-origin', body: rf })
-                        .catch(function(){});
-                    }
-                  } catch(e){}
                   // Keep the edit modal open after saving so users can continue editing.
                   try { showToast('Saved', 'success'); } catch(e){}
                   try {
@@ -1473,16 +1441,19 @@ var PAGE_DATA = (function(){
                           "<p style=\"margin:0 0 12px\">New Project created in Project Checklist. <a id=\"cpOpenInline\" href=\"#\" style=\"color:#10b981;font-weight:700;text-decoration:underline\">Click here to navigate to the project page</a></p>" +
                           "<div style=\"display:flex;justify-content:flex-end;gap:8px\">" +
                             "<button id=\"cpClose\" style=\"background:#fff;border:1px solid #e6edf0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;\">Close</button>" +
-                            "<a id=\"cpOpen\" href=\"#\" target=\"_blank\" style=\"background:#10b981;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700;\">Open checklist</a>" +
+                            "<a id=\"cpOpen\" href=\"#\" style=\"background:#10b981;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700;\">Open checklist</a>" +
                           "</div></div>";
                         document.body.appendChild(m);
                         document.getElementById('cpClose').addEventListener('click', function(){ document.getElementById('createdProjectModal').style.display = 'none'; });
                       }
                       var modal = document.getElementById('createdProjectModal');
-                      document.getElementById('cpName').textContent = cp.project_name || '';
-                      var open = document.getElementById('cpOpen');
-                      var href = '/pages/project_checklist/view.php?project_id=' + encodeURIComponent(cp.project_id || '');
-                      open.href = href;
+                      // The checklist page opens whichever project id is stored here.
+                      ['cpOpen', 'cpOpenInline'].forEach(function(linkId){
+                        var link = document.getElementById(linkId);
+                        if (!link) return;
+                        link.href = '../project_checklist/view.php';
+                        link.onclick = function(){ try { sessionStorage.setItem('pc_selected_project_id', cp.project_id); } catch(e){} };
+                      });
                       modal.style.display = 'flex';
                     }
                   } catch(e) {}
@@ -1518,7 +1489,8 @@ var PAGE_DATA = (function(){
                                 var inputEl = null;
                                 try { if (modal) inputEl = modal.querySelector('[name="' + k + '"]') || modal.querySelector('[data-col="' + k + '"]'); } catch(e) { inputEl = null; }
                                 var v = null;
-                                if (inputEl && (typeof inputEl.value !== 'undefined')) {
+                                // (reason is the exception: a typed reason shows as "Other" in the select)
+                                if (k !== 'reason' && inputEl && (typeof inputEl.value !== 'undefined')) {
                                   v = inputEl.value;
                                 }
                                 if (v === null || v === undefined) {
@@ -1600,6 +1572,43 @@ var PAGE_DATA = (function(){
           });
         }
 
+        // Ask what to delete. Resolves to 'bid', 'project' or null (cancelled).
+        function askWhatToDelete(dhss) {
+          return new Promise(function(resolve){
+            var overlay = document.createElement('div');
+            overlay.id = 'deleteChoiceModal';
+            overlay.style = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:12000;padding:20px;';
+            var box = document.createElement('div');
+            box.style = 'background:#fff;border-radius:10px;padding:18px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(2,6,23,0.18);color:#0f172a;display:flex;flex-direction:column;gap:8px;';
+            var msg = document.createElement('div');
+            msg.style = 'font-weight:700;margin-bottom:6px;';
+            msg.textContent = 'What do you want to delete? This cannot be undone.';
+            box.appendChild(msg);
+
+            function done(choice) { document.removeEventListener('keydown', onKey, true); overlay.remove(); resolve(choice); }
+            function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); done(null); } }
+            function addChoice(label, choice, style) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = label;
+              b.style = 'padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer;' + style;
+              b.addEventListener('click', function(){ done(choice); });
+              box.appendChild(b);
+              return b;
+            }
+            var red = 'background:#fee2e2;border:1px solid rgba(239,68,68,0.2);color:#7f1d1d;';
+            addChoice('Delete only this bid', 'bid', red);
+            if (dhss) addChoice('Delete all bids and contractors for project ' + dhss, 'project', red);
+            var cancel = addChoice('Cancel', null, 'background:#fff;border:1px solid #e6edf0;color:#0f172a;');
+
+            overlay.addEventListener('click', function(e){ if (e.target === overlay) done(null); });
+            document.addEventListener('keydown', onKey, true);
+            overlay.appendChild(box);
+            document.body.appendChild(overlay);
+            cancel.focus();
+          });
+        }
+
         // Delete button handler inside modal
         try {
           var deleteBtn = document.getElementById('deleteBidBtn');
@@ -1610,14 +1619,10 @@ var PAGE_DATA = (function(){
               var bidId = idInput ? idInput.value : null;
               if (!bidId) return showToast('Missing bid id', 'error');
 
-              // Offer an option to delete the entire project (all bids + contractors) or only this bid
               var dhss = (document.getElementById('editDhssProjectNumber') ? document.getElementById('editDhssProjectNumber').value.trim() : '');
-              var doProject = false;
-              if (dhss) {
-                doProject = confirm('Delete the entire project (all bids and contractors) for DHSS ' + dhss + '?\n\nOK = delete entire project. Cancel = delete only this bid.');
-              } else {
-                if (!confirm('Delete this bid? This action cannot be undone.')) return;
-              }
+              askWhatToDelete(dhss).then(function(choice){
+              if (!choice) return;
+              var doProject = (choice === 'project');
 
               deleteBtn.disabled = true; deleteBtn.textContent = 'Deleting...';
 
@@ -1652,6 +1657,7 @@ var PAGE_DATA = (function(){
                     }
                   }).catch(function(){ try { showToast('Delete failed', 'error'); } catch(e){}; deleteBtn.disabled = false; deleteBtn.textContent = 'Delete'; });
               }
+              });
             });
           }
         } catch(e) { console.warn('delete handler init failed', e); }
@@ -1664,7 +1670,6 @@ var PAGE_DATA = (function(){
           var table = document.getElementById('bidsTable');
           var topScroller = document.getElementById('tableTopScroller');
           var topInner = document.getElementById('tableTopScrollerInner');
-          var topThumb = document.getElementById('tableTopCustomThumb');
 
           // Floating header element (cloned thead) for viewport-anchored header
           var floatingHeader = document.createElement('div');
@@ -1826,7 +1831,6 @@ var PAGE_DATA = (function(){
           var orderByEl = document.getElementById('orderBySelect');
           var bidTrackingSearchTerm = '';
           var globalSearchInputEl = document.getElementById('globalProjectSearch');
-          var paginationControlsEl = document.getElementById('paginationControls');
           var currentPage = 1;
           var pageSize = 50;
           var totalPages = 1;
@@ -2115,10 +2119,6 @@ var PAGE_DATA = (function(){
               count++;
             });
             return Math.max(1, count);
-          }
-
-          function ensurePaginationControls() {
-            return document.getElementById('paginationBar') || null;
           }
 
           // Wire pagination button clicks once
@@ -3114,202 +3114,74 @@ function syncGcDisplayForProjects() {
           var closeEmailBtn = document.getElementById('closeEmailSettings');
           var cancelEmailBtn = document.getElementById('cancelEmailSettings');
           var saveEmailBtn = document.getElementById('saveEmailSettings');
-          var emailDaysList = document.getElementById('emailDaysList');
           var emailToggleBtn = document.getElementById('emailToggleBtn');
           var emailToggleText = document.getElementById('emailToggleText');
           var emailToggleRow = document.getElementById('emailToggleRow');
           var emailSettingsContent = document.getElementById('emailSettingsContent');
           var emailSettingsActions = document.getElementById('emailSettingsActions');
+          var dailyCheckbox = document.getElementById('dailyNotificationCheckbox');
+          var winCheckbox = document.getElementById('winNotificationCheckbox');
+          var emailEnabled = false;
 
-          // daily_opted replaces preferred day selection
-
-          function syncEmailToggleUi(enabled){
+          function showEmailState(enabled, daily, win) {
+            emailEnabled = enabled;
             if (emailToggleText) emailToggleText.textContent = enabled ? 'Notifications on' : 'Email notifications are currently turned off';
             if (emailToggleBtn) emailToggleBtn.textContent = enabled ? 'Turn Off' : 'Turn On';
             if (emailSettingsContent) emailSettingsContent.style.display = enabled ? 'block' : 'none';
             if (emailSettingsActions) emailSettingsActions.style.display = enabled ? 'flex' : 'none';
             if (emailToggleRow) emailToggleRow.style.marginBottom = enabled ? '10px' : '0';
+            if (dailyCheckbox) dailyCheckbox.checked = daily;
+            if (winCheckbox) winCheckbox.checked = win;
           }
 
-          function safeParseJson(text){
-            try { return JSON.parse(text); } catch(e) {
-              try {
-                var s = (text || '').toString();
-                var end = s.lastIndexOf('}');
-                var start = s.lastIndexOf('{');
-                if (start !== -1 && end !== -1 && end > start) {
-                  var slice = s.slice(start, end + 1);
-                  return JSON.parse(slice);
-                }
-              } catch(_e) {}
-              return null;
-            }
-          }
-
-          function setEmailEnabled(enabled, opts){
-            var sendToServer = !(opts && opts.skipServer);
-            var preferredDays = (opts && Array.isArray(opts.preferredDays)) ? opts.preferredDays : null;
-            try { localStorage.setItem('bids_email_enabled', enabled ? '1' : '0'); } catch(e){}
-            syncEmailToggleUi(enabled);
-            if (enabled) {
-              try { buildEmailDays(); } catch(e){}
-              try {
-                var arr = preferredDays;
-                if (!arr) {
-                  var raw = localStorage.getItem('bids_email_days');
-                  arr = raw ? JSON.parse(raw || '[]') : [];
-                }
-                Array.from((emailDaysList || document).querySelectorAll('input[type=checkbox]')).forEach(function(c){ c.checked = (arr.indexOf(parseInt(c.value,10)) !== -1); });
-              } catch(e){}
-            }
-            if (!sendToServer) return;
-
+          function saveEmailPrefs(enabled, daily, win) {
             var fd = new FormData();
             fd.append('opted_in', enabled ? '1' : '0');
-            var days = [];
-            try {
-              if (preferredDays) days = preferredDays;
-              else {
-                var rawDays = localStorage.getItem('bids_email_days');
-                days = rawDays ? JSON.parse(rawDays) : [];
-              }
-            } catch(e){ days = []; }
-            fd.append('preferred_days', JSON.stringify(days));
-
-            fetch('api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
-              .then(function(resp){ return resp.text(); })
-              .then(function(text){
-                var data = safeParseJson(text);
-                if (!data) {
-                  showToast('Failed to update email notifications', 'error');
-                  console.error('Non-JSON response:', text);
-                  return;
-                }
-                if (data && data.success) {
-                  if (enabled) {
-                    if (data.email_sent) showToast('Email notifications turned on — confirmation sent', 'success');
-                    else showToast('Notifications on, but confirmation email failed', 'error');
-                  } else {
-                    showToast('Email notifications turned off', 'success-top');
-                  }
-                } else {
-                  showToast('Failed to update email notifications', 'error');
-                }
+            fd.append('daily_opted', daily ? '1' : '0');
+            fd.append('win_opted', win ? '1' : '0');
+            return fetch('api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+              .then(function(r){ return r.json(); })
+              .then(function(data){
+                if (!data || !data.success) throw new Error('save failed');
+                showEmailState(enabled, daily, win);
+                if (data.email_sent) showToast('Email preferences saved — confirmation sent', 'success');
+                else showToast('Preferences saved, but the confirmation email failed', 'error');
               })
-              .catch(function(){ showToast('Failed to update email notifications', 'error'); });
-          }
-
-          function fetchEmailPrefs(cb){
-            fetch('api/get_email_preferences.php', { credentials: 'same-origin' })
-              .then(function(r){ return r.text(); })
-              .then(function(text){
-                var data = safeParseJson(text);
-                if (!data) {
-                  if (cb) cb(new Error('Non-JSON response'), null);
-                  console.error('Non-JSON response:', text);
-                  return;
-                }
-                if (cb) cb(null, data);
-              })
-              .catch(function(err){ if (cb) cb(err, null); });
+              .catch(function(err){
+                console.error('email preferences', err);
+                showToast('Failed to save email preferences', 'error');
+                throw err;
+              });
           }
 
           function openEmailModal() {
-            fetchEmailPrefs(function(err, data){
-              if (!data || !data.success) {
-                // fallback to local state
-                var enabled = false;
-                try { enabled = localStorage.getItem('bids_email_enabled') === '1'; } catch(e){}
-                setEmailEnabled(enabled, { skipServer: true });
+            fetch('api/get_email_preferences.php', { credentials: 'same-origin' })
+              .then(function(r){ return r.json(); })
+              .then(function(data){
+                if (!data || !data.success) throw new Error('load failed');
+                showEmailState(!!data.opted_in, !!data.daily_opted, !!data.win_opted);
                 if (emailModal) emailModal.style.display = 'flex';
-                return;
-              }
-
-              if (data.exists) {
-                var daily_opt = (typeof data.daily_opted !== 'undefined') ? (data.daily_opted ? true : false) : true;
-                var win_opt = (typeof data.win_opted !== 'undefined') ? (data.win_opted ? true : false) : true;
-                try { localStorage.setItem('bids_email_daily', daily_opt ? '1' : '0'); } catch(e){}
-                try { localStorage.setItem('bids_email_enabled', '1'); } catch(e){}
-                setEmailEnabled(true, { skipServer: true });
-                // set checkbox states
-                try { document.getElementById('dailyNotificationCheckbox').checked = !!daily_opt; } catch(e) {}
-                try { document.getElementById('winNotificationCheckbox').checked = !!win_opt; } catch(e) {}
-              } else {
-                try { localStorage.removeItem('bids_email_days'); } catch(e){}
-                try { localStorage.setItem('bids_email_enabled', '0'); } catch(e){}
-                setEmailEnabled(false, { skipServer: true });
-              }
-              if (emailModal) emailModal.style.display = 'flex';
-            });
+              })
+              .catch(function(err){
+                console.error('email preferences', err);
+                showToast('Could not load email preferences', 'error');
+              });
           }
 
           function closeEmailModal() { if (emailModal) emailModal.style.display = 'none'; }
 
           if (enableEmailBtn) enableEmailBtn.addEventListener('click', openEmailModal);
-          if (emailToggleBtn) {
-            emailToggleBtn.addEventListener('click', function(){
-              fetchEmailPrefs(function(err, data){
-                var exists = !!(data && data.success && data.exists);
-                if (exists) {
-                  // Turning off: delete entry
-                  setEmailEnabled(false);
-                  try { localStorage.removeItem('bids_email_days'); } catch(e){}
-                } else {
-                  // Turning on: default to [1,2], auto-save, then show modal
-                    var defaultDays = [1,2];
-                    try { localStorage.setItem('bids_email_days', JSON.stringify(defaultDays)); } catch(e){}
-                    setEmailEnabled(true, { preferredDays: defaultDays });
-                    // default win notification to enabled
-                    try { document.getElementById('winNotificationCheckbox').checked = true; } catch(e){}
-                    if (emailModal) emailModal.style.display = 'flex';
-                }
-              });
-            });
-          }
           if (closeEmailBtn) closeEmailBtn.addEventListener('click', closeEmailModal);
           if (cancelEmailBtn) cancelEmailBtn.addEventListener('click', closeEmailModal);
+          if (emailToggleBtn) {
+            emailToggleBtn.addEventListener('click', function(){
+              var turnOn = !emailEnabled;
+              saveEmailPrefs(turnOn, turnOn, turnOn).catch(function(){});
+            });
+          }
           if (saveEmailBtn) {
             saveEmailBtn.addEventListener('click', function(){
-              try {
-                // Persist daily_opted and win_opted
-                var dailySel = !!(document.getElementById('dailyNotificationCheckbox') && document.getElementById('dailyNotificationCheckbox').checked);
-                localStorage.setItem('bids_email_enabled', dailySel ? '1' : '0');
-                try { localStorage.setItem('bids_email_daily', dailySel ? '1' : '0'); } catch(e){}
-                try { localStorage.setItem('bids_email_enabled', '1'); } catch(e){}
-
-                // Persist server-side and trigger confirmation email
-                var fd = new FormData();
-                fd.append('opted_in', '1');
-                fd.append('daily_opted', dailySel ? '1' : '0');
-                // include win notification preference
-                try { fd.append('win_opted', document.getElementById('winNotificationCheckbox').checked ? '1' : '0'); } catch(e) { fd.append('win_opted', '1'); }
-
-                fetch('api/save_email_preferences.php', { method: 'POST', body: fd, credentials: 'same-origin' })
-                  .then(function(resp){ return resp.text(); })
-                  .then(function(text){
-                    var data = safeParseJson(text);
-                    if (!data) {
-                      showToast('Failed to save preferences', 'error');
-                      console.error('Non-JSON response:', text);
-                      return;
-                    }
-                    if (data && data.success) {
-                      // API saved preferences; check whether confirmation email sent
-                      if (data.email_sent) {
-                        showToast('Email preferences saved — confirmation sent', 'success');
-                      } else {
-                        showToast('Preferences saved, but confirmation email failed', 'error');
-                        console.error('Confirmation email failed for', data);
-                      }
-                      closeEmailModal();
-                    } else {
-                      console.error('Save email prefs failed', data);
-                      showToast('Failed to save preferences', 'error');
-                    }
-                  })
-                  .catch(function(err){ console.error(err); showToast('Failed to save preferences', 'error'); });
-
-              } catch(e){ showToast('Failed to save', 'error'); }
+              saveEmailPrefs(true, dailyCheckbox.checked, winCheckbox.checked).then(closeEmailModal).catch(function(){});
             });
           }
         } catch(e) { console.warn('email modal init failed', e); }

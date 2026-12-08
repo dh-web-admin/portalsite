@@ -68,6 +68,35 @@ function normalize_numeric_like_value($raw) {
     return $raw;
 }
 
+/**
+ * Is this bid already in the project checklist? Stops a bid that goes
+ * won -> lost -> won from adding a second project and emailing everyone again.
+ */
+function bid_already_in_checklist(mysqli $conn, array $row): bool {
+    $dhss = trim((string)($row['dhss_project_number'] ?? ''));
+    $name = (string)($row['project_name'] ?? '');
+    $city = (string)($row['project_city'] ?? '');
+    $state = (string)($row['project_state'] ?? '');
+    try {
+        if ($dhss !== '') {
+            // Checklist names start with "<DHSS number> - ".
+            $like = addcslashes($dhss, '\\%_') . ' - %';
+            $stmt = $conn->prepare('SELECT 1 FROM `Projects` WHERE `Project_Name` LIKE ? LIMIT 1');
+            $stmt->bind_param('s', $like);
+        } else {
+            $stmt = $conn->prepare('SELECT 1 FROM `Projects` WHERE `Project_Name` = ? AND `City` = ? AND `State` = ? LIMIT 1');
+            $stmt->bind_param('sss', $name, $city, $state);
+        }
+        $stmt->execute();
+        $found = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
+        return $found;
+    } catch (Throwable $e) {
+        error_log('update_bid checklist lookup: ' . $e->getMessage());
+        return false;
+    }
+}
+
 // Fetch current row before applying updates to detect status transitions
 $currentRow = null;
 $preStmt = $conn->prepare('SELECT * FROM bids WHERE bid_id = ? LIMIT 1');
@@ -155,9 +184,9 @@ if ($rstmt) {
 
     // If status transitioned to 'won', send notification to all users
     try {
-        $prevStatus = isset($currentRow['status']) ? strtolower(preg_replace('/[^a-z0-9]/', '', $currentRow['status'])) : '';
-        $newStatus = isset($row['status']) ? strtolower(preg_replace('/[^a-z0-9]/', '', $row['status'])) : '';
-        if ($prevStatus !== 'won' && $newStatus === 'won') {
+        $prevStatus = isset($currentRow['status']) ? preg_replace('/[^a-z0-9]/', '', strtolower($currentRow['status'])) : '';
+        $newStatus = isset($row['status']) ? preg_replace('/[^a-z0-9]/', '', strtolower($row['status'])) : '';
+        if ($prevStatus !== 'won' && $newStatus === 'won' && !bid_already_in_checklist($conn, $row)) {
             // create a project checklist entry mirroring this bid
             $createdProject = null;
             try {
@@ -218,24 +247,7 @@ if ($rstmt) {
             if ($usersRes) {
                 while ($u = $usersRes->fetch_assoc()) {
                     if (empty($u['email'])) continue;
-                    // Determine whether this user can access the bid_tracking page.
-                    $hasAccess = false;
-                    try {
-                        $ovr = get_user_page_override($u['email'], 'bid_tracking');
-                        if ($ovr !== null) {
-                            $hasAccess = !empty($ovr['can_access']);
-                        } else {
-                            // No per-user override: fall back to role defaults
-                            $role = isset($u['role']) ? $u['role'] : '';
-                            $allowed = allowed_pages_for_role($role);
-                            $hasAccess = in_array('bid_tracking', $allowed, true);
-                        }
-                    } catch (Throwable $e) {
-                        // If anything goes wrong, be conservative and skip email for this user
-                        $hasAccess = false;
-                    }
-
-                    if ($hasAccess) $emails[] = $u;
+                    if (user_can_access($u['email'], (string)$u['role'], 'bid_tracking')) $emails[] = $u;
                 }
             }
 
