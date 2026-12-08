@@ -1,11 +1,8 @@
 /**
- * Account Settings — avatar upload/remove, the password-change panel, and
- * flash-message toasts after a password change.
+ * Account Settings — avatar upload/remove and the password-change panel.
  *
- * Reads { hasPhoto, initials, passwordSuccess, passwordError, passwordLogout }
- * from the page-data JSON island (set by portal_start()'s page_data
- * option) in place of PHP-interpolated <script> variables and PHP control
- * flow around session flash messages.
+ * Reads { initials } from the page-data JSON island (set by portal_start()'s
+ * page_data option).
  */
 var PAGE_DATA = (function(){
     var el = document.getElementById('page-data');
@@ -20,8 +17,6 @@ var PAGE_DATA = (function(){
     const uploadBtn = document.getElementById('leftUploadBtn');
     const statusEl = document.getElementById('accStatus');
     const saveBtn = document.getElementById('accSaveBtn');
-
-    let hasPhoto = !!PAGE_DATA.hasPhoto;
 
     const existingRemoveBtn = document.getElementById('accRemoveBtn');
     if (existingRemoveBtn) {
@@ -100,8 +95,6 @@ var PAGE_DATA = (function(){
                 if (uploadBtn) {
                     uploadBtn.textContent = 'Change Photo';
                 }
-
-                hasPhoto = true;
             };
             reader.readAsDataURL(file);
         });
@@ -144,10 +137,12 @@ var PAGE_DATA = (function(){
                         img.src = data.url;
                     }
                 }
+                // Already stored; don't upload it again on the next save.
+                photoInput.value = '';
                 showStatus('success', 'Details saved successfully.');
             } else {
                 console.error('save_user_details error payload', data);
-                showStatus('error', 'Could not save. Please try again.');
+                showStatus('error', (data && data.error) || 'Could not save. Please try again.');
             }
         })
         .catch((err) => {
@@ -193,6 +188,9 @@ var PAGE_DATA = (function(){
             }
 
             if (data && data.success) {
+                // Forget a photo that was picked but not saved yet.
+                photoInput.value = '';
+
                 const img = document.getElementById('accAvatarImg');
                 if (img) {
                     img.remove();
@@ -212,8 +210,6 @@ var PAGE_DATA = (function(){
                 if (uploadBtn) {
                     uploadBtn.textContent = 'Upload Photo';
                 }
-
-                hasPhoto = false;
                 showStatus('success', 'Photo removed');
             } else {
                 showStatus('error', (data && data.error) ? data.error : 'Could not remove photo');
@@ -394,23 +390,4 @@ var PAGE_DATA = (function(){
             showReadonlyPopup(f, 'This field cannot be edited here');
         });
     });
-
-    if (PAGE_DATA.passwordSuccess) {
-        (function () {
-            try {
-                showStatus('success', PAGE_DATA.passwordSuccess);
-            } catch (e) {}
-            if (PAGE_DATA.passwordLogout) {
-                setTimeout(function () {
-                    window.location.href = '../../auth/logout/view.php';
-                }, 2500);
-            }
-        })();
-    } else if (PAGE_DATA.passwordError) {
-        (function () {
-            try {
-                showStatus('error', PAGE_DATA.passwordError);
-            } catch (e) {}
-        })();
-    }
 })();

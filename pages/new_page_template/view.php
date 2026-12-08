@@ -4,7 +4,7 @@
  * and replace this comment and the markup below.
  *
  * Steps to wire up a new page:
- *   1. Copy pages/_new_page/ to pages/<key>/.
+ *   1. Copy pages/new_page_template/ to pages/<key>/.
  *   2. Add an entry for <key> to config/pages.php (label, icon, tile, roles).
  *      That's the only place a new page needs to declare itself — the
  *      dashboard tile and the admin permissions screen both read it from
@@ -16,7 +16,7 @@
  *   3. Delete style.css / script.js below if the page doesn't need them —
  *      portal_start() only links what actually exists in this directory.
  *   4. Need an endpoint? Copy api/example.php, rename it, replace its body
- *      (and the '_new_page' key inside it with this page's real key).
+ *      (and the 'new_page_template' key inside it with this page's real key).
  *      Nothing to register anywhere: a file under api/ IS the endpoint,
  *      reachable the moment it exists. Delete api/example.php once you've
  *      copied it, or the whole api/ folder if this page has no endpoints.

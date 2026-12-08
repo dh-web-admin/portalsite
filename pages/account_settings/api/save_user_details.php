@@ -1,180 +1,124 @@
 <?php
-require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../config/config.php';
-header('Content-Type: application/json');
+/**
+ * Saves the signed-in user's contact details and profile photo.
+ */
+require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once PORTAL_ROOT . '/partials/upload_guard.php';
 
-if (!isset($_SESSION['email'])) {
-    echo json_encode(['success' => false, 'error' => 'Not authenticated']);
+/** End the request with a JSON reply. */
+function reply(array $data): void
+{
+    header('Content-Type: application/json');
+    echo json_encode($data);
     exit;
 }
 
-$email = $_SESSION['email'];
-// get user id
-$stmt = $conn->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
-$stmt->bind_param('s', $email);
-$stmt->execute();
-$res = $stmt->get_result();
-$user = $res ? $res->fetch_assoc() : null;
-$stmt->close();
-if (!$user) {
-    echo json_encode(['success' => false, 'error' => 'User not found']);
-    exit;
+/** Folder for profile photos. On Railway it must be the volume, or a deploy erases it. */
+function photo_dir(): string
+{
+    if (getenv('RAILWAY_ENVIRONMENT') !== false) {
+        return rtrim(getenv('UPLOADS_MOUNT_PATH') ?: '/portalsite/uploads', '/') . '/profile_images';
+    }
+    return PORTAL_ROOT . '/uploads/profile_images';
 }
-$user_id = $user['id'];
 
-// handle file upload
-$profileUrl = null;
+/** Delete a stored photo. Older photos sit in the app folder, so check both. */
+function delete_photo(?string $url): void
+{
+    if (!$url || strpos($url, '/uploads/profile_images/') === false) return;
 
-// Handle remove request (AJAX from client)
-if (isset($_POST['remove_picture']) && $_POST['remove_picture']) {
-    // fetch existing value
-    $stmt = $conn->prepare('SELECT profile_picture FROM user_details WHERE user_id = ? LIMIT 1');
-    $stmt->bind_param('i', $user_id);
+    $filename = basename($url);
+    foreach ([photo_dir(), PORTAL_ROOT . '/uploads/profile_images'] as $dir) {
+        if (is_file("$dir/$filename")) @unlink("$dir/$filename");
+    }
+}
+
+$user = current_user();
+if ($user === null) {
+    reply(['success' => false, 'error' => 'Not authenticated']);
+}
+$userId = $user['id'];
+
+// PHP empties $_POST when an upload is far too big. Stop here, or the save
+// below would blank out the user's details.
+if (!$_POST) {
+    reply(['success' => false, 'error' => 'Nothing to save. The photo may be too large (5 MB maximum).']);
+}
+
+$newFile = null; // path of a photo saved by this request
+
+try {
+    $row = db_row('SELECT profile_picture FROM user_details WHERE user_id = ? LIMIT 1', [$userId]);
+    $oldUrl = $row['profile_picture'] ?? null;
+
+    if (!empty($_POST['remove_picture'])) {
+        $stmt = db()->prepare('UPDATE user_details SET profile_picture = NULL WHERE user_id = ?');
+        $stmt->bind_param('i', $userId);
+        $stmt->execute();
+
+        // Older accounts may also have a photo in users.profile_image.
+        if (db_column_exists('users', 'profile_image')) {
+            $stmt = db()->prepare('UPDATE users SET profile_image = NULL WHERE id = ?');
+            $stmt->bind_param('i', $userId);
+            $stmt->execute();
+        }
+
+        delete_photo($oldUrl);
+        unset($_SESSION['profile_image']);
+        reply(['success' => true]);
+    }
+
+    $newUrl = null;
+    $file = $_FILES['profile_picture'] ?? null;
+    if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+        $tooBig = in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
+        if ($tooBig || $file['size'] > 5 * 1024 * 1024) {
+            reply(['success' => false, 'error' => 'Photo is too large (5 MB maximum).']);
+        }
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            reply(['success' => false, 'error' => 'Photo could not be uploaded.']);
+        }
+
+        $ext = safe_upload_extension($file, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+        if ($ext === null) {
+            reply(['success' => false, 'error' => 'Photo must be a JPG, PNG, GIF or WebP image.']);
+        }
+
+        $dir = photo_dir();
+        $filename = time() . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
+        if ((!is_dir($dir) && !@mkdir($dir, 0755, true))
+            || !move_uploaded_file($file['tmp_name'], "$dir/$filename")) {
+            reply(['success' => false, 'error' => 'Photo could not be saved.']);
+        }
+        $newFile = "$dir/$filename";
+        @chmod($newFile, 0644);
+        $newUrl = base_url('/uploads/profile_images/' . $filename);
+    }
+
+    $street = isset($_POST['street_address']) ? trim($_POST['street_address']) : null;
+    $city   = isset($_POST['city']) ? trim($_POST['city']) : null;
+    $state  = isset($_POST['state']) ? trim($_POST['state']) : null;
+    $phone  = isset($_POST['phone']) ? trim($_POST['phone']) : null;
+
+    // COALESCE keeps the current photo when this save has no new one.
+    $stmt = db()->prepare(
+        'INSERT INTO user_details (user_id, profile_picture, street_address, city, state, phone)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+            profile_picture = COALESCE(VALUES(profile_picture), profile_picture),
+            street_address = VALUES(street_address), city = VALUES(city),
+            state = VALUES(state), phone = VALUES(phone), updated_at = CURRENT_TIMESTAMP'
+    );
+    $stmt->bind_param('isssss', $userId, $newUrl, $street, $city, $state, $phone);
     $stmt->execute();
-    $res = $stmt->get_result();
-    $row = $res ? $res->fetch_assoc() : null;
-    $stmt->close();
-
-    // attempt to unlink the stored file if it appears local
-    if ($row && !empty($row['profile_picture'])) {
-        $pp = $row['profile_picture'];
-        $uPrefix = '/uploads/profile_images/';
-        if (strpos($pp, $uPrefix) !== false) {
-            $rel = substr($pp, strpos($pp, $uPrefix));
-            $filePath = __DIR__ . '/../../..' . str_replace('/', DIRECTORY_SEPARATOR, $rel);
-            if (file_exists($filePath)) {
-                @unlink($filePath);
-            }
-        }
-    }
-
-    // clear DB values
-    $upd = $conn->prepare('UPDATE user_details SET profile_picture = NULL WHERE user_id = ?');
-    if ($upd) { $upd->bind_param('i',$user_id); $upd->execute(); $upd->close(); }
-
-    // also clear legacy users.profile_image if the column exists
-    $colRes = $conn->query("SHOW COLUMNS FROM users LIKE 'profile_image'");
-    if ($colRes && $colRes->num_rows > 0) {
-        $upd2 = $conn->prepare('UPDATE users SET profile_image = NULL WHERE id = ?');
-        if ($upd2) { $upd2->bind_param('i',$user_id); $upd2->execute(); $upd2->close(); }
-    }
-
-    if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['profile_image'])) unset($_SESSION['profile_image']);
-    echo json_encode(['success' => true]);
-    exit;
-}
-if (!empty($_FILES['profile_picture']) && is_uploaded_file($_FILES['profile_picture']['tmp_name'])) {
-    $file = $_FILES['profile_picture'];
-    require_once __DIR__ . '/../../../partials/upload_guard.php';
-    $ext = safe_upload_extension($file, ['jpg','jpeg','png','gif','webp']);
-    if ($ext === null) {
-        echo json_encode(['success' => false, 'error' => 'Invalid file type']);
-        exit;
-    }
-    if ($file['size'] > 5 * 1024 * 1024) {
-        echo json_encode(['success' => false, 'error' => 'File too large']);
-        exit;
-    }
-    $uploadDir = __DIR__ . '/../../../uploads/profile_images';
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-    $filename = time() . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
-    $target = $uploadDir . '/' . $filename;
-    if (!move_uploaded_file($file['tmp_name'], $target)) {
-        echo json_encode(['success' => false, 'error' => 'Failed to save file']);
-        exit;
-    }
-    // Build public URL relative to application base (handles subdirectory like /PortalSite)
-    $scriptPath = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
-    $appBase = rtrim(str_replace('\\', '/', dirname(dirname($scriptPath))), '/'); // e.g. /PortalSite
-    $profileUrl = $appBase . '/uploads/profile_images/' . $filename;
-    // ensure leading slash
-    if ($profileUrl === '') $profileUrl = '/uploads/profile_images/' . $filename;
-    // set permissions on saved file
-    @chmod($target, 0644);
+} catch (Throwable $e) {
+    if ($newFile !== null) @unlink($newFile);
+    error_log('save_user_details: ' . $e->getMessage());
+    reply(['success' => false, 'error' => 'Could not save. Please try again.']);
 }
 
-// collect other fields
-$street = isset($_POST['street_address']) ? trim($_POST['street_address']) : null;
-$city = isset($_POST['city']) ? trim($_POST['city']) : null;
-$state = isset($_POST['state']) ? trim($_POST['state']) : null;
-$phone = isset($_POST['phone']) ? trim($_POST['phone']) : null;
-// optionally update first/last name on users table for current user
-$first_name = isset($_POST['first_name']) ? trim($_POST['first_name']) : null;
-$last_name = isset($_POST['last_name']) ? trim($_POST['last_name']) : null;
-
-// upsert into user_details
-// Ensure we do not overwrite an existing profile picture with NULL when the request
-// didn't include a new upload. Fetch existing value and reuse it if no new file
-// was provided (remove_picture is handled earlier and exits).
-$existingPic = null;
-$q = $conn->prepare('SELECT profile_picture FROM user_details WHERE user_id = ? LIMIT 1');
-if ($q) {
-    $q->bind_param('i', $user_id);
-    $q->execute();
-    $res = $q->get_result();
-    $r = $res ? $res->fetch_assoc() : null;
-    $q->close();
-    if ($r && !empty($r['profile_picture'])) {
-        $existingPic = $r['profile_picture'];
-    }
+if ($newUrl !== null) {
+    delete_photo($oldUrl);
+    $_SESSION['profile_image'] = $newUrl; // the header reads this first
 }
-
-if ($profileUrl === null && $existingPic !== null) {
-    // preserve existing picture when no new upload
-    $profileUrl = $existingPic;
-}
-
-$stmt = $conn->prepare('INSERT INTO user_details (user_id, profile_picture, street_address, city, state, phone) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE profile_picture = VALUES(profile_picture), street_address = VALUES(street_address), city = VALUES(city), state = VALUES(state), phone = VALUES(phone), updated_at = CURRENT_TIMESTAMP');
-$stmt->bind_param('isssss', $user_id, $profileUrl, $street, $city, $state, $phone);
-$ok = $stmt->execute();
-$stmt->close();
-
-// Update users table first_name/last_name if provided (self-service), only when columns exist
-$col1 = $conn->query("SHOW COLUMNS FROM users LIKE 'first_name'");
-$col2 = $conn->query("SHOW COLUMNS FROM users LIKE 'last_name'");
-$hasFirst = ($col1 && $col1->num_rows > 0);
-$hasLast = ($col2 && $col2->num_rows > 0);
-if (($first_name !== null && $first_name !== '') || ($last_name !== null && $last_name !== '')) {
-    $sets = [];
-    $types = '';
-    $params = [];
-    if ($hasFirst && $first_name !== null && $first_name !== '') { $sets[] = 'first_name = ?'; $types .= 's'; $params[] = $first_name; }
-    if ($hasLast && $last_name !== null && $last_name !== '') { $sets[] = 'last_name = ?'; $types .= 's'; $params[] = $last_name; }
-    if (!empty($sets)) {
-        $types .= 'i';
-        $params[] = $user_id;
-        $sql = 'UPDATE users SET ' . implode(', ', $sets) . ' WHERE id = ?';
-        $upd = $conn->prepare($sql);
-        if ($upd) {
-            $upd->bind_param($types, ...$params);
-            $upd->execute();
-            $upd->close();
-            // update session display name if present
-            if (isset($_SESSION['name'])) {
-                $displayFirst = $hasFirst ? ($first_name ?: '') : '';
-                $displayLast = $hasLast ? ($last_name ?: '') : '';
-                // fall back to existing name parts when one side missing
-                if (!$displayFirst) {
-                    $existingParts = array_values(array_filter(explode(' ', trim($_SESSION['name']))));
-                    $displayFirst = $existingParts[0] ?? '';
-                }
-                if (!$displayLast) {
-                    $existingParts = array_values(array_filter(explode(' ', trim($_SESSION['name']))));
-                    $displayLast = isset($existingParts[1]) ? implode(' ', array_slice($existingParts,1)) : '';
-                }
-                $_SESSION['name'] = trim(($displayFirst . ' ' . $displayLast));
-            }
-        }
-    }
-}
-
-if ($ok) {
-    // If we saved a new profile image, ensure session reflects it so header can show immediately
-    if (!empty($profileUrl) && session_status() === PHP_SESSION_ACTIVE) {
-        $_SESSION['profile_image'] = $profileUrl;
-    }
-
-    echo json_encode(['success' => true, 'url' => $profileUrl]);
-} else {
-    echo json_encode(['success' => false, 'error' => 'DB error']);
-}
+reply(['success' => true, 'url' => $newUrl]);

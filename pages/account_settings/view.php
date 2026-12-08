@@ -89,16 +89,6 @@ if (!$initials) {
 
 $hasPhoto = !empty($profileImage);
 
-// Read once, here, so both the inline HTML status divs below and the
-// page-data island (read by script.js) see the same values; the originals
-// unset these from $_SESSION so a refresh doesn't replay the message.
-$passwordSuccess = $_SESSION['password_success'] ?? null;
-unset($_SESSION['password_success']);
-$passwordError = $_SESSION['password_error'] ?? null;
-unset($_SESSION['password_error']);
-$passwordLogout = !empty($_SESSION['password_logout']);
-unset($_SESSION['password_logout']);
-
 // style.css is auto-linked and cache-busted by portal_start() from this
 // page's own directory; no need for a hand-rolled filemtime version here.
 //
@@ -109,11 +99,7 @@ unset($_SESSION['password_logout']);
 portal_start(__DIR__, [
     'title' => 'Account Details',
     'page_data' => [
-        'hasPhoto'        => $hasPhoto,
-        'initials'        => $initials,
-        'passwordSuccess' => $passwordSuccess,
-        'passwordError'   => $passwordError,
-        'passwordLogout'  => $passwordLogout,
+        'initials' => $initials,
     ],
 ]);
 ?>
@@ -187,18 +173,6 @@ portal_start(__DIR__, [
                             </button>
 
                             <div id="leftChangePanel" class="left-change-pw-content" hidden>
-                                <?php if ($passwordSuccess !== null): ?>
-                                    <div class="ac-status ac-status--success">
-                                        <?php echo htmlspecialchars($passwordSuccess); ?>
-                                    </div>
-                                <?php endif; ?>
-
-                                <?php if ($passwordError !== null): ?>
-                                    <div class="ac-status ac-status--error">
-                                        <?php echo htmlspecialchars($passwordError); ?>
-                                    </div>
-                                <?php endif; ?>
-
                                 <form action="api/change_own_password.php" method="POST" class="left-pw-form">
                                     <div class="left-pw-field">
                                         <label for="current_password">Old Password</label>
@@ -380,7 +354,6 @@ portal_start(__DIR__, [
                             </div>
                         </form>
                     </div>
-                        <!-- Save button removed from card footer; it will appear inside the left avatar column -->
                 </div>
                 </div>
 

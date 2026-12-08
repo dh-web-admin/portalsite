@@ -17,11 +17,11 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../partials/permissions.php';
 
-// Replace '_new_page' with this page's real config/pages.php key. Checks
+// Replace 'new_page_template' with this page's real config/pages.php key. Checks
 // login AND edit permission, sets the JSON content-type header, and sends
 // its own 401/403 JSON response (then exits) if either check fails — so
 // nothing below this line runs for a caller who shouldn't be here.
-require_edit_api('_new_page');
+require_edit_api('new_page_template');
 
 // Read input. $_POST for a write, $_GET for a read-only endpoint — either
 // way, validate before touching the database.
