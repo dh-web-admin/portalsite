@@ -452,17 +452,33 @@ var PAGE_DATA = (function(){
 			
 			function openAddModal(){ if (addModal) { addModal.style.display = 'block'; addModal.setAttribute('aria-hidden', 'false'); } }
 			function closeAddModal(){ if (addModal) { addModal.style.display = 'none'; addModal.setAttribute('aria-hidden', 'true'); } if (addForm) addForm.reset(); resetPastProjects(pastProjectsContainer, []); lastDuplicateName = ''; hideToast(); }
+			// Select a saved value. "ohio" picks Ohio (OH); anything not in the list
+			// is added to it, so saving the form can't erase it.
+			function setSelectValue(select, value) {
+				Array.from(select.querySelectorAll('option[data-extra]')).forEach(function(o){ o.remove(); });
+				var needle = normalizeLower(value);
+				var match = Array.from(select.options).find(function(o){
+					return o.value.toLowerCase() === needle || (needle && o.textContent.trim().toLowerCase() === needle);
+				});
+				if (!match) {
+					match = new Option(normalizeType(value), normalizeType(value));
+					match.setAttribute('data-extra', '1');
+					select.add(match);
+				}
+				select.value = match.value;
+			}
+
 			function openEditModal(clientId, data){ 
 				document.getElementById('editClientId').value = clientId;
 				document.getElementById('editClientNameInput').value = data.client_name || '';
 				document.getElementById('editClientNumberInput').value = data.client_number || '';
 				document.getElementById('editClientTypeInput').value = data.client_type || '';
-				document.getElementById('editUnionStatusInput').value = data.union_status || '';
+				setSelectValue(document.getElementById('editUnionStatusInput'), data.union_status);
 				document.getElementById('editContactPhoneInput').value = data.contact_phone || '';
 				document.getElementById('editClientEmailInput').value = data.client_email || '';
 				document.getElementById('editClientAddressInput').value = data.client_address || '';
 				document.getElementById('editClientCityInput').value = data.city || '';
-				document.getElementById('editClientStateInput').value = data.state || '';
+				setSelectValue(document.getElementById('editClientStateInput'), data.state);
 				document.getElementById('editWebsiteInput').value = data.website || '';
 				document.getElementById('editClientNotesInput').value = data.notes || '';
 				document.getElementById('editFamilyDetailsInput').value = data.family_details || '';
@@ -765,42 +781,6 @@ var PAGE_DATA = (function(){
 						saveEditBtn.disabled = false;
 						saveEditBtn.textContent = 'Save';
 					});
-				});
-			}
-
-			// Add More Previous Employment functionality for Add Modal
-			var addMoreBtn = document.getElementById('addMorePrevEmployment');
-			var prevEmploymentContainer = document.getElementById('previousEmploymentContainer');
-			if (addMoreBtn && prevEmploymentContainer) {
-				addMoreBtn.addEventListener('click', function(){
-					var newInputDiv = document.createElement('div');
-					newInputDiv.style.cssText = 'display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;';
-					newInputDiv.innerHTML = '<div style="flex:1;"><input type="text" class="previousEmploymentInput" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" placeholder="Enter previous employment" /></div><button type="button" class="removePrevEmployment" style="padding:10px;background:none;color:#ef4444;border:none;font-weight:700;cursor:pointer;font-size:20px;line-height:1;">&times;</button>';
-					prevEmploymentContainer.appendChild(newInputDiv);
-					var removeBtn = newInputDiv.querySelector('.removePrevEmployment');
-					if (removeBtn) {
-						removeBtn.addEventListener('click', function(){
-							newInputDiv.remove();
-						});
-					}
-				});
-			}
-			
-			// Add More Previous Employment functionality for Edit Modal
-			var editAddMoreBtn = document.getElementById('editAddMorePrevEmployment');
-			var editPrevEmploymentContainer = document.getElementById('editPreviousEmploymentContainer');
-			if (editAddMoreBtn && editPrevEmploymentContainer) {
-				editAddMoreBtn.addEventListener('click', function(){
-					var newInputDiv = document.createElement('div');
-					newInputDiv.style.cssText = 'display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;';
-					newInputDiv.innerHTML = '<div style="flex:1;"><input type="text" class="editPreviousEmploymentInput" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;" placeholder="Enter previous employment" /></div><button type="button" class="removeEditPrevEmployment" style="padding:10px;background:none;color:#ef4444;border:none;font-weight:700;cursor:pointer;font-size:20px;line-height:1;">&times;</button>';
-					editPrevEmploymentContainer.appendChild(newInputDiv);
-					var removeBtn = newInputDiv.querySelector('.removeEditPrevEmployment');
-					if (removeBtn) {
-						removeBtn.addEventListener('click', function(){
-							newInputDiv.remove();
-						});
-					}
 				});
 			}
 		})();

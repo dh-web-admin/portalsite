@@ -10,18 +10,15 @@
 		#addClientModal .modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid #e2e8f0; background:#fff; flex-shrink:0; }
 		#addClientModal .modal-body { flex:1; overflow:auto; padding:24px; background:#f8fafc; width:100%; }
 		#addClientModal .modal-actions { display:flex; align-items:center; gap:10px; }
-		#addClientModal .modal-close { background:transparent; border:none; font-size:28px; line-height:1; cursor:pointer; color:#64748b; }
 		#editClientModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.6); z-index:2000; width:100vw; height:100vh; left:0; top:0; }
 		#editClientModal .modal-shell { position:fixed; inset:0; background:#f8fafc; display:flex; flex-direction:column; width:100vw; height:100vh; }
 		#editClientModal .modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid #e2e8f0; background:#fff; flex-shrink:0; }
 		#editClientModal .modal-body { flex:1; overflow:auto; padding:24px; background:#f8fafc; width:100%; }
 		#editClientModal .modal-actions { display:flex; align-items:center; gap:10px; }
-		#editClientModal .modal-close { background:transparent; border:none; font-size:28px; line-height:1; cursor:pointer; color:#64748b; }
 		.search-container { position: relative; width: 500px; max-width: 100%; }
 		#clientSearchSuggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #cbd5e1; border-top: none; border-radius: 0 0 8px 8px; max-height: 300px; overflow-y: auto; display: none; z-index: 1000; box-shadow: 0 4px 12px rgba(2,6,23,0.1); }
 		#clientSearchSuggestions .suggestion-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #f0f1f3; }
 		#clientSearchSuggestions .suggestion-item:hover { background: #f8fafc; }
-		#clientSearchSuggestions .suggestion-item.highlight { background: #eff6ff; color: #0c63e4; font-weight: 600; }
 		.hidden-row { display: none !important; }
 		.type-suggestions { position: relative; }
 		.type-suggestions-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; max-height: 220px; overflow-y: auto; display: none; z-index: 1200; box-shadow: 0 4px 12px rgba(2,6,23,0.1); }

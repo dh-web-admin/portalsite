@@ -1,8 +1,10 @@
 <?php
-header('Content-Type: application/json');
+/**
+ * Deletes a client.
+ */
+require_once __DIR__ . '/../../../src/bootstrap.php';
 
-require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../config/config.php';
+require_edit_api('client_profile');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -10,8 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$clientId = isset($_POST['client_id']) ? intval($_POST['client_id']) : 0;
-
+$clientId = (int)($_POST['client_id'] ?? 0);
 if (!$clientId) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Client ID is required']);
@@ -19,30 +20,18 @@ if (!$clientId) {
 }
 
 try {
-    $stmt = $conn->prepare('DELETE FROM clients WHERE client_id = ?');
-    if (!$stmt) {
-        http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database prepare failed', 'error' => $conn->error]);
-        exit;
-    }
-    
+    $stmt = db()->prepare('DELETE FROM clients WHERE client_id = ?');
     $stmt->bind_param('i', $clientId);
-    
-    if ($stmt->execute()) {
-        if ($stmt->affected_rows > 0) {
-            echo json_encode(['success' => true, 'message' => 'Client deleted successfully']);
-        } else {
-            http_response_code(404);
-            echo json_encode(['success' => false, 'message' => 'Client not found']);
-        }
+    $stmt->execute();
+
+    if ($stmt->affected_rows > 0) {
+        echo json_encode(['success' => true, 'message' => 'Client deleted successfully']);
     } else {
-        http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Delete operation failed', 'error' => $stmt->error]);
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Client not found']);
     }
-    
-    $stmt->close();
-} catch (Throwable $ex) {
+} catch (Throwable $e) {
+    error_log('delete_client: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Exception occurred', 'error' => $ex->getMessage()]);
+    echo json_encode(['success' => false, 'message' => 'Failed to delete client']);
 }
-?>

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Client Profile — client directory with add/edit/view modals.
  */
@@ -68,7 +68,6 @@ portal_start(__DIR__, [
 							</tbody>
 						</table>
 					</div>
-					<!-- Client Profile content will go here -->
 	<div id="clientToast" role="status" aria-live="polite">
 		<span class="msg"></span>
 		<button type="button" class="close" aria-label="Close">Close</button>
