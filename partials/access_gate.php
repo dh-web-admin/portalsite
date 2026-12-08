@@ -105,7 +105,12 @@ portal_register_page($gateKey);
 
 $gateRole = function_exists('get_current_role') ? get_current_role() : null;
 if ($gateRole === null || !can_access((string)$gateRole, $gateKey)) {
-    $_SESSION['access_denied_page'] = $gateKey;
+    // For the dashboard's message. Only when the user opened the page itself,
+    // not when some other page made a background request.
+    if (in_array($_SERVER['HTTP_SEC_FETCH_DEST'] ?? 'document', ['document', ''], true)
+        && !preg_match('#/api/#i', $gatePath)) {
+        $_SESSION['access_denied_page'] = $gateKey;
+    }
     header('Location: ' . base_url('/pages/dashboard/view.php'));
     exit();
 }
