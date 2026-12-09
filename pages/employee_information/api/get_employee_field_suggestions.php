@@ -1,25 +1,26 @@
 <?php
-require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../config/config.php';
-header('Content-Type: application/json');
+/**
+ * Everything already entered in each section, across all employees, for the
+ * type-ahead suggestions: [section key => [items]].
+ */
+require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once __DIR__ . '/../sections.php';
 
-// Return aggregated distinct items grouped by detail
-$res = $conn->query("SELECT detail, items FROM employee_details WHERE items IS NOT NULL AND TRIM(items) != '' ORDER BY detail ASC, items ASC");
-$data = ['operating'=>[], 'life'=>[], 'certs'=>[], 'background'=>[]];
-if ($res) {
-  while ($row = $res->fetch_assoc()) {
-    $d = strtolower(trim($row['detail']));
-    $it = trim($row['items']);
-    if ($d === '') continue;
-    // Map common titles to our keys
-    if (strpos($d, 'operat') !== false) $key = 'operating';
-    elseif (strpos($d, 'life') !== false) $key = 'life';
-    elseif (strpos($d, 'cert') !== false) $key = 'certs';
-    elseif (strpos($d, 'background') !== false) $key = 'background';
-    else $key = $d;
-    if (!isset($data[$key])) $data[$key] = [];
-    if ($it !== '' && !in_array($it, $data[$key])) $data[$key][] = $it;
-  }
+header('Content-Type: application/json; charset=utf-8');
+
+if (current_email() === null) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    exit;
 }
 
-echo json_encode($data);
+$out = array_fill_keys(array_keys(EMPLOYEE_SECTIONS), []);
+try {
+    foreach (db_rows("SELECT DISTINCT detail, TRIM(items) AS item FROM employee_details WHERE TRIM(items) <> '' ORDER BY item") as $row) {
+        $key = employee_section_key((string)$row['detail']);
+        if ($key !== null && !in_array($row['item'], $out[$key], true)) $out[$key][] = $row['item'];
+    }
+} catch (Throwable $e) {
+    error_log('get_employee_field_suggestions: ' . $e->getMessage());
+}
+echo json_encode($out);

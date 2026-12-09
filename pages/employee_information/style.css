@@ -1,142 +1,198 @@
-/* employee_information Page Styles */
+/* Employee Information */
 
-/* This file contains page-specific styles for employee_information */
-/* Base styles, admin layout, and dashboard styles are inherited from parent CSS files */
-
-/* Add any employee_information specific overrides or additional styles here */
-
-.employees-page {
+.emp-shell {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 18px;
-  width: min(1100px, calc(100vw - 72px));
-  margin: 0 auto;
-  padding: 18px 0;
+  align-items: start;
+  padding: 10px 14px 16px;
+  text-align: left;
 }
 
-.emp-list-col {
-  background: #f8f6ff;
-  border: 1px solid #eceff6;
+/* ---------- Employee list ---------- */
+
+.emp-sidebar {
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - var(--admin-header-h, 100px) - 30px);
+  overflow-y: auto;
+  background: #edf1f7;
+  border: 1px solid #d4dce8;
   border-radius: 12px;
-  padding: 14px;
-  height: 560px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
+  padding: 10px 8px;
 }
 
-.emp-list-head h3 {
-  margin: 0 0 8px 8px;
-  font-size: 16px;
-  color: #0f172a;
+.emp-sidebar-title {
+  margin: 8px 4px 10px;
+  color: #8a98af;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .emp-list {
-  overflow: auto;
-  padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.emp-item {
+.emp-card {
   display: flex;
+  align-items: center;
   gap: 10px;
-  align-items: center;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: #fff;
-  border: 1px solid #f1f5f9;
-  text-align: left;
+  padding: 8px;
+  border: 1px solid #d1d8e5;
+  border-radius: 9px;
+  background: #f4f7fb;
   cursor: pointer;
-  width: 100%;
-  box-sizing: border-box;
+  user-select: none;
+  transition: background 0.15s ease;
 }
-
-.emp-item:hover {
-  background: #f3f6ff;
-}
-.emp-item.active {
-  background: linear-gradient(135deg, #eef2ff, #f8f7ff);
-  border-color: #e6e9ff;
-}
-
-.emp-avatar {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #fff;
-}
-.emp-avatar img {
-  width: 44px !important;
-  height: 44px !important;
-  object-fit: cover;
-  display: block;
-}
-.emp-initials {
-  font-weight: 700;
-  color: #4f46e5;
-}
-
-.emp-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.emp-name {
-  font-weight: 700;
-  font-size: 14px;
-  color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
-}
-.emp-role {
-  font-size: 12px;
-  color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
-}
-
-.emp-detail-col {
-  background: #fff;
-  border: 1px solid #eef2f6;
-  border-radius: 12px;
-  padding: 18px;
-  min-height: 560px;
-}
-.emp-list-col {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-.emp-detail-empty {
-  color: #64748b;
-}
-
-/* Moved out of the inline <style> block in the old index.php. */
-
-/* Selected employee in the left-hand list */
-.resource-card {
-  transition: background .15s ease, border-left .15s ease;
-}
-.resource-card.active {
+.emp-card:hover { background: #fff; }
+.emp-card:focus-visible { outline: 2px solid #7c3aed; outline-offset: 1px; }
+.emp-card.active {
   background: #f1f5ff;
   border-left: 4px solid #7c3aed;
 }
 
-/* Selected employee's name, beside the "Employee Details" heading */
-#selectedEmployee {
-  margin-left: 14px;
-  color: #475569;
-  font-size: 15px;
+.emp-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e0e8f5;
+  color: #50607d;
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+.emp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.emp-texts {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.emp-name,
+.emp-role {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.emp-name { color: #1f2f49; font-size: 0.82rem; font-weight: 700; }
+.emp-role { color: #7c8aa1; font-size: 0.68rem; }
+
+.emp-empty { color: #7988a0; font-size: 0.86rem; padding: 6px; }
+
+/* ---------- Details ---------- */
+
+.emp-details { padding: 8px 4px; min-width: 0; }
+
+.emp-details-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+.emp-details-head h2 { margin: 0; font-size: 18px; color: #0f172a; }
+#selectedEmployee { color: #475569; font-size: 15px; font-weight: 600; }
+
+.emp-load-error {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
   font-weight: 600;
+}
+
+.emp-sections { display: grid; gap: 18px; }
+
+.emp-section {
+  padding: 10px;
+  border: 1px solid #e6edf0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.emp-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.emp-section-title { color: #334155; font-weight: 700; margin-right: 4px; }
+
+.emp-section-head button {
+  padding: 5px 10px;
+  border: 1px solid #e6edf0;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.emp-section-head button:disabled { opacity: 0.5; cursor: default; }
+.emp-section-head button[hidden] { display: none; }
+.emp-section-head .emp-edit-btn { padding: 5px 8px; border-color: transparent; background: transparent; }
+.emp-edit-btn img { width: 16px; height: 16px; vertical-align: middle; }
+.emp-section-head .emp-save-btn { border-color: #10b981; background: #10b981; color: #fff; }
+
+.emp-section-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.emp-item,
+.emp-input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.emp-item { background: #f8fafc; color: #0f172a; overflow-wrap: anywhere; }
+.emp-none { color: #94a3b8; font-size: 0.88rem; padding: 2px 0; }
+
+.emp-row { display: flex; align-items: center; gap: 8px; }
+.emp-row .emp-input { flex: 1 1 auto; }
+.emp-remove-btn {
+  flex: 0 0 36px;
+  width: 36px;
+  padding: 6px 0;
+  border: 1px solid #fee2e2;
+  border-radius: 8px;
+  background: #fff5f5;
+  cursor: pointer;
+}
+
+.emp-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #10b981;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.12);
+}
+.emp-toast.is-error { background: #ef4444; }
+
+/* ---------- Phones: list on top, details below ---------- */
+
+@media (max-width: 760px) {
+  .emp-shell { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .emp-sidebar { position: static; max-height: 260px; }
 }

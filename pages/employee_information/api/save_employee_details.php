@@ -1,84 +1,78 @@
 <?php
-require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../config/config.php';
-header('Content-Type: application/json');
+/**
+ * Replaces one section of one employee's details.
+ *
+ * POST JSON: {"user_id": 12, "section": "operating", "items": ["Crane", ...]}
+ * Answers with that employee's details after saving.
+ */
+require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once __DIR__ . '/../sections.php';
+
+require_edit_api('employee_information');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  echo json_encode(['success' => false, 'error' => 'invalid_method']);
-  exit;
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    exit;
 }
 
-$input = file_get_contents('php://input');
-if (!$input) {
-  echo json_encode(['success' => false, 'error' => 'no_input']);
-  exit;
+$data    = json_decode((string)file_get_contents('php://input'), true);
+$userId  = (int)($data['user_id'] ?? 0);
+$section = (string)($data['section'] ?? '');
+$items   = $data['items'] ?? null;
+
+if ($userId <= 0 || !isset(EMPLOYEE_SECTIONS[$section]) || !is_array($items)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Invalid request']);
+    exit;
 }
 
-$data = json_decode($input, true);
-if (!$data) {
-  echo json_encode(['success' => false, 'error' => 'invalid_json']);
-  exit;
+// Trimmed, no blanks, no repeats.
+$clean = [];
+foreach ($items as $item) {
+    if (!is_scalar($item)) continue;
+    $item = trim((string)$item);
+    if ($item === '' || in_array($item, $clean, true)) continue;
+    if (mb_strlen($item) > EMPLOYEE_ITEM_MAX) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Each entry can be at most ' . EMPLOYEE_ITEM_MAX . ' characters']);
+        exit;
+    }
+    $clean[] = $item;
 }
 
-$user_id = isset($data['user_id']) ? (int)$data['user_id'] : 0;
-$payload = isset($data['payload']) && is_array($data['payload']) ? $data['payload'] : [];
-
-if (!$user_id) {
-  echo json_encode(['success' => false, 'error' => 'missing_user_id']);
-  exit;
-}
-
-// Basic permission: ensure current user is logged in
-if (!isset($_SESSION['email'])) {
-  echo json_encode(['success' => false, 'error' => 'not_authenticated']);
-  exit;
-}
-
-// We'll update entries for the details provided. Avoid wiping other details unintentionally.
+$conn = db();
 try {
-  $conn->begin_transaction();
-
-  // prepare statements: delete by user+detail, and insert
-  $delDetail = $conn->prepare('DELETE FROM employee_details WHERE user_id = ? AND detail = ?');
-  $ins = $conn->prepare('INSERT INTO employee_details (user_id, detail, items) VALUES (?,?,?)');
-
-  // Track whether we processed any detail keys
-  $processed = 0;
-  foreach ($payload as $detail => $items) {
-    if (!is_array($items)) continue;
-    $processed++;
-    // normalize detail name (remove trailing plus signs and accidental 'Save' text)
-    $clean_detail = (string)$detail;
-    // remove trailing occurrences of 'Save' (with optional preceding +/space)
-    $clean_detail = preg_replace('/(?:\s|\+)*(?:Save)?$/i', '', $clean_detail);
-    // remove any remaining trailing pluses and trim
-    $clean_detail = trim(preg_replace('/\++$/', '', $clean_detail));
-
-    // remove existing rows for this detail
-    $delDetail->bind_param('is', $user_id, $clean_detail);
-    $delDetail->execute();
-
-    // If items array is empty, that means user cleared this detail — keep it deleted.
-    if (count($items) === 0) {
-      continue;
+    if (db_row('SELECT id FROM users WHERE id = ? LIMIT 1', [$userId], 'i') === null) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Employee not found']);
+        exit;
     }
 
-    // insert the new ones
-    foreach ($items as $it) {
-      $it = trim((string)$it);
-      if ($it === '') continue;
-      $ins->bind_param('iss', $user_id, $clean_detail, $it);
-      $ins->execute();
-    }
-  }
+    $conn->begin_transaction();
 
-  // If payload did not include any detail keys, do nothing (avoid deleting)
-  // If payload included keys but all arrays were empty, nothing was deleted.
-  $delDetail->close();
-  $ins->close();
-  $conn->commit();
-  echo json_encode(['success' => true]);
-} catch (Exception $e) {
-  if ($conn->errno) $conn->rollback();
-  echo json_encode(['success' => false, 'error' => 'exception', 'msg' => $e->getMessage()]);
+    // Remove this section's rows, including ones saved under an old misspelt title.
+    $del = $conn->prepare('DELETE FROM employee_details WHERE id = ?');
+    foreach (db_rows('SELECT id, detail FROM employee_details WHERE user_id = ?', [$userId], 'i') as $row) {
+        if (employee_section_key((string)$row['detail']) === $section) {
+            $rowId = (int)$row['id'];
+            $del->bind_param('i', $rowId);
+            $del->execute();
+        }
+    }
+
+    $title = EMPLOYEE_SECTIONS[$section];
+    $ins = $conn->prepare('INSERT INTO employee_details (user_id, detail, items) VALUES (?, ?, ?)');
+    foreach ($clean as $item) {
+        $ins->bind_param('iss', $userId, $title, $item);
+        $ins->execute();
+    }
+
+    $conn->commit();
+    echo json_encode(['success' => true, 'data' => employee_details($userId)]);
+} catch (Throwable $e) {
+    try { $conn->rollback(); } catch (Throwable $_) {}
+    error_log('save_employee_details: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Could not save']);
 }

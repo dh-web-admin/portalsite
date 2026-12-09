@@ -1,282 +1,277 @@
 /**
- * Employee Information — sidebar employee selection, the per-section
- * add/edit skill lists, and autosave of employee detail fields.
+ * Employee Information — pick an employee on the left, see and edit their
+ * details on the right. Each section is edited and saved on its own.
  */
-    // Employee list selection.
-    // The sidebar dropdown toggles that used to sit here now live in
-    // assets/js/sidebar.js, which the layout loads on every page.
-    (function(){
-      var empList = document.getElementById('empList');
-      if (!empList) return;
+(function () {
+  'use strict';
 
-      empList.addEventListener('click', function(ev){
-        var btn = ev.target.closest('.resource-card');
-        if (!btn) return;
-        var prev = empList.querySelector('.resource-card.active');
-        if (prev) prev.classList.remove('active');
-        btn.classList.add('active');
-        var id = btn.getAttribute('data-user-id');
-        window.selectedEmployeeId = id;
-        var sel = document.getElementById('selectedEmployee');
-        var name = btn.querySelector('.resource-name') ? btn.querySelector('.resource-name').textContent.trim() : '';
-        var role = btn.querySelector('.resource-sub') ? btn.querySelector('.resource-sub').textContent.trim() : '';
-        if (sel) sel.textContent = name ? (name + (role ? ' — ' + role : '')) : ('ID: ' + id);
+  var pageData = JSON.parse(document.getElementById('page-data').textContent || '{}');
+  var canEdit = !!pageData.canEdit;
+  var sectionTitles = pageData.sections || {};
+
+  var list = document.getElementById('empList');
+  var container = document.getElementById('employeeFields');
+  var label = document.getElementById('selectedEmployee');
+  var loadError = document.getElementById('empLoadError');
+  if (!list || !container) return;
+
+  // Whose details are on screen, and whether they finished loading. Saves
+  // always go to this person, never to whoever is highlighted in the list.
+  var shownUserId = null;
+  var loaded = false;
+  var loadFailed = false;
+  var loadCounter = 0;
+  var sections = {};
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function toast(msg, isError) {
+    var t = el('div', 'emp-toast' + (isError ? ' is-error' : ''), msg);
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2500);
+  }
+
+  /* ---------- Sections ---------- */
+
+  function Section(key, title) {
+    var self = this;
+    this.key = key;
+    this.items = [];
+    this.editing = false;
+    this.saving = false;
+
+    this.root = el('div', 'emp-section');
+    this.root.setAttribute('data-key', key);
+    var head = el('div', 'emp-section-head');
+    head.appendChild(el('div', 'emp-section-title', title));
+    this.root.appendChild(head);
+
+    if (canEdit) {
+      this.editBtn = el('button', 'emp-edit-btn');
+      this.editBtn.type = 'button';
+      this.editBtn.title = 'Edit ' + title;
+      var pencil = el('img'); pencil.src = pageData.pencil; pencil.alt = 'Edit';
+      this.editBtn.appendChild(pencil);
+
+      this.addBtn = el('button', 'emp-add-btn', '+ Add');
+      this.addBtn.type = 'button';
+      this.saveBtn = el('button', 'emp-save-btn', 'Save');
+      this.saveBtn.type = 'button';
+      this.cancelBtn = el('button', 'emp-cancel-btn', 'Cancel');
+      this.cancelBtn.type = 'button';
+
+      [this.editBtn, this.addBtn, this.saveBtn, this.cancelBtn].forEach(function (b) { head.appendChild(b); });
+
+      this.editBtn.addEventListener('click', function () { self.setEditing(true); });
+      this.cancelBtn.addEventListener('click', function () { self.setEditing(false); });
+      this.addBtn.addEventListener('click', function () { self.addRow('').focus(); });
+      this.saveBtn.addEventListener('click', function () { self.save(); });
+    }
+
+    this.body = el('div', 'emp-section-list');
+    this.root.appendChild(this.body);
+
+    this.datalist = el('datalist');
+    this.datalist.id = 'emp-suggest-' + key;
+    this.root.appendChild(this.datalist);
+
+    container.appendChild(this.root);
+    this.render();
+  }
+
+  Section.prototype.addRow = function (value) {
+    var row = el('div', 'emp-row');
+    var input = el('input', 'emp-input');
+    input.type = 'text';
+    input.maxLength = 255;
+    input.placeholder = 'Add...';
+    input.value = value;
+    input.setAttribute('list', this.datalist.id);
+    var remove = el('button', 'emp-remove-btn', '✕');
+    remove.type = 'button';
+    remove.title = 'Remove';
+    remove.addEventListener('click', function () { row.remove(); });
+    row.appendChild(input);
+    row.appendChild(remove);
+    this.body.appendChild(row);
+    return input;
+  };
+
+  Section.prototype.values = function () {
+    var out = [];
+    this.body.querySelectorAll('.emp-input').forEach(function (i) {
+      var v = i.value.trim();
+      if (v && out.indexOf(v) === -1) out.push(v);
+    });
+    return out;
+  };
+
+  /** True when this section is being edited and differs from what is saved. */
+  Section.prototype.isDirty = function () {
+    return this.editing && this.values().join('\n') !== this.items.join('\n');
+  };
+
+  Section.prototype.render = function () {
+    var self = this;
+    this.body.textContent = '';
+    if (this.editing) {
+      this.items.forEach(function (v) { self.addRow(v); });
+      if (!this.items.length) this.addRow('');
+    } else if (!loaded) {
+      this.body.appendChild(el('div', 'emp-none', shownUserId && !loadFailed ? 'Loading…' : ''));
+    } else if (!this.items.length) {
+      this.body.appendChild(el('div', 'emp-none', 'None listed'));
+    } else {
+      this.items.forEach(function (v) { self.body.appendChild(el('div', 'emp-item', v)); });
+    }
+    this.renderButtons();
+  };
+
+  Section.prototype.renderButtons = function () {
+    if (canEdit) {
+      this.editBtn.hidden = this.editing;
+      this.editBtn.disabled = !loaded;
+      this.addBtn.hidden = this.saveBtn.hidden = this.cancelBtn.hidden = !this.editing;
+      this.saveBtn.disabled = this.cancelBtn.disabled = this.addBtn.disabled = this.saving;
+      this.saveBtn.textContent = this.saving ? 'Saving…' : 'Save';
+    }
+  };
+
+  Section.prototype.setEditing = function (on) {
+    if (on && !loaded) return;
+    this.editing = on;
+    this.render();
+  };
+
+  Section.prototype.save = function () {
+    var self = this;
+    var userId = shownUserId;
+    if (!userId || !loaded) return;
+    var items = this.values();
+    this.saving = true;
+    this.renderButtons(); // not render(): that would replace what was typed
+
+    fetch('api/save_employee_details.php', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: Number(userId), section: this.key, items: items })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (res) {
+        self.saving = false;
+        if (!res.success) throw new Error(res.message || 'Save failed');
+        if (userId !== shownUserId) return;
+        self.items = (res.data && res.data[self.key]) || [];
+        self.editing = false;
+        self.render();
+        toast('Saved');
+      })
+      .catch(function (err) {
+        self.saving = false;
+        self.renderButtons();
+        toast(err && err.message && err.message !== 'Failed to fetch' ? err.message : 'Save failed', true);
       });
-    })();
+  };
 
-    // Employee fields UI
-    (function(){
-      var sections = [
-        { key: 'operating', title: 'Operating Skills', listId: 'datalist-operating-skills' },
-        { key: 'life', title: 'Life Skills', listId: 'datalist-life-skills' },
-        { key: 'certs', title: 'Certifications', listId: 'datalist-certifications' },
-        { key: 'background', title: 'Background', listId: 'datalist-background' }
-      ];
+  Object.keys(sectionTitles).forEach(function (key) {
+    sections[key] = new Section(key, sectionTitles[key]);
+  });
 
-      var container = document.getElementById('employeeFields');
-      if (!container) return;
+  /* ---------- Choosing an employee ---------- */
 
-      // readonly: whether the input starts locked and its remove button hidden
-      function createRow(list, val, datalistId, readonly){
-        if (typeof readonly === 'undefined') readonly = true;
-        var row = document.createElement('div');
-        row.style.display = 'flex';
-        row.style.gap = '8px';
-        row.style.alignItems = 'center';
-        row.style.justifyContent = 'flex-start';
+  function anyDirty() {
+    return Object.keys(sections).some(function (k) { return sections[k].isDirty() || sections[k].saving; });
+  }
 
-        var inp = document.createElement('input');
-        inp.type = 'text';
-        inp.placeholder = 'Add...';
-        inp.style.flex = '1 1 auto';
-        inp.style.maxWidth = '760px';
-        inp.style.width = '100%';
-        inp.style.padding = '8px';
-        inp.style.border = '1px solid #cbd5e1';
-        inp.style.borderRadius = '6px';
-        if (datalistId) inp.setAttribute('list', datalistId);
-        if (val) inp.value = val;
-        inp.readOnly = !!readonly;
+  function select(card) {
+    var id = card.getAttribute('data-user-id');
+    if (id === shownUserId) return;
+    if (anyDirty() && !confirm('You have unsaved changes. Discard them?')) return;
 
-        var rem = document.createElement('button');
-        rem.type = 'button';
-        rem.textContent = '✕';
-        rem.title = 'Remove';
-        rem.style.padding = '6px 10px';
-        rem.style.borderRadius = '8px';
-        rem.style.border = '1px solid #fee2e2';
-        rem.style.background = '#fff5f5';
-        rem.style.cursor = 'pointer';
-        rem.style.flex = '0 0 36px';
-        rem.style.width = '36px';
-        rem.style.marginLeft = '8px';
-        rem.addEventListener('click', function(){ try{ list.removeChild(row); }catch(e){} });
-        rem.style.display = readonly ? 'none' : 'inline-block';
+    var prev = list.querySelector('.emp-card.active');
+    if (prev) prev.classList.remove('active');
+    card.classList.add('active');
 
-        row.appendChild(inp);
-        row.appendChild(rem);
-        list.appendChild(row);
-        return { input: inp, removeBtn: rem, row: row };
-      }
+    var name = card.querySelector('.emp-name').textContent.trim();
+    var role = card.querySelector('.emp-role').textContent.trim();
+    label.textContent = name + (role ? ' — ' + role : '');
 
-      function createSection(s){
-        var wrap = document.createElement('div');
-        wrap.className = 'emp-section';
-        wrap.style.border = '1px solid #e6edf0';
-        wrap.style.padding = '10px';
-        wrap.style.borderRadius = '8px';
-        var header = document.createElement('div');
-        header.style.display = 'flex';
-        header.style.alignItems = 'center';
-        header.style.gap = '8px';
-        var h = document.createElement('div'); h.textContent = s.title; h.style.fontWeight = '700'; h.style.color = '#334155';
-        var addBtn = document.createElement('button'); addBtn.type = 'button'; addBtn.textContent = '+'; addBtn.title = 'Add';
-        addBtn.style.marginLeft = '8px'; addBtn.style.padding = '6px 10px'; addBtn.style.borderRadius = '8px'; addBtn.style.border = '1px solid #e6edf0'; addBtn.style.background = '#fff'; addBtn.style.cursor = 'pointer';
+    var url = new URL(window.location.href);
+    url.searchParams.set('user_id', id);
+    history.replaceState(null, '', url);
 
-        var editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.title = 'Edit';
-        editBtn.style.marginLeft = '8px'; editBtn.style.padding = '6px 8px'; editBtn.style.borderRadius = '8px'; editBtn.style.border = '1px solid transparent'; editBtn.style.background = 'transparent'; editBtn.style.cursor = 'pointer';
-        var img = document.createElement('img'); img.src = '../../assets/images/pencil.svg'; img.alt = 'edit'; img.style.height = '16px'; img.style.width = '16px'; img.style.verticalAlign = 'middle';
-        editBtn.appendChild(img);
+    load(id);
+  }
 
-        header.appendChild(h); header.appendChild(addBtn); header.appendChild(editBtn);
-        wrap.appendChild(header);
+  function load(id) {
+    var mine = ++loadCounter;
+    shownUserId = id;
+    loaded = false;
+    loadFailed = false;
+    loadError.hidden = true;
+    Object.keys(sections).forEach(function (k) {
+      var s = sections[k];
+      s.items = []; s.editing = false; s.saving = false; s.render();
+    });
 
-        var list = document.createElement('div'); list.className = 'emp-section-list'; list.style.display = 'grid'; list.style.gap = '8px'; list.style.marginTop = '10px';
-        list.setAttribute('data-title', s.title);
+    fetch('api/get_employee_details.php?user_id=' + encodeURIComponent(id), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (mine !== loadCounter) return; // someone else was picked meanwhile
+        if (!res || !res.success) throw new Error('load');
+        loaded = true;
+        Object.keys(sections).forEach(function (k) {
+          sections[k].items = (res.data && res.data[k]) || [];
+          sections[k].render();
+        });
+      })
+      .catch(function () {
+        if (mine !== loadCounter) return;
+        loadFailed = true;
+        loadError.textContent = "Couldn't load this person's details. Refresh the page to try again.";
+        loadError.hidden = false;
+        Object.keys(sections).forEach(function (k) { sections[k].render(); });
+      });
+  }
 
-        addBtn.disabled = true;
-        var editMode = false;
+  list.addEventListener('click', function (ev) {
+    var card = ev.target.closest('.emp-card');
+    if (card) select(card);
+  });
+  list.addEventListener('keydown', function (ev) {
+    var card = ev.target.closest('.emp-card');
+    if (card && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); select(card); }
+  });
 
-        function setEditMode(enabled){
-          editMode = !!enabled;
-          addBtn.disabled = !editMode;
-          list.querySelectorAll('input').forEach(function(i){ i.readOnly = !editMode; });
-          list.querySelectorAll('button').forEach(function(b){ if (b !== addBtn && b !== editBtn) b.style.display = editMode ? 'inline-block' : 'none'; });
-          if (editMode) {
-            editBtn.textContent = 'Save';
-            editBtn.style.background = '#10b981';
-            editBtn.style.color = '#fff';
-            editBtn.title = 'Save';
-          } else {
-            editBtn.innerHTML = '';
-            var im2 = document.createElement('img'); im2.src = '../../assets/images/pencil.svg'; im2.alt = 'edit'; im2.style.height = '16px'; im2.style.width = '16px'; im2.style.verticalAlign = 'middle';
-            editBtn.appendChild(im2);
-            editBtn.style.background = 'transparent';
-            editBtn.style.color = '';
-            editBtn.title = 'Edit';
-          }
-        }
+  window.addEventListener('beforeunload', function (ev) {
+    if (anyDirty()) { ev.preventDefault(); ev.returnValue = ''; }
+  });
 
-        addBtn.addEventListener('click', function(){ if (!editMode) return; createRow(list, '', s.listId, false); });
+  /* ---------- Suggestions (optional) ---------- */
 
-        createRow(list, '', s.listId, true);
-
-        editBtn.addEventListener('click', function(){
-          if (!editMode) {
-            setEditMode(true);
-            return;
-          }
-
-          // Saving sends every section, not just this one, so a section-level
-          // save cannot drop what the others hold.
-          var payload = {};
-          document.querySelectorAll('.emp-section').forEach(function(sec){
-            var titleEl = sec.querySelector('div:first-child div');
-            var title = titleEl ? titleEl.textContent.trim() : '';
-            var arr = [];
-            sec.querySelectorAll('input').forEach(function(i){ if (i.value && i.value.toString().trim()) arr.push(i.value.toString().trim()); });
-            payload[title] = arr;
+  if (canEdit) {
+    fetch('api/get_employee_field_suggestions.php', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        Object.keys(sections).forEach(function (k) {
+          (json && Array.isArray(json[k]) ? json[k] : []).forEach(function (v) {
+            var o = el('option'); o.value = v; sections[k].datalist.appendChild(o);
           });
-
-          var userId = window.selectedEmployeeId || (document.querySelector('.resource-card') ? document.querySelector('.resource-card').getAttribute('data-user-id') : null);
-          if (!userId) {
-            alert('Please select an employee on the left before saving.');
-            return;
-          }
-
-          fetch('api/save_employee_details.php', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, payload: payload })
-          }).then(function(r){ return r.json(); }).then(function(res){
-            if (res && res.success) {
-              showToast('Saved');
-              loadDetailsForUser(userId);
-              setEditMode(false);
-            } else {
-              showToast('Save failed', true);
-            }
-          }).catch(function(){ showToast('Save failed', true); });
         });
+      })
+      .catch(function () {});
+  }
 
-        wrap.appendChild(list);
-        container.appendChild(wrap);
-      }
+  /* ---------- Start: the person in the URL, else the first ---------- */
 
-      sections.forEach(createSection);
-
-      function clearAndPopulate(data){
-        document.querySelectorAll('.emp-section-list').forEach(function(list){
-          while (list.firstChild) list.removeChild(list.firstChild);
-          var title = list.getAttribute('data-title');
-          var arr = (data && data[title]) ? data[title] : [];
-          var section = sections.find(function(s){ return s.title === title; });
-          var datalistId = section ? section.listId : null;
-          if (arr.length === 0) {
-            createRow(list, '', datalistId);
-          } else {
-            arr.forEach(function(v){ createRow(list, v, datalistId); });
-          }
-        });
-      }
-
-      function setSelectedLabel(userId){
-        var card = document.querySelector('.resource-card[data-user-id="' + userId + '"]');
-        var sel = document.getElementById('selectedEmployee');
-        if (!card || !sel) return;
-        var name = card.querySelector('.resource-name') ? card.querySelector('.resource-name').textContent.trim() : '';
-        var role = card.querySelector('.resource-sub') ? card.querySelector('.resource-sub').textContent.trim() : '';
-        sel.textContent = name ? (name + (role ? ' — ' + role : '')) : ('ID: ' + userId);
-      }
-
-      function loadDetailsForUser(userId){
-        if (!userId) return;
-        fetch('api/get_employee_details.php?user_id=' + encodeURIComponent(userId), { credentials: 'same-origin' })
-          .then(function(r){ return r.json(); })
-          .then(function(json){
-            clearAndPopulate((json && json.success) ? (json.data || {}) : null);
-            setSelectedLabel(userId);
-          }).catch(function(){ clearAndPopulate(null); });
-      }
-
-      function showToast(msg, isError){
-        var t = document.createElement('div'); t.textContent = msg;
-        t.style.position = 'fixed'; t.style.right = '20px'; t.style.bottom = '20px';
-        t.style.background = isError ? '#ef4444' : '#10b981'; t.style.color = '#fff'; t.style.padding = '10px 14px'; t.style.borderRadius = '8px'; t.style.boxShadow = '0 8px 20px rgba(2,6,23,0.12)';
-        document.body.appendChild(t);
-        setTimeout(function(){ try{ document.body.removeChild(t);}catch(e){} }, 2200);
-      }
-
-      // Suggestions are optional: the page works without the endpoint.
-      try {
-        fetch('api/get_employee_field_suggestions.php', { credentials: 'same-origin' })
-          .then(function(r){ return r.json(); })
-          .then(function(json){
-            if (!json) return;
-            var map = {
-              operating: 'datalist-operating-skills',
-              life: 'datalist-life-skills',
-              certs: 'datalist-certifications',
-              background: 'datalist-background'
-            };
-            Object.keys(map).forEach(function(key){
-              if (!Array.isArray(json[key])) return;
-              var dl = document.getElementById(map[key]);
-              if (!dl) return;
-              json[key].forEach(function(v){ var o = document.createElement('option'); o.value = v; dl.appendChild(o); });
-            });
-          }).catch(function(){});
-      } catch(e){}
-
-      document.querySelectorAll('.resource-card').forEach(function(card){
-        card.addEventListener('click', function(){
-          var id = card.getAttribute('data-user-id');
-          if (id) loadDetailsForUser(id);
-        });
-      });
-
-      // The name is a real link so it can be opened in a new tab, but clicking
-      // it must not also trigger the card's select handler.
-      document.querySelectorAll('.emp-open-link').forEach(function(link){
-        link.addEventListener('click', function(ev){
-          ev.stopPropagation();
-          ev.preventDefault();
-          try { window.open(link.href, '_blank', 'noopener'); } catch(e) { window.location.href = link.href; }
-        });
-      });
-
-      // Open on the user_id in the URL, else the active card, else the first.
-      (function autoSelectFirst(){
-        try {
-          var uid = new URLSearchParams(window.location.search).get('user_id');
-          if (uid) {
-            var card = document.querySelector('.resource-card[data-user-id="' + uid + '"]');
-            if (card) {
-              try { card.click(); } catch(e) { card.classList.add('active'); loadDetailsForUser(uid); }
-              return;
-            }
-          }
-        } catch(e) {}
-
-        var active = document.querySelector('.resource-card.active');
-        if (active) {
-          var id = active.getAttribute('data-user-id');
-          if (id) loadDetailsForUser(id);
-          return;
-        }
-
-        var first = document.querySelector('.resource-card');
-        if (first) { try { first.click(); } catch(e) {} }
-      })();
-    })();
+  var wanted = new URLSearchParams(window.location.search).get('user_id');
+  var start = (wanted && list.querySelector('.emp-card[data-user-id="' + CSS.escape(wanted) + '"]'))
+    || list.querySelector('.emp-card');
+  if (start) select(start);
+})();

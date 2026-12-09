@@ -1,41 +1,30 @@
 <?php
-require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../config/config.php';
-header('Content-Type: application/json');
+/**
+ * One employee's details. access_gate.php has already checked that the user
+ * may open Employee Information.
+ */
+require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once __DIR__ . '/../sections.php';
 
-$user_id = isset($_GET['user_id']) ? (int)$_GET['user_id'] : 0;
-if (!$user_id) {
-  echo json_encode(['success' => false, 'error' => 'missing_user_id']);
-  exit;
+header('Content-Type: application/json; charset=utf-8');
+
+if (current_email() === null) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    exit;
 }
 
-if (!isset($_SESSION['email'])) {
-  echo json_encode(['success' => false, 'error' => 'not_authenticated']);
-  exit;
+$userId = (int)($_GET['user_id'] ?? 0);
+if ($userId <= 0) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Missing user_id']);
+    exit;
 }
 
 try {
-  $stmt = $conn->prepare('SELECT detail, items FROM employee_details WHERE user_id = ? ORDER BY detail ASC, id ASC');
-  $stmt->bind_param('i', $user_id);
-  $stmt->execute();
-  $res = $stmt->get_result();
-  $out = [];
-  while ($row = $res->fetch_assoc()) {
-    // normalize detail name: remove trailing plus signs and accidental 'Save' suffix
-    $d = $row['detail'];
-    // remove trailing occurrences of 'Save' (with optional preceding +/space)
-    $d = preg_replace('/(?:\s|\+)*(?:Save)?$/i', '', $d);
-    // remove any remaining trailing pluses
-    $d = trim(preg_replace('/\++$/', '', $d));
-    $d = trim($d);
-    $it = $row['items'];
-    if ($d === '') continue;
-    if (!isset($out[$d])) $out[$d] = [];
-    $out[$d][] = $it;
-  }
-  $stmt->close();
-  echo json_encode(['success' => true, 'data' => $out]);
-} catch (Exception $e) {
-  echo json_encode(['success' => false, 'error' => 'exception', 'msg' => $e->getMessage()]);
+    echo json_encode(['success' => true, 'data' => employee_details($userId)]);
+} catch (Throwable $e) {
+    error_log('get_employee_details: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Could not load details']);
 }
-
