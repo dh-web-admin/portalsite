@@ -26,6 +26,6 @@ if ($isProduction) {
 
 // Redirect to the Portal's SSO creator which will either generate a short-lived SSO token
 // and forward to the shop (if configured), or simply forward directly when SSO isn't available.
-$ssoEntry = '/auth/create_sso.php?redirect=' . urlencode($target);
+$ssoEntry = base_url('/auth/create_sso.php?redirect=' . urlencode($target));
 header('Location: ' . $ssoEntry);
 exit();

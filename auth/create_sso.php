@@ -40,21 +40,27 @@ try {
 $token_hash = hash_hmac('sha256', $token, $token_secret);
 $expires = time() + $DEFAULT_TTL;
 
-// Store token hash
-$stmt = $conn->prepare('INSERT INTO sso_tokens (user_id, token_hash, expires_at, used) VALUES (?, ?, ?, 0)');
-if ($stmt) {
-    $stmt->bind_param('isi', $user_id, $token_hash, $expires);
-    $ok = $stmt->execute();
-    if (!$ok) {
-        error_log('Failed to insert sso_tokens: ' . $stmt->error);
-    }
+// Store token hash. If that fails, still open the shop, just without the
+// automatic sign-in.
+$stored = false;
+try {
+    // Used and expired tokens are never needed again.
+    $now = time();
+    $stmt = $conn->prepare('DELETE FROM sso_tokens WHERE used = 1 OR expires_at < ?');
+    $stmt->bind_param('i', $now);
+    $stmt->execute();
     $stmt->close();
-} else {
-    error_log('Failed to prepare sso_tokens insert: ' . $conn->error);
+
+    $stmt = $conn->prepare('INSERT INTO sso_tokens (user_id, token_hash, expires_at, used) VALUES (?, ?, ?, 0)');
+    $stmt->bind_param('isi', $user_id, $token_hash, $expires);
+    $stored = $stmt->execute();
+    $stmt->close();
+} catch (Throwable $e) {
+    error_log('create_sso: could not store token: ' . $e->getMessage());
 }
 
 // Build final redirect URL
-if ($shop_sso_url) {
+if ($shop_sso_url && $stored) {
     // Append token and original redirect
     $sep = (strpos($shop_sso_url, '?') === false) ? '?' : '&';
     $final = $shop_sso_url . $sep . 'sso_token=' . urlencode($token) . '&redirect=' . urlencode($redirect);
