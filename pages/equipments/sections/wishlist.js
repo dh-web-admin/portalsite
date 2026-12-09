@@ -53,7 +53,7 @@
             backBtn.addEventListener('click', function(e){
                 try {
                     var ref = document.referrer || '';
-                    var isPrevWishlist = ref && ref.indexOf(location.origin) === 0 && ref.indexOf('/pages/equipments/wishlist.php') !== -1;
+                    var isPrevWishlist = ref && ref.indexOf(location.origin) === 0 && ref.indexOf('/pages/equipments/sections/wishlist.php') !== -1;
                     if (isPrevWishlist) {
                         return;
                     }

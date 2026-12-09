@@ -255,6 +255,8 @@
 				if (newErrBox) { newErrBox.style.display = 'none'; newErrBox.textContent = ''; }
 
 				var fd = new FormData(newForm);
+				var warrantyFiles = fd.getAll('warranty').filter(function(f){ return f && f.name; });
+				fd.delete('warranty');
 				fetch('api/add_equipment.php', { method: 'POST', body: fd, credentials: 'same-origin' })
 					.then(function(r){ return r.json().then(function(j){ return { ok: r.ok, json: j }; }); })
 					.then(function(res){
@@ -263,7 +265,18 @@
 							if (newErrBox) { newErrBox.textContent = msg; newErrBox.style.display = 'block'; }
 							return;
 						}
-						window.location.reload();
+						if (!warrantyFiles.length) { window.location.reload(); return; }
+						// Saved; now attach the warranty file to it, the same way the Warranty button does.
+						var up = new FormData();
+						up.append('equipment_id', res.json.equipment_id);
+						up.append('field', 'warranty');
+						warrantyFiles.forEach(function(f){ up.append('files[]', f); });
+						return fetch('api/add_equipment_upload.php', { method: 'POST', body: up, credentials: 'same-origin' })
+							.then(function(r){ return r.json().catch(function(){ return {}; }); })
+							.then(function(j){
+								if (!j || !j.success) alert('The equipment was saved, but the warranty file could not be uploaded. Use the Warranty button to try again.');
+								window.location.reload();
+							});
 					})
 					.catch(function(){
 						if (newErrBox) { newErrBox.textContent = 'Network error while saving'; newErrBox.style.display = 'block'; }

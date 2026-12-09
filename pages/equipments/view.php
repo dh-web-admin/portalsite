@@ -259,15 +259,15 @@ portal_start(__DIR__, [
 						<div class="equipment-topbar" role="region" aria-label="Equipment actions">
 							<button id="newEquipmentBtn" class="equipment-btn equipment-btn--green" type="button"><span class="btn-icon">+</span><span class="btn-label">Add Equipment</span></button>
 							<div class="equipment-ribbon" aria-label="Cheat sheets">
-								<a href="all_engine.php" class="equipment-ribbon__item">All Eng Cheat Sheet</a>
-								<a href="all_filters.php" class="equipment-ribbon__item">Filter Cheat Sheet</a>
-								<a href="all_tires.php" class="equipment-ribbon__item">Tire Cheat Sheet</a>
-								<a href="all_dimensions.php" class="equipment-ribbon__item">Dimension Cheat Sheet</a>
+								<a href="sections/all_engine.php" class="equipment-ribbon__item">All Eng Cheat Sheet</a>
+								<a href="sections/all_filters.php" class="equipment-ribbon__item">Filter Cheat Sheet</a>
+								<a href="sections/all_tires.php" class="equipment-ribbon__item">Tire Cheat Sheet</a>
+								<a href="sections/all_dimensions.php" class="equipment-ribbon__item">Dimension Cheat Sheet</a>
 							</div>
 							<div class="equipment-ribbon" aria-label="Reports">
-								<a href="all_engine_reports.php" class="equipment-ribbon__item equipment-ribbon__item--danger">Engine Reports</a>
-								<a href="all_oil_change_reports.php" class="equipment-ribbon__item">Oil Change Reports</a>
-								<a href="all_filter_change_reports.php" class="equipment-ribbon__item">Filter Change Reports</a>
+								<a href="sections/all_engine_reports.php" class="equipment-ribbon__item equipment-ribbon__item--danger">Engine Reports</a>
+								<a href="sections/all_oil_change_reports.php" class="equipment-ribbon__item">Oil Change Reports</a>
+								<a href="sections/all_filter_change_reports.php" class="equipment-ribbon__item">Filter Change Reports</a>
 							</div>
 						</div>
 
@@ -382,7 +382,7 @@ portal_start(__DIR__, [
 													   data-sort-oil-status="<?php echo htmlspecialchars($oilState); ?>"
 													   data-sort-air-filters="<?php echo htmlspecialchars($filterState); ?>"
 													   data-sort-current-hours="<?php echo htmlspecialchars((string)$hoursSort); ?>"
-													   data-warranty-href="<?php echo htmlspecialchars('warranty.php?id=' . (int)$eq['equipment_id'], ENT_QUOTES); ?>"
+													   data-warranty-href="<?php echo htmlspecialchars('sections/warranty.php?id=' . (int)$eq['equipment_id'], ENT_QUOTES); ?>"
 													>
 														<td>
 															<div class="equipment-number-cell">
@@ -426,17 +426,17 @@ portal_start(__DIR__, [
 															];
 															?>
 															<?php if ($val === '' || !isset($svgMap[$val])): ?>
-																<a href="equipment.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="No engine status">
+																<a href="sections/equipment.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="No engine status">
 																	<?php echo_svg_inline('noengine.svg', 28); ?>
 																</a>
 															<?php else: ?>
-																<a href="equipment.php?id=<?php echo (int)$eq['equipment_id']; ?>">
+																<a href="sections/equipment.php?id=<?php echo (int)$eq['equipment_id']; ?>">
 																	<img src="assets/images/<?php echo htmlspecialchars($svgMap[$val]); ?>" alt="<?php echo htmlspecialchars($val); ?> engine" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
 														</td>
 														<?php $val = trim((string)($eq['oil_status'] ?? ''));
-															$oilHref = 'oil_status.php?id=' . (int)$eq['equipment_id']; ?>
+															$oilHref = 'sections/oil_status.php?id=' . (int)$eq['equipment_id']; ?>
 														<td class="oil-cell" <?php if ($val !== '' ) { echo 'onclick="window.location=\'' . htmlspecialchars($oilHref, ENT_QUOTES) . '\';" style="cursor:pointer;"'; } ?>>
 															<?php
 															$oilSvgMap = [
@@ -448,10 +448,10 @@ portal_start(__DIR__, [
 															<?php if ($val === '' || !isset($oilSvgMap[$val])): ?>
 																<div class="oil-placeholder">
 																	<?php echo_svg_inline('nooil.svg', 28); ?>
-																	<button class="add-oil-btn" title="Add oil" onclick="window.location.href='oil_status.php?id=<?php echo (int)$eq['equipment_id']; ?>'">Add</button>
+																	<button class="add-oil-btn" title="Add oil" onclick="window.location.href='sections/oil_status.php?id=<?php echo (int)$eq['equipment_id']; ?>'">Add</button>
 																</div>
 															<?php else: ?>
-																<a class="oil-status-link" href="oil_status.php?id=<?php echo (int)$eq['equipment_id']; ?>">
+																<a class="oil-status-link" href="sections/oil_status.php?id=<?php echo (int)$eq['equipment_id']; ?>">
 																	<img src="assets/images/<?php echo htmlspecialchars($oilSvgMap[$val]); ?>" alt="<?php echo htmlspecialchars($val); ?> oil" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
@@ -459,7 +459,7 @@ portal_start(__DIR__, [
 														<?php
 														$filterCondition = isset($eq['air_filters_condition_pct']) ? (float)$eq['air_filters_condition_pct'] : null;
 														$filterStatus = $eq['air_filters_status'] ?? ($eq['air_filters'] ?? null);
-														$filterHref = 'airfilters.php?id=' . (int)$eq['equipment_id'];
+														$filterHref = 'sections/airfilters.php?id=' . (int)$eq['equipment_id'];
 														$filterSvgMap = [
 															'green' => 'greenfilter.svg',
 															'yellow' => 'yellowfilter.svg',
@@ -470,16 +470,16 @@ portal_start(__DIR__, [
 															<?php if ($filterStatus === null || !isset($filterSvgMap[$filterStatus])): ?>
 																<div class="filter-placeholder">
 																	<?php echo_svg_inline('nofilter.svg', 28); ?>
-																	<button class="add-filter-btn" title="Add filter" onclick="window.location.href='airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>'">Add</button>
+																	<button class="add-filter-btn" title="Add filter" onclick="window.location.href='sections/airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>'">Add</button>
 																</div>
 															<?php else: ?>
-																<a class="airfilters-status-link" href="airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="Air filters condition: <?php echo htmlspecialchars((string)$filterCondition); ?>%">
+																<a class="airfilters-status-link" href="sections/airfilters.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="Air filters condition: <?php echo htmlspecialchars((string)$filterCondition); ?>%">
 																	<img src="assets/images/<?php echo htmlspecialchars($filterSvgMap[$filterStatus]); ?>" alt="<?php echo htmlspecialchars($filterStatus); ?> air filter" style="height:28px;vertical-align:middle;" />
 																</a>
 															<?php endif; ?>
 														</td>
 														<td class="tires-cell">
-															<?php $tiresHref = 'tires.php?id=' . (int)$eq['equipment_id']; ?>
+															<?php $tiresHref = 'sections/tires.php?id=' . (int)$eq['equipment_id']; ?>
 															<a href="<?php echo htmlspecialchars($tiresHref, ENT_QUOTES); ?>" title="View tires" style="display:inline-block;">
 																<img src="assets/images/tires.svg" alt="Tires" style="height:28px;vertical-align:middle;" />
 															</a>
@@ -499,7 +499,7 @@ portal_start(__DIR__, [
 																?>
 																<span class="warranty-display">
 																	<?php if ($warrantyFiles > 0): ?>
-																		<a href="warranty.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="View warranty" style="display:inline-block;">
+																		<a href="sections/warranty.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="View warranty" style="display:inline-block;">
 																			<img src="assets/images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" />
 																		</a>
 																	<?php else: ?>
@@ -719,7 +719,7 @@ portal_start(__DIR__, [
 				   	   	   <label for="edit_warranty">Warranty</label>
 				   	   	   <label class="equipment-file-label add-more-btn" id="warranty_file_label" for="edit_warranty">
 				   	   	   	   Add More
-				   	   	   	   <input id="edit_warranty" name="warranty[]" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" multiple style="display:none;" />
+				   	   	   	   <input id="edit_warranty" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" multiple style="display:none;" />
 				   	   	   </label>
 				   	   	   <div class="equipment-upload-preview" data-field="warranty"></div>
 				   	   </div>

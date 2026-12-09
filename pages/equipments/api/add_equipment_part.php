@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
+if (!defined('IS_API')) define('IS_API', true);
+require_once __DIR__ . '/../../../partials/permissions.php';
+require_edit_api('equipments');
 
 header('Content-Type: application/json');
 
@@ -98,5 +101,6 @@ try {
     if (isset($conn)) {
         $conn->rollback();
     }
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    error_log('add_equipment_part: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'error' => 'Could not save the part']);
 }

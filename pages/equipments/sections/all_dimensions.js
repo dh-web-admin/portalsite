@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var table = document.querySelector('.dimension-table').outerHTML;
         var win = window.open('', '', 'width=900,height=700');
         win.document.write('<html><head><title>Print Table</title>');
-        win.document.write('<link rel="stylesheet" href="../../assets/css/base.css" />');
+        win.document.write('<link rel="stylesheet" href="../../../assets/css/base.css" />');
         win.document.write('<style>body{background:#fff!important;} .dimension-table{margin-top:24px;} th,td{font-size:13px;padding:4px 8px;} </style>');
         win.document.write('</head><body>');
         win.document.write(table);

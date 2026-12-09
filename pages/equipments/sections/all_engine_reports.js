@@ -53,7 +53,7 @@
         if (!table) return alert('No table to print');
         var win = window.open('', '_blank');
         win.document.write('<html><head><title>Print Equipment History</title>');
-        win.document.write('<link rel="stylesheet" href="../../assets/css/base.css"/>');
+        win.document.write('<link rel="stylesheet" href="../../../assets/css/base.css"/>');
         win.document.write('<style>table{width:100%; border-collapse:collapse;} th,td{padding:8px; border:1px solid #ddd;}</style>');
         win.document.write('</head><body>');
         win.document.write(table.outerHTML);

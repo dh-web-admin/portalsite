@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
             fetchAllEquipmentFilters(function(allData) {
                 var printWindow = window.open('', '', 'height=700,width=1000');
                 printWindow.document.write('<html><head><title>Print Filters Cheat Sheet</title>');
-                printWindow.document.write('<link rel="stylesheet" href="../../assets/css/base.css" />');
+                printWindow.document.write('<link rel="stylesheet" href="../../../assets/css/base.css" />');
                 printWindow.document.write('<style>body{font-family:sans-serif;} table{border-collapse:collapse;width:100%;margin-bottom:32px;} th,td{border:1px solid #eee;padding:8px 12px;text-align:left;} th{background:#f3f4f6;} .equip-header{font-weight:bold;background:#e0e7ff;font-size:1.1em;}</style>');
                 printWindow.document.write('</head><body >');
                 printWindow.document.write('<h2>All Filters Cheat Sheet</h2>');

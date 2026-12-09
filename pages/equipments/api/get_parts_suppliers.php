@@ -6,7 +6,11 @@ require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../partials/permissions.php';
 
-require_edit_api('equipments');
+if (empty($_SESSION['email'])) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    exit;
+}
 
 try {
     $sql = "SELECT client_id, client_name, current_employer, client_email, client_address, contact_phone, client_type FROM clients WHERE LOWER(client_type) = 'parts supplier'";

@@ -75,12 +75,21 @@ if (!in_array($air_filters, ['green','yellow','red'], true)) {
     $air_filters = '';
 }
 
-// File upload field
-$warranty_file = $_FILES['warranty'] ?? null;
-
 if ($dhss_equipment_number === '' || $type === '') {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'DHSS Equipment number and type are required']);
+    exit();
+}
+
+// The table has no unique rule on this number, so check here.
+$dup = $conn->prepare('SELECT 1 FROM equipments WHERE LOWER(TRIM(dhss_equipment_number)) = LOWER(?) LIMIT 1');
+$dup->bind_param('s', $dhss_equipment_number);
+$dup->execute();
+$exists = $dup->get_result()->fetch_row() !== null;
+$dup->close();
+if ($exists) {
+    http_response_code(409);
+    echo json_encode(['success' => false, 'message' => 'DHSS Equipment number already exists']);
     exit();
 }
 
@@ -111,59 +120,23 @@ $stmt->bind_param(
     $oil_status,
     $air_filters
 );
-$ok = $stmt->execute();
-if (!$ok) {
-    $err = $stmt->error;
+try {
+    $stmt->execute();
+} catch (mysqli_sql_exception $e) {
     $stmt->close();
-    if (stripos($err, 'Duplicate') !== false) {
+    if ($e->getCode() === 1062) {
         http_response_code(409);
         echo json_encode(['success' => false, 'message' => 'DHSS Equipment number already exists']);
         exit();
     }
+    error_log('add_equipment: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Insert failed: ' . $err]);
+    echo json_encode(['success' => false, 'message' => 'Could not save the equipment']);
     exit();
 }
 $insertId = $stmt->insert_id;
 $stmt->close();
 
-// Handle file uploads and insert into equipment_uploads
-$upload_dir = realpath(__DIR__ . '/../../../uploads/equipment');
-if (!is_dir($upload_dir)) {
-    mkdir($upload_dir, 0777, true);
-}
-
-function handle_upload($file, $equipment_id, $field, $conn, $upload_dir) {
-    if ($file && isset($file['tmp_name']) && is_uploaded_file($file['tmp_name'])) {
-        // Extra debug: check directory is writable
-        if (!is_writable($upload_dir)) {
-            error_log('Upload directory not writable: ' . $upload_dir);
-            http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Upload directory is not writable.']);
-            exit();
-        }
-        require_once __DIR__ . '/../../../partials/upload_guard.php';
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-        if (upload_extension_is_dangerous($ext)) {
-            http_response_code(422);
-            echo json_encode(['success' => false, 'message' => 'File type not allowed.']);
-            exit();
-        }
-        $safe_name = uniqid($field . '_') . '.' . $ext;
-        $target = $upload_dir . DIRECTORY_SEPARATOR . $safe_name;
-        if (move_uploaded_file($file['tmp_name'], $target)) {
-            $url = 'uploads/equipment/' . $safe_name;
-            $stmt = $conn->prepare('INSERT INTO equipment_uploads (equipment_id, field, file_url) VALUES (?, ?, ?)');
-            $stmt->bind_param('iss', $equipment_id, $field, $url);
-            $stmt->execute();
-            $stmt->close();
-            return $url;
-        }
-    }
-    return null;
-}
-
-handle_upload($warranty_file, $insertId, 'warranty', $conn, $upload_dir);
 
 echo json_encode(['success' => true, 'equipment_id' => $insertId]);
 exit();

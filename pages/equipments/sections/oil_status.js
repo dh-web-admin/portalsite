@@ -570,7 +570,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 				var ref = document.referrer || '';
 				if (ref && ref.indexOf(location.origin) === 0) { history.back(); return; }
 			} catch (e) {}
-			window.location.href = 'index.php';
+			window.location.href = '../view.php';
 		});
 	})();
 

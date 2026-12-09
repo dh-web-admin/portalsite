@@ -54,7 +54,7 @@ if ($tire_id <= 0) {
         $insStmt = $conn->prepare('INSERT INTO tire_info (equipment_id, steer_tire_make, steer_tire_model, steer_tire_size, drive_tire_make, drive_tire_model, drive_tire_size) VALUES (?, ?, ?, ?, ?, ?, ?)');
         if (!$insStmt) {
             http_response_code(500);
-            echo json_encode(['success' => false, 'error' => 'Prepare failed: ' . $conn->error]);
+            echo json_encode(['success' => false, 'error' => 'Could not save tire info']);
             exit;
         }
         $insStmt->bind_param('issssss', $equipment_id, $steer_tire_make, $steer_tire_model, $steer_tire_size, $drive_tire_make, $drive_tire_model, $drive_tire_size);
@@ -62,7 +62,7 @@ if ($tire_id <= 0) {
             $err = $insStmt->error ?: $conn->error;
             $insStmt->close();
             http_response_code(500);
-            echo json_encode(['success' => false, 'error' => $err]);
+            echo json_encode(['success' => false, 'error' => 'Could not save tire info']);
             exit;
         }
         $insStmt->close();
@@ -81,7 +81,7 @@ $stmt->close();
 if ($success) {
     echo json_encode(['success' => true, 'tire_id' => $tire_id]);
 } else {
-    echo json_encode(['success' => false, 'error' => $conn->error]);
+    echo json_encode(['success' => false, 'error' => 'Could not save tire info']);
 }
 
 exit;

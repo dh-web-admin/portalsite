@@ -9,6 +9,9 @@ if (!isset($_SESSION['email']) || !isset($_SESSION['name'])) {
 }
 
 require_once __DIR__ . '/../../../config/config.php';
+if (!defined('IS_API')) define('IS_API', true);
+require_once __DIR__ . '/../../../partials/permissions.php';
+require_edit_api('equipments');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

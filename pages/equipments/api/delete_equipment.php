@@ -17,7 +17,7 @@ if ($equipmentId <= 0) {
 $stmt = $conn->prepare('DELETE FROM equipments WHERE equipment_id = ?');
 if (!$stmt) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Prepare failed: ' . $conn->error]);
+    echo json_encode(['success' => false, 'message' => 'Could not delete the equipment']);
     exit();
 }
 $stmt->bind_param('i', $equipmentId);
@@ -26,6 +26,6 @@ if ($stmt->execute()) {
     exit();
 } else {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => $stmt->error]);
+    echo json_encode(['success' => false, 'message' => 'Could not delete the equipment']);
     exit();
 }

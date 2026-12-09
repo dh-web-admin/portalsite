@@ -109,7 +109,7 @@ portal_start(__DIR__, [
 ?>
                 <div class="equipment-detail-page">
                     <div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left">
-                        <a href="../index.php" class="equipment-back-btn">
+                        <a href="../view.php" class="equipment-back-btn">
                             <span>Back ← </span>
                         </a>
                     </div>

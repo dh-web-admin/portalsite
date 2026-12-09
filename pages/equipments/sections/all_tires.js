@@ -22,7 +22,7 @@ document.getElementById('printTableBtn').addEventListener('click', function() {
     var table = document.querySelector('.engine-table-area').innerHTML;
     var win = window.open('', '', 'width=1200,height=800');
     win.document.write('<html><head><title>Print Table</title>');
-    win.document.write('<link rel="stylesheet" href="../../assets/css/base.css" />');
+    win.document.write('<link rel="stylesheet" href="../../../assets/css/base.css" />');
     win.document.write('<style>body{background:#fff;}table{width:100%;border-collapse:collapse;}th,td{padding:10px;border:1px solid #ccc;}th{background:#f3f4f6;}</style>');
     win.document.write('</head><body>');
     win.document.write(table);

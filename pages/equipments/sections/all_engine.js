@@ -89,10 +89,10 @@ document.getElementById('printTableBtn').addEventListener('click', function() {
     var table = document.querySelector('.engine-table-area');
     var printWindow = window.open('', '', 'height=600,width=1200');
     printWindow.document.write('<html><head><title>Print Table</title>');
-    printWindow.document.write('<link rel="stylesheet" href="../../assets/css/base.css">');
-    printWindow.document.write('<link rel="stylesheet" href="../../assets/css/admin-layout.css">');
-    printWindow.document.write('<link rel="stylesheet" href="../../assets/css/dashboard.css">');
-    printWindow.document.write('<link rel="stylesheet" href="style.css">');
+    printWindow.document.write('<link rel="stylesheet" href="../../../assets/css/base.css">');
+    printWindow.document.write('<link rel="stylesheet" href="../../../assets/css/admin-layout.css">');
+    printWindow.document.write('<link rel="stylesheet" href="../../../assets/css/dashboard.css">');
+    printWindow.document.write('<link rel="stylesheet" href="all_engine.css">');
     printWindow.document.write('</head><body >');
     printWindow.document.write(table.innerHTML);
     printWindow.document.write('</body></html>');

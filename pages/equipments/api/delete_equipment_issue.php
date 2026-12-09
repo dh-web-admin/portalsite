@@ -3,29 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../partials/permissions.php';
-header('Content-Type: application/json');
-
-// perform a targeted permission check so we can return helpful diagnostics for non-admin editors
-if (empty($_SESSION['email'])) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
-    exit();
-}
-
-$role = null;
-if (function_exists('get_current_role')) $role = get_current_role();
-$canEdit = false;
-if (function_exists('can_edit_page')) $canEdit = can_edit_page('equipments');
-
-if (!$canEdit) {
-    http_response_code(403);
-    $ovr = null;
-    if (!empty($_SESSION['email']) && function_exists('get_user_page_override')) {
-        $ovr = get_user_page_override($_SESSION['email'], 'equipments');
-    }
-    echo json_encode(['success' => false, 'message' => 'Forbidden', 'debug' => ['role' => $role, 'email' => $_SESSION['email'] ?? null, 'override' => $ovr]]);
-    exit();
-}
+require_edit_api('equipments');
 
 // Validate and collect POST data
 $issue_id = isset($_POST['issue_id']) ? (int)$_POST['issue_id'] : 0;
