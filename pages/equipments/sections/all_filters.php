@@ -21,18 +21,15 @@ $defaultFilters = [
 ];
 
 // --- Ensure all default filters exist for all equipments ---
-$equipments = array_column(db_rows("SELECT equipment_id FROM equipments ORDER BY equipment_id ASC"), 'equipment_id');
-foreach ($equipments as $eid) {
-    foreach ($defaultFilters as $fname) {
-        $exists = (bool)db_row('SELECT 1 FROM filter_info WHERE equipment_id = ? AND filter_name = ? LIMIT 1', [$eid, $fname]);
-        if (!$exists) {
-            $stmt = db()->prepare('INSERT INTO filter_info (equipment_id, filter_name) VALUES (?, ?)');
-            $stmt->bind_param('is', $eid, $fname);
-            $stmt->execute();
-            $stmt->close();
-        }
-    }
-}
+$names = implode(' UNION ALL ', array_fill(0, count($defaultFilters), 'SELECT ? AS name'));
+$stmt = db()->prepare(
+    "INSERT INTO filter_info (equipment_id, filter_name)
+     SELECT e.equipment_id, d.name FROM equipments e CROSS JOIN ($names) d
+      WHERE NOT EXISTS (SELECT 1 FROM filter_info f WHERE f.equipment_id = e.equipment_id AND f.filter_name = d.name)"
+);
+$stmt->bind_param(str_repeat('s', count($defaultFilters)), ...$defaultFilters);
+$stmt->execute();
+$stmt->close();
 
 portal_start(__DIR__, [
     'title' => 'All Filters',
@@ -69,11 +66,11 @@ portal_start(__DIR__, [
                 </div>
                 <div style="margin-bottom:12px;">
                     <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Part Number</label>
-                    <input type="text" name="part_number" id="edit_part_number" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                    <input type="text" name="part_number_1" id="edit_part_number" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
                 </div>
                 <div style="margin-bottom:18px;">
                     <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Make</label>
-                    <input type="text" name="make" id="edit_make" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                    <input type="text" name="make_1" id="edit_make" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
                 </div>
                 <div style="display:flex;gap:16px;justify-content:flex-end;">
                     <button type="button" id="cancelEditFilterBtn" style="background:#e5e7eb;color:#374151;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Cancel</button>
@@ -150,11 +147,11 @@ portal_start(__DIR__, [
                                     </div>
                                     <div style="margin-bottom:12px;">
                                         <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Part Number</label>
-                                        <input type="text" name="part_number" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                        <input type="text" name="part_number_1" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
                                     </div>
                                     <div style="margin-bottom:18px;">
                                         <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Make</label>
-                                        <input type="text" name="make" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                        <input type="text" name="make_1" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
                                     </div>
                                     <div style="display:flex;gap:16px;justify-content:flex-end;">
                                         <button type="button" id="cancelAddFilterBtn" style="background:#e5e7eb;color:#374151;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Cancel</button>

@@ -2,6 +2,13 @@
  * All Filters — per-equipment filter cards, add/edit filter modals, and the
  * whole-fleet print/CSV export.
  */
+// Saved values are shown as text, never as markup.
+function esc(v) {
+    return v == null ? '' : String(v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
 // Print and Download CSV for ALL filters (all equipment)
 document.addEventListener('DOMContentLoaded', function() {
     var printBtn = document.getElementById('printTableBtn');
@@ -40,16 +47,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 printWindow.document.write('<thead><tr><th>Equipment</th><th>Filter Name</th><th>Date</th><th>Hours</th><th>Part Number</th><th>Make</th></tr></thead><tbody>');
                 allData.forEach(function(equip) {
                     // Equipment header row
-                    printWindow.document.write('<tr class="equip-header"><td colspan="6">' + equip.label + '</td></tr>');
+                    printWindow.document.write('<tr class="equip-header"><td colspan="6">' + esc(equip.label) + '</td></tr>');
                     if (equip.filters && equip.filters.length > 0) {
                         equip.filters.forEach(function(row) {
                             printWindow.document.write('<tr>');
                             printWindow.document.write('<td></td>');
-                            printWindow.document.write('<td>' + (row.filter_name || '') + '</td>');
-                            printWindow.document.write('<td>' + (row.filter_date || '') + '</td>');
-                            printWindow.document.write('<td>' + (row.hours || '') + '</td>');
-                            printWindow.document.write('<td>' + (row.part_number || '') + '</td>');
-                            printWindow.document.write('<td>' + (row.make || '') + '</td>');
+                            printWindow.document.write('<td>' + (esc(row.filter_name) || '') + '</td>');
+                            printWindow.document.write('<td>' + (esc(row.filter_date) || '') + '</td>');
+                            printWindow.document.write('<td>' + (esc(row.hours) || '') + '</td>');
+                            printWindow.document.write('<td>' + (esc(row.part_number) || '') + '</td>');
+                            printWindow.document.write('<td>' + (esc(row.make) || '') + '</td>');
                             printWindow.document.write('</tr>');
                         });
                     } else {
@@ -240,40 +247,40 @@ document.querySelectorAll('.equipment-list-btn').forEach(function(btn) {
         fetch('../api/fetch_equipment_filters.php?equipment_id=' + encodeURIComponent(eqid))
             .then(response => response.json())
             .then(data => {
-                let tableHtml = '<div style="font-size:1.1rem;color:#374151;margin-bottom:18px;font-weight:600;">' + label + '</div>';
+                let tableHtml = '<div style="font-size:1.1rem;color:#374151;margin-bottom:18px;font-weight:600;">' + esc(label) + '</div>';
                 tableHtml += '<div style="max-height:70vh;overflow-y:auto;padding-right:8px;">';
                 // Always show 4 per row, compact cards
                 if (data && data.length > 0) {
                     tableHtml += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">';
                     data.forEach(row => {
                         tableHtml += '<div class="filter-card" ' +
-                            'data-filter_id="' + (row.filter_id || '') + '" ' +
-                            'data-filter_name="' + (row.filter_name || 'Filter') + '" ' +
-                            'data-filter_date="' + (row.filter_date || '') + '" ' +
-                            'data-hours="' + (row.hours || '') + '" ' +
-                            'data-part_number="' + (row.part_number || '') + '" ' +
-                            'data-make="' + (row.make || '') + '" ' +
+                            'data-filter_id="' + (esc(row.filter_id) || '') + '" ' +
+                            'data-filter_name="' + (esc(row.filter_name) || 'Filter') + '" ' +
+                            'data-filter_date="' + (esc(row.filter_date) || '') + '" ' +
+                            'data-hours="' + (esc(row.hours) || '') + '" ' +
+                            'data-part_number="' + (esc(row.part_number) || '') + '" ' +
+                            'data-make="' + (esc(row.make) || '') + '" ' +
                             'style="min-width:0;max-width:100%;height:auto;padding:0 0 2px 0;">';
                         // Edit button (hidden by default, shown on hover)
                         tableHtml += '<button class="edit-filter-btn" title="Edit Filter">Edit</button>';
-                        tableHtml += '<div style="background:#f3f4f6;font-weight:600;padding:8px 10px 7px 14px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:1.05rem;">' + (row.filter_name || 'Filter') + '</div>';
+                        tableHtml += '<div style="background:#f3f4f6;font-weight:600;padding:8px 10px 7px 14px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:1.05rem;">' + (esc(row.filter_name) || 'Filter') + '</div>';
                         tableHtml += '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
                         tableHtml += '<tbody>';
                         tableHtml += '<tr>' +
                             '<th style="padding:7px 10px 7px 16px;text-align:left;width:52%;color:#374151;font-weight:600;">Date</th>' +
-                            '<td style="padding:7px 8px;">' + (row.filter_date || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
+                            '<td style="padding:7px 8px;">' + (esc(row.filter_date) || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
                         '</tr>';
                         tableHtml += '<tr>' +
                             '<th style="padding:7px 10px 7px 16px;text-align:left;color:#374151;font-weight:600;">Hours</th>' +
-                            '<td style="padding:7px 8px;">' + (row.hours || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
+                            '<td style="padding:7px 8px;">' + (esc(row.hours) || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
                         '</tr>';
                         tableHtml += '<tr>' +
                             '<th style="padding:7px 10px 7px 16px;text-align:left;color:#374151;font-weight:600;">Part Number</th>' +
-                            '<td style="padding:7px 8px;">' + (row.part_number || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
+                            '<td style="padding:7px 8px;">' + (esc(row.part_number) || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
                         '</tr>';
                         tableHtml += '<tr>' +
                             '<th style="padding:7px 10px 7px 16px;text-align:left;color:#374151;font-weight:600;">Make</th>' +
-                            '<td style="padding:7px 8px;">' + (row.make || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
+                            '<td style="padding:7px 8px;">' + (esc(row.make) || '<span style="color:#999;font-style:italic;">N/A</span>') + '</td>' +
                         '</tr>';
                         tableHtml += '</tbody></table>';
                         tableHtml += '</div>'; // filter-card end

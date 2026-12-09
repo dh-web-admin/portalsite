@@ -7,6 +7,12 @@ require_once __DIR__ . '/../../../src/bootstrap.php';
 // Get equipment ID early for redirects
 $equipmentId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
+// Adding, editing and deleting need edit permission.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !can_edit_page('equipments')) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 // Create table if not exists
 db()->query("CREATE TABLE IF NOT EXISTS whishlists (id INT AUTO_INCREMENT PRIMARY KEY, equipment_id INT NOT NULL, item_text TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
 

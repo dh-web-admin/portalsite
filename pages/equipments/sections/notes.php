@@ -7,18 +7,19 @@ require_once __DIR__ . '/../../../src/bootstrap.php';
 // Get equipment ID early for redirects
 $equipmentId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
+// Adding, editing and deleting need edit permission.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !can_edit_page('equipments')) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 // Create tables if not exists
 $conn->query("CREATE TABLE IF NOT EXISTS equipment_notes (id INT AUTO_INCREMENT PRIMARY KEY, equipment_id INT NOT NULL, item_text TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
 $conn->query("CREATE TABLE IF NOT EXISTS note_attachments (id INT AUTO_INCREMENT PRIMARY KEY, note_id INT NOT NULL, equipment_id INT NOT NULL, filename VARCHAR(255) NOT NULL, original_name VARCHAR(255) NOT NULL, mime_type VARCHAR(100) NOT NULL DEFAULT '', size_bytes INT NOT NULL DEFAULT 0, uploaded_by INT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
 
-// Upload directory (same pattern as equipment uploads)
-$isProduction = getenv('RAILWAY_ENVIRONMENT') !== false;
-$uploads_mount = getenv('UPLOADS_MOUNT_PATH') ?: '/portalsite/uploads';
-if ($isProduction) {
-    $noteUploadDir = rtrim($uploads_mount, '/') . '/equipment/';
-} else {
-    $noteUploadDir = __DIR__ . '/../../../uploads/equipment/';
-}
+// Upload directory (same as equipment uploads)
+require_once __DIR__ . '/../equipment_lib.php';
+$noteUploadDir = equipment_upload_dir() . '/';
 
 // Handle attachment delete BEFORE any output
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_attachment_id'])) {
@@ -56,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
             if (file_exists($fp)) @unlink($fp);
         }
         $aRes->close();
-        $conn->prepare('DELETE FROM note_attachments WHERE note_id = ?')->execute();
         $stmt = $conn->prepare('DELETE FROM note_attachments WHERE note_id = ?');
         $stmt->bind_param('i', $deleteId);
         $stmt->execute();

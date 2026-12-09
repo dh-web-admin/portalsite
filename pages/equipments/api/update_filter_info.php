@@ -127,12 +127,14 @@ $filter_life_param = $filter_life_input === '' ? '' : $filter_life_input;
 
 // Look up equipment to calculate persisted filter_hours
 $equipment_id = 0;
-if ($lookup = $conn->prepare('SELECT equipment_id FROM filter_info WHERE filter_id = ? LIMIT 1')) {
+$existingHours = null;
+if ($lookup = $conn->prepare('SELECT equipment_id, hours FROM filter_info WHERE filter_id = ? LIMIT 1')) {
     $lookup->bind_param('i', $filter_id);
     $lookup->execute();
     $res = $lookup->get_result();
     $row = $res ? $res->fetch_assoc() : null;
     $equipment_id = $row ? (int) ($row['equipment_id'] ?? 0) : 0;
+    $existingHours = $row['hours'] ?? null;
     $lookup->close();
 }
 
@@ -148,21 +150,32 @@ if ($equipment_id > 0 && ($hStmt = $conn->prepare('SELECT COALESCE(current_hours
     $hStmt->close();
 }
 
-$base_hours = $hours_input === '' ? 0.0 : (float) $hours_input;
+$hoursSent = array_key_exists('hours', $_POST);
+$base_hours = $hoursSent ? ($hours_input === '' ? 0.0 : (float) $hours_input) : (float) ($existingHours ?? 0);
 $filter_hours_val = max(0, $equipment_hours - $base_hours);
 
-$sql = 'UPDATE filter_info SET filter_name = ?, filter_date = ?, hours = NULLIF(?, ""), filter_life = NULLIF(?, ""), part_number_1 = ?, make_1 = ?, part_number_2 = ?, make_2 = ?, filter_hours = ? WHERE filter_id = ?';
-$stmt = $conn->prepare($sql);
-if (!$stmt) {
-    json_exit_update_filter(['success' => false, 'error' => 'Prepare failed: ' . $conn->error], 500);
+// Only the fields present in the request change; the rest keep their values.
+$fieldValues = [
+    'filter_name'   => $filter_name,
+    'filter_date'   => $filter_date,
+    'hours'         => $hours_input === '' ? null : $hours_input,
+    'filter_life'   => $filter_life_input === '' ? null : $filter_life_input,
+    'part_number_1' => $part_number_1,
+    'make_1'        => $make_1,
+    'part_number_2' => $part_number_2,
+    'make_2'        => $make_2,
+];
+$set = ['filter_hours = ?'];
+$values = [$filter_hours_val];
+foreach ($fieldValues as $field => $value) {
+    if (!array_key_exists($field, $_POST)) continue;
+    $set[] = "$field = ?";
+    $values[] = $value;
 }
-$stmt->bind_param('ssssssssdi', $filter_name, $filter_date, $hours_param, $filter_life_param, $part_number_1, $make_1, $part_number_2, $make_2, $filter_hours_val, $filter_id);
-$ok = $stmt->execute();
-if (!$ok) {
-    $err = $stmt->error;
-    $stmt->close();
-    json_exit_update_filter(['success' => false, 'error' => $err ?: 'Update failed'], 500);
-}
+$values[] = $filter_id;
+$stmt = $conn->prepare('UPDATE filter_info SET ' . implode(', ', $set) . ' WHERE filter_id = ?');
+$stmt->bind_param('d' . str_repeat('s', count($values) - 2) . 'i', ...$values);
+$stmt->execute();
 $stmt->close();
 
 $row = null;

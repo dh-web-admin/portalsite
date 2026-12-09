@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function() {
         uploadBtnContainer.classList.remove('visible');
         imageInput.value = '';
 
-        var apiUrl = '/pages/equipments/api/get_equipment_uploads.php';
+        var apiUrl = '../api/get_equipment_uploads.php';
 
         fetch(apiUrl + '?equipment_id=' + encodeURIComponent(equipmentId))
             .then(function(res){
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             if (!confirm('Delete this image?')) return;
                             var uploadId = upload.id || card.getAttribute('data-upload-id');
                             if (!uploadId) return alert('Missing upload id');
-                            fetch('/pages/equipments/api/delete_equipment_upload.php', {
+                            fetch('../api/delete_equipment_upload.php', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                                 body: 'id=' + encodeURIComponent(uploadId)
@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function() {
         countMsg.textContent = 'Uploading ' + selectedFiles.length + ' image(s)...';
         countMsg.style.color = '#667eea';
 
-        var apiUrl = '/pages/equipments/api/add_equipment_upload.php';
+        var apiUrl = '../api/add_equipment_upload.php';
 
         var uploads = selectedFiles.map(function(file) {
             var fd = new FormData();
