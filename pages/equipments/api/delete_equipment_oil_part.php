@@ -45,6 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
 if ($id <= 0) json_exit_del(['success' => false, 'message' => 'Invalid id'], 400);
 
+$eqRow = $conn->query('SELECT equipment_id FROM equipment_oil_parts WHERE id=' . (int)$id . ' LIMIT 1');
+$partEquipmentId = ($eqRow && ($r = $eqRow->fetch_assoc())) ? (int)$r['equipment_id'] : 0;
 $stmt = $conn->prepare('DELETE FROM equipment_oil_parts WHERE id=?');
 if (!$stmt) json_exit_del(['success' => false, 'message' => 'DB prepare failed'], 500);
 $stmt->bind_param('i', $id);
@@ -52,6 +54,10 @@ $ok = $stmt->execute();
 if (!$ok) { $err = $stmt->error; $stmt->close(); json_exit_del(['success'=>false,'message'=>'Delete failed: '.$err], 500); }
 $stmt->close();
 
+if ($partEquipmentId > 0) {
+    require_once __DIR__ . '/../equipment_lib.php';
+    equipment_recompute_oil_status($conn, $partEquipmentId);
+}
 json_exit_del(['success' => true, 'id' => $id], 200);
 
 ?>

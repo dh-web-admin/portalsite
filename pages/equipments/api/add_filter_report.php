@@ -180,7 +180,7 @@ try {
 
 // Fetch updated filter row to send back to client
 $updated = null;
-if ($stmt = $conn->prepare('SELECT filter_id, equipment_id, filter_name, filter_date, hours, filter_life, part_number, make, filter_hours FROM filter_info WHERE filter_id=? AND equipment_id=? LIMIT 1')) {
+if ($stmt = $conn->prepare('SELECT filter_id, equipment_id, filter_name, filter_date, hours, filter_life, part_number_1, make_1, part_number_2, make_2, filter_hours FROM filter_info WHERE filter_id=? AND equipment_id=? LIMIT 1')) {
     $stmt->bind_param('ii', $filter_id, $equipment_id);
     $stmt->execute();
     $res = $stmt->get_result();

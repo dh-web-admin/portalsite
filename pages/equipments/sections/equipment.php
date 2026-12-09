@@ -36,29 +36,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_changes']) && is
         $params[] = $_POST[$field] ?? '';
         $types .= 's';
     }
-    $params[] = $_POST['equipment_id'];
+    $params[] = (int)$_POST['equipment_id'];
     $types .= 'i';
     $sql = 'UPDATE equipments SET ' . implode(', ', $updates) . ' WHERE equipment_id = ?';
     $stmt = $conn->prepare($sql);
     $stmt->bind_param($types, ...$params);
     $stmt->execute();
     // Redirect to view mode after save
-    $redirectUrl = 'equipment.php?id=' . $_POST['equipment_id'];
+    $redirectUrl = 'equipment.php?id=' . (int)$_POST['equipment_id'];
     header('Location: ' . $redirectUrl);
     exit();
 }
 
 // Handle delete request
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_equipment']) && isset($_POST['equipment_id'])) {
-    $deleteId = (int)$_POST['equipment_id'];
-    if ($deleteId > 0) {
-        $stmt = $conn->prepare('DELETE FROM equipments WHERE equipment_id = ?');
-        $stmt->bind_param('i', $deleteId);
-        $stmt->execute();
-        $redirectUrl = 'index.php';
-        header('Location: ' . $redirectUrl);
-        exit();
-    }
+    require_once __DIR__ . '/../equipment_lib.php';
+    equipment_delete($conn, (int)$_POST['equipment_id']);
+    header('Location: ../view.php');
+    exit();
 }
 
 // Get equipment ID from query string

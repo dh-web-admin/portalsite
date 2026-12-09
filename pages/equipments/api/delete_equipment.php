@@ -14,18 +14,16 @@ if ($equipmentId <= 0) {
     exit();
 }
 
-$stmt = $conn->prepare('DELETE FROM equipments WHERE equipment_id = ?');
-if (!$stmt) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not delete the equipment']);
-    exit();
-}
-$stmt->bind_param('i', $equipmentId);
-if ($stmt->execute()) {
+require_once __DIR__ . '/../equipment_lib.php';
+try {
+    if (!equipment_delete($conn, $equipmentId)) {
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Equipment not found.']);
+        exit();
+    }
     echo json_encode(['success' => true]);
-    exit();
-} else {
+} catch (Throwable $e) {
+    error_log('delete_equipment: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Could not delete the equipment']);
-    exit();
 }

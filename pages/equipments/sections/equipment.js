@@ -49,6 +49,18 @@ function closeNewIssueModalFn() {
     }
 }
 
+// A repaired issue must say what state the machine was left in: that is what
+// decides the machine's engine color (see equipment_lib.php).
+function syncConditionAfterRequired() {
+    var dateEl = document.getElementById('edit_date_repaired');
+    var afterSel = document.getElementById('edit_condition_after');
+    if (dateEl && afterSel) afterSel.required = dateEl.value.trim() !== '';
+}
+document.addEventListener('DOMContentLoaded', function () {
+    var dateEl = document.getElementById('edit_date_repaired');
+    if (dateEl) { dateEl.addEventListener('input', syncConditionAfterRequired); dateEl.addEventListener('change', syncConditionAfterRequired); }
+});
+
 function openEditIssueModal(rowData) {
     if (editIssueModal && rowData) {
         // Set issue ID
@@ -69,6 +81,9 @@ function openEditIssueModal(rowData) {
         document.getElementById('edit_date_repaired').value = formatDateTimeLocal(rowData.date_repaired);
         document.getElementById('edit_repair_mechanic').value = rowData.repair_mechanic || '';
         document.getElementById('edit_parts_fixed').value = rowData.parts_fixed || '';
+        var afterSel = document.getElementById('edit_condition_after');
+        if (afterSel) afterSel.value = rowData.condition_after_repair || '';
+        syncConditionAfterRequired();
         // Populate existing pictures list (store raw value and render thumbnails/links)
         document.getElementById('edit_existing_pictures').value = rowData.pictures || '';
         const previewDiv = document.getElementById('edit_pictures_preview');
@@ -183,6 +198,10 @@ if (editTopFieldsBtn) {
 function formatDateTimeLocal(dateStr) {
     // Return date-only string YYYY-MM-DD for date inputs (no time)
     if (!dateStr) return '';
+    // Take the date as written: new Date('2026-12-02') means midnight UTC,
+    // which is the evening before in US time zones.
+    const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(dateStr));
+    if (m) return m[1];
     try {
         const date = new Date(dateStr);
         const pad = n => n.toString().padStart(2, '0');
@@ -405,77 +424,52 @@ if (editIssueForm) {
                     if (saveEditIssueBtn) { saveEditIssueBtn.disabled = false; saveEditIssueBtn.textContent = 'Save edited copy'; }
                 });
         } else {
-            // Top fields are readonly, so update existing issue
-            const updateFd = new FormData();
-            updateFd.append('issue_id', issueId);
-            updateFd.append('equipment_id', document.getElementById('edit_equipment_id').value || '');
-            updateFd.append('operating_condition', document.getElementById('edit_operating_condition').value || '');
-            updateFd.append('mechanic_diagnosis', document.getElementById('edit_mechanic_diagnosis').value || '');
-            updateFd.append('date_repaired', document.getElementById('edit_date_repaired').value || '');
-            updateFd.append('equipment_hours_at_repair', document.getElementById('edit_equipment_hours').value || '');
-            updateFd.append('repair_mechanic', document.getElementById('edit_repair_mechanic').value || '');
-            updateFd.append('parts_fixed', document.getElementById('edit_parts_fixed').value || '');
-            // Optional: condition after repair — if provided, send separately so it can update equipment condition without overwriting original issue condition
-            var afterCondEl = document.getElementById('edit_condition_after');
-            if (afterCondEl && afterCondEl.value) {
-                updateFd.append('condition_after_repair', afterCondEl.value);
-            }
-
-            // First, update the issue record (robustly parse response and show server text on failure)
-            fetch('../api/update_equipment_issue.php', { method: 'POST', body: updateFd, credentials: 'same-origin' })
-                .then(async r => {
-                    const text = await r.text();
-                    try {
-                        return JSON.parse(text);
-                    } catch (err) {
-                        console.error('Update issue API returned non-JSON:', text);
-                        if (editIssueError) { editIssueError.textContent = 'Server error: ' + (text || 'empty response'); editIssueError.style.display = 'block'; }
-                        throw new Error('InvalidJSON');
-                    }
-                })
-                .then(async res => {
-                    if (!res.success) {
-                        if (editIssueError) { editIssueError.textContent = res.message || 'Failed to update issue.'; editIssueError.style.display = 'block'; }
-                        return;
-                    }
-
-                    // After update, check for selected files to upload
-                    const fileInput = document.getElementById('edit_pictures_input');
+            // Top fields are readonly, so update the existing issue: upload any
+            // new pictures first, then save everything in one request.
+            (async function () {
+                const fileInput = document.getElementById('edit_pictures_input');
+                let pictures = document.getElementById('edit_existing_pictures').value || '';
+                try {
                     if (fileInput && fileInput.files && fileInput.files.length > 0) {
-                        const files = Array.from(fileInput.files);
                         const fdUpload = new FormData();
                         fdUpload.append('equipment_id', document.getElementById('edit_equipment_id').value || '');
                         fdUpload.append('field', 'issue');
-                        // append as files[] so server handles multiple
-                        files.forEach(function(f){ fdUpload.append('files[]', f); });
-
-                        try {
-                            const uplResp = await fetch('../api/add_equipment_upload.php', { method: 'POST', body: fdUpload, credentials: 'same-origin' });
-                            const uplJson = await uplResp.json();
-                            if (uplJson && uplJson.success && Array.isArray(uplJson.uploaded) && uplJson.uploaded.length > 0) {
-                                // Append uploaded URLs to pictures column for this issue
-                                const existing = document.getElementById('edit_existing_pictures').value || '';
-                                const combined = existing ? (existing + ',' + uplJson.uploaded.join(',')) : uplJson.uploaded.join(',');
-                                const fdFinal = new FormData();
-                                fdFinal.append('issue_id', issueId);
-                                fdFinal.append('pictures', combined);
-                                // send a quick update to add pictures to the issue
-                                await fetch('../api/update_equipment_issue.php', { method: 'POST', body: fdFinal, credentials: 'same-origin' });
-                            }
-                        } catch (e) {
-                            console.error('Upload error', e);
+                        Array.from(fileInput.files).forEach(function (f) { fdUpload.append('files[]', f); });
+                        const upl = await fetch('../api/add_equipment_upload.php', { method: 'POST', body: fdUpload, credentials: 'same-origin' })
+                            .then(function (r) { return r.json(); });
+                        if (!upl || !upl.success || !Array.isArray(upl.uploaded) || upl.uploaded.length === 0) {
+                            throw new Error((upl && (upl.error || upl.message)) || 'The pictures could not be uploaded. Nothing was saved.');
                         }
+                        pictures = pictures ? pictures + ',' + upl.uploaded.join(',') : upl.uploaded.join(',');
                     }
+
+                    const updateFd = new FormData();
+                    updateFd.append('issue_id', issueId);
+                    updateFd.append('equipment_id', document.getElementById('edit_equipment_id').value || '');
+                    updateFd.append('operating_condition', document.getElementById('edit_operating_condition').value || '');
+                    updateFd.append('condition_after_repair', document.getElementById('edit_condition_after').value || '');
+                    updateFd.append('mechanic_diagnosis', document.getElementById('edit_mechanic_diagnosis').value || '');
+                    updateFd.append('date_repaired', document.getElementById('edit_date_repaired').value || '');
+                    updateFd.append('equipment_hours_at_repair', document.getElementById('edit_equipment_hours').value || '');
+                    updateFd.append('repair_mechanic', document.getElementById('edit_repair_mechanic').value || '');
+                    updateFd.append('parts_fixed', document.getElementById('edit_parts_fixed').value || '');
+                    updateFd.append('pictures', pictures);
+
+                    const res = await fetch('../api/update_equipment_issue.php', { method: 'POST', body: updateFd, credentials: 'same-origin' })
+                        .then(function (r) { return r.json().catch(function () { return {}; }); });
+                    if (!res.success) throw new Error(res.message || 'Failed to update issue.');
 
                     closeEditIssueModalFn();
                     window.location.href = window.location.pathname + window.location.search;
-                })
-                .catch(() => {
-                    if (editIssueError) { editIssueError.textContent = 'Network error while saving.'; editIssueError.style.display = 'block'; }
-                })
-                .finally(() => {
+                } catch (err) {
+                    if (editIssueError) {
+                        editIssueError.textContent = (err && err.message && err.message !== 'Failed to fetch') ? err.message : 'Network error while saving.';
+                        editIssueError.style.display = 'block';
+                    }
+                } finally {
                     if (saveEditIssueBtn) { saveEditIssueBtn.disabled = false; saveEditIssueBtn.textContent = 'Update Issue'; }
-                });
+                }
+            })();
         }
     });
 }

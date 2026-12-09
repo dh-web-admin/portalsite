@@ -32,6 +32,11 @@ $equipment_hours_at_repair = null; // New issues should not inherit hours from o
 // Optional override: when creating an issue (or edited copy), caller may provide
 // a `condition_after_repair` value indicating the equipment-level state after repair.
 $condition_after_repair = isset($_POST['condition_after_repair']) ? trim((string)$_POST['condition_after_repair']) : '';
+if ($date_repaired !== null && $condition_after_repair === '') {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Choose the condition after repair.']);
+    exit();
+}
 
 // Detect whether DB has the column to persist
 $afterColRes = $conn->query("SHOW COLUMNS FROM equipment_history LIKE 'condition_after_repair'");
@@ -87,72 +92,7 @@ if (!empty($equipment_location) && $equipment_id > 0) {
     }
 }
 
-// BEGIN FIX: compute equipmentWorst per RULE
-// Effective condition per row: IF TRIM(IFNULL(condition_after_repair,'')) <> '' THEN condition_after_repair ELSE operating_condition
-// Compute severity from effective condition with mapping: red/inoperable=3, yellow/minor=2, green/fully=1, else 0
-// Exclude superseded originals: NOT EXISTS (SELECT 1 FROM equipment_history eh2 WHERE eh2.original_issue_id = eh.id)
-if ($equipment_id > 0) {
-    if ($afterColExists) {
-        // Use subquery to compute effective condition per row, then map to severity and take MAX
-        $sql = "SELECT MAX(
-            CASE
-                WHEN LOWER(eff) = 'red' OR LOWER(eff) LIKE '%inoperable%' THEN 3
-                WHEN LOWER(eff) = 'yellow' OR LOWER(eff) LIKE '%minor%' THEN 2
-                WHEN LOWER(eff) = 'green' OR LOWER(eff) LIKE '%fully%' THEN 1
-                ELSE 0
-            END
-        ) AS equipmentWorst FROM (
-            SELECT (CASE WHEN TRIM(IFNULL(condition_after_repair,'')) <> '' THEN condition_after_repair ELSE operating_condition END) AS eff, id
-            FROM equipment_history eh
-            WHERE eh.equipment_id = ? AND NOT EXISTS (SELECT 1 FROM equipment_history eh2 WHERE eh2.original_issue_id = eh.id)
-        ) t";
-    } else {
-        // condition_after_repair not present: effective condition == operating_condition
-        $sql = "SELECT MAX(
-            CASE
-                WHEN LOWER(operating_condition) = 'red' OR LOWER(operating_condition) LIKE '%inoperable%' THEN 3
-                WHEN LOWER(operating_condition) = 'yellow' OR LOWER(operating_condition) LIKE '%minor%' THEN 2
-                WHEN LOWER(operating_condition) = 'green' OR LOWER(operating_condition) LIKE '%fully%' THEN 1
-                ELSE 0
-            END
-        ) AS equipmentWorst FROM equipment_history eh WHERE eh.equipment_id = ? AND NOT EXISTS (SELECT 1 FROM equipment_history eh2 WHERE eh2.original_issue_id = eh.id)";
-    }
+require_once __DIR__ . '/../equipment_lib.php';
+equipment_recompute_engine_status($conn, (int)$equipment_id);
 
-    $equipmentWorst = 0;
-    $stmtWorst = $conn->prepare($sql);
-    if ($stmtWorst) {
-        $stmtWorst->bind_param('i', $equipment_id);
-        $stmtWorst->execute();
-        $resWorst = $stmtWorst->get_result();
-        if ($resWorst && ($rw = $resWorst->fetch_assoc())) {
-            $equipmentWorst = (int)($rw['equipmentWorst'] ?? 0);
-        }
-        $stmtWorst->close();
-    }
-
-    // Map numeric worst to canonical string (red/yellow/green) or empty when 0
-    $final = '';
-    if ($equipmentWorst === 3) $final = 'red';
-    elseif ($equipmentWorst === 2) $final = 'yellow';
-    elseif ($equipmentWorst === 1) $final = 'green';
-
-    // Update equipments.operating_condition based solely on computed equipmentWorst
-    $stmtUpd = $conn->prepare('UPDATE equipments SET operating_condition = ? WHERE equipment_id = ?');
-    if ($stmtUpd) {
-        $stmtUpd->bind_param('si', $final, $equipment_id);
-        $stmtUpd->execute();
-        $stmtUpd->close();
-    }
-
-    // Debug output when requested (non-sensitive)
-    if (!empty($_GET['debug'])) {
-        $debugInfo = ['equipment_id' => $equipment_id, 'equipmentWorst' => $equipmentWorst, 'final' => $final];
-    }
-}
-// END FIX
-
-$resp = ['success' => true];
-if (!empty($debugInfo) && !empty($_GET['debug'])) {
-    $resp['debug'] = $debugInfo;
-}
-echo json_encode($resp);
+echo json_encode(['success' => true]);
