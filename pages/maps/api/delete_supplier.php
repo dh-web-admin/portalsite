@@ -44,7 +44,7 @@ try {
   } else {
     echo json_encode([
       'success' => false,
-      'message' => 'Failed to delete supplier: ' . $stmt->error
+      'message' => 'Failed to delete supplier'
     ]);
   }
   
@@ -52,9 +52,11 @@ try {
   $conn->close();
   
 } catch (Exception $e) {
+  error_log('maps delete_supplier: ' . $e->getMessage());
+  http_response_code(500);
   echo json_encode([
     'success' => false,
-    'message' => 'Error: ' . $e->getMessage()
+    'message' => 'Failed to delete supplier'
   ]);
 }
 ?>

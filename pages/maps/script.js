@@ -3,6 +3,31 @@
  * location search, add/edit supplier and service modals, and the color
  * picker popover.
  */
+
+// Supplier and service values are shown as text, never as markup.
+function esc(v) {
+  return v == null ? '' : String(v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// One popup layout for every supplier marker; all values are escaped.
+function buildSupplierPopup(s) {
+  var rows = [
+    ['material', 'Material'], ['location_type', 'Type'], ['address', 'Street Address'],
+    ['city', 'City'], ['state', 'State'], ['sales_contact', 'Contact'],
+    ['contact_number', 'Sales Phone'], ['location_phone', 'Location Phone'],
+    ['supply_method', 'Supply Method']
+  ];
+  var html = '<div style="font-size:13px;line-height:1.4;">' +
+    '<strong style="font-size:15px;display:block;margin-bottom:6px;">' + (esc(s.name) || 'Unknown') + '</strong>';
+  rows.forEach(function (r) {
+    if (s[r[0]]) html += '<div><strong>' + r[1] + ':</strong> ' + esc(s[r[0]]) + '</div>';
+  });
+  if (s.email) html += '<div><strong>Email:</strong> <a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a></div>';
+  if (s.notes) html += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;"><em>' + esc(s.notes) + '</em></div>';
+  return html + '</div>';
+}
     (function(){
       // Initialize Leaflet map - unrestricted worldwide view
       var map = L.map('map', {
@@ -35,7 +60,6 @@
                 var ribbon = document.getElementById('mapRibbon');
                 if (ribbon) ribbon.innerHTML = '';
                 loadRibbon();
-                try { populateRemoveServiceSelect(); } catch (e) {}
                 closeModal(editServiceModal);
                 resetSupplierDetails();
               } else {
@@ -225,19 +249,19 @@
         var html = '';
         html += '<div class="supplier-details-left">';
         html += '<div class="supplier-grid">';
-        html += '<div class="supplier-name">' + (supplier.name || 'Unknown') + (supplier.location_name ? ' — <span style="font-weight:600;color:#475569;">' + supplier.location_name + '</span>' : '') + '</div>';
-        html += '<div class="supplier-contact">' + (supplier.sales_contact || '') + '</div>';
-        html += '<div class="supplier-label">Material:</div><div>' + (supplier.material || '') + '</div>';
-        html += '<div class="supplier-label">Type:</div><div>' + (supplier.location_type || '') + '</div>';
-        html += '<div class="supplier-label">Address:</div><div style="grid-column:2 / 5;">' + (supplier.address || '') + '</div>';
-        html += '<div class="supplier-label">City:</div><div>' + (supplier.city || '') + '</div>';
-        html += '<div class="supplier-label">State:</div><div>' + (supplier.state || '') + '</div>';
-        html += '<div class="supplier-label">Sales Phone:</div><div>' + (supplier.contact_number || '') + '</div>';
-        html += '<div class="supplier-label">Location Phone:</div><div>' + (supplier.location_phone || '') + '</div>';
-        html += '<div class="supplier-label">Email:</div><div><a href="mailto:' + (supplier.email || '') + '">' + (supplier.email || '') + '</a></div>';
+        html += '<div class="supplier-name">' + (esc(supplier.name) || 'Unknown') + (supplier.location_name ? ' — <span style="font-weight:600;color:#475569;">' + esc(supplier.location_name) + '</span>' : '') + '</div>';
+        html += '<div class="supplier-contact">' + (esc(supplier.sales_contact) || '') + '</div>';
+        html += '<div class="supplier-label">Material:</div><div>' + (esc(supplier.material) || '') + '</div>';
+        html += '<div class="supplier-label">Type:</div><div>' + (esc(supplier.location_type) || '') + '</div>';
+        html += '<div class="supplier-label">Address:</div><div style="grid-column:2 / 5;">' + (esc(supplier.address) || '') + '</div>';
+        html += '<div class="supplier-label">City:</div><div>' + (esc(supplier.city) || '') + '</div>';
+        html += '<div class="supplier-label">State:</div><div>' + (esc(supplier.state) || '') + '</div>';
+        html += '<div class="supplier-label">Sales Phone:</div><div>' + (esc(supplier.contact_number) || '') + '</div>';
+        html += '<div class="supplier-label">Location Phone:</div><div>' + (esc(supplier.location_phone) || '') + '</div>';
+        html += '<div class="supplier-label">Email:</div><div><a href="mailto:' + (esc(supplier.email) || '') + '">' + (esc(supplier.email) || '') + '</a></div>';
           html += '</div>'; // supplier-grid
           if (supplier.notes) {
-            html += '<div class="supplier-notes">' + supplier.notes + '</div>';
+            html += '<div class="supplier-notes">' + esc(supplier.notes) + '</div>';
           }
           html += '</div>'; // supplier-details-left
 
@@ -590,21 +614,7 @@
               var end = Math.min(idx + batchSize, suppliersWithCoords.length);
               for (var i = idx; i < end; i++) {
                 var supplier = suppliersWithCoords[i];
-                var popupContent = '<div style="font-size:13px;line-height:1.4;">' +
-                  '<strong style="font-size:15px;display:block;margin-bottom:6px;">' + (supplier.name || 'Unknown') + '</strong>';
-
-                if (supplier.material) popupContent += '<div><strong>Material:</strong> ' + supplier.material + '</div>';
-                if (supplier.location_type) popupContent += '<div><strong>Type:</strong> ' + supplier.location_type + '</div>';
-                if (supplier.address) popupContent += '<div><strong>Street Address:</strong> ' + supplier.address + '</div>';
-                if (supplier.city) popupContent += '<div><strong>City:</strong> ' + supplier.city + '</div>';
-                if (supplier.state) popupContent += '<div><strong>State:</strong> ' + supplier.state + '</div>';
-                if (supplier.sales_contact) popupContent += '<div><strong>Contact:</strong> ' + supplier.sales_contact + '</div>';
-                if (supplier.contact_number) popupContent += '<div><strong>Sales Phone:</strong> ' + supplier.contact_number + '</div>';
-                if (supplier.location_phone) popupContent += '<div><strong>Location Phone:</strong> ' + supplier.location_phone + '</div>';
-                if (supplier.email) popupContent += '<div><strong>Email:</strong> <a href="mailto:' + supplier.email + '">' + supplier.email + '</a></div>';
-                if (supplier.notes) popupContent += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;"><em>' + supplier.notes + '</em></div>';
-
-                popupContent += '</div>';
+                var popupContent = buildSupplierPopup(supplier);
                 plotMarker(supplier, popupContent, parseFloat(supplier.latitude), parseFloat(supplier.longitude));
               }
               idx = end;
@@ -632,21 +642,7 @@
                   return;
                 }
                 var s = suppliersNeedingGeocode[geocodeIdx];
-                // build popupContent similar to above
-                try {
-                  var popupContent = '<div style="font-size:13px;line-height:1.4;">' + '<strong style="font-size:15px;display:block;margin-bottom:6px;">' + (s.name || 'Unknown') + '</strong>';
-                  if (s.material) popupContent += '<div><strong>Material:</strong> ' + s.material + '</div>';
-                  if (s.location_type) popupContent += '<div><strong>Type:</strong> ' + s.location_type + '</div>';
-                  if (s.address) popupContent += '<div><strong>Street Address:</strong> ' + s.address + '</div>';
-                  if (s.city) popupContent += '<div><strong>City:</strong> ' + s.city + '</div>';
-                  if (s.state) popupContent += '<div><strong>State:</strong> ' + s.state + '</div>';
-                  if (s.sales_contact) popupContent += '<div><strong>Contact:</strong> ' + s.sales_contact + '</div>';
-                  if (s.contact_number) popupContent += '<div><strong>Sales Phone:</strong> ' + s.contact_number + '</div>';
-                  if (s.location_phone) popupContent += '<div><strong>Location Phone:</strong> ' + s.location_phone + '</div>';
-                  if (s.email) popupContent += '<div><strong>Email:</strong> <a href="mailto:' + s.email + '">' + s.email + '</a></div>';
-                  if (s.notes) popupContent += '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;"><em>' + s.notes + '</em></div>';
-                  popupContent += '</div>';
-                } catch(e) { var popupContent = '<div>' + (s.name || 'Unknown') + '</div>'; }
+                var popupContent = buildSupplierPopup(s);
                 geocodeAndPlotMarker(s, popupContent);
                 geocodeIdx++;
                 // Nominatim policy: avoid rapid-fire requests; wait ~1100ms between geocoding calls
@@ -880,7 +876,6 @@
                 var ribbon = document.getElementById('mapRibbon');
                 if (ribbon) ribbon.innerHTML = '';
                 loadRibbon();
-                try { populateRemoveServiceSelect(); } catch (e) {}
                 closeModal(addServiceModal);
               } else {
                 alert((data && data.message) ? data.message : 'Failed to add service');
@@ -909,7 +904,6 @@
                 var ribbon = document.getElementById('mapRibbon');
                 if (ribbon) ribbon.innerHTML = '';
                 loadRibbon();
-                try { populateRemoveServiceSelect(); } catch (e) {}
                 closeModal(editServiceModal);
               } else {
                 alert((data && data.message) ? data.message : 'Failed to edit service');
@@ -938,71 +932,6 @@
         });
       }
       
-      // (Removed old add service handler - replaced by combined add/remove handlers below)
-      
-      // Services add/remove handlers
-      var addServiceBtn = document.getElementById('addServiceBtn');
-      var newServiceInput = document.getElementById('newServiceName');
-      var removeServiceSelect = document.getElementById('removeServiceSelect');
-      var removeServiceBtn = document.getElementById('removeServiceBtn');
-
-      function populateRemoveServiceSelect() {
-        if (!removeServiceSelect) return;
-        removeServiceSelect.innerHTML = '<option value="">Loading...</option>';
-        fetch('api/get_services.php', { credentials: 'same-origin' })
-          .then(r=>r.json())
-          .then(function(data){
-            if (data.success) {
-              if (!data.services || data.services.length === 0) {
-                removeServiceSelect.innerHTML = '<option value="">No services</option>';
-                return;
-              }
-              removeServiceSelect.innerHTML = '<option value="">Select service</option>' +
-                data.services.map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join('');
-            } else {
-              removeServiceSelect.innerHTML = '<option value="">Error</option>';
-            }
-          })
-          .catch(function(){ removeServiceSelect.innerHTML = '<option value="">Error</option>'; });
-      }
-
-      if (addServiceBtn && newServiceInput) {
-        addServiceBtn.addEventListener('click', function(){
-          var serviceName = newServiceInput.value.trim();
-          if (!serviceName) { alert('Please enter a service name'); return; }
-          addServiceBtn.disabled = true; addServiceBtn.textContent = 'Adding...';
-          var formData = new FormData(); formData.append('service_name', serviceName);
-          fetch('api/add_service.php', { method:'POST', body:formData, credentials:'same-origin'})
-            .then(r=>r.json())
-            .then(function(data){
-              if (data.success) { newServiceInput.value=''; loadRibbon(); populateRemoveServiceSelect(); alert('Service added'); }
-              else alert(data.message || 'Failed to add service');
-            })
-            .catch(function(e){ console.error(e); alert('Failed to add service'); })
-            .finally(function(){ addServiceBtn.disabled=false; addServiceBtn.textContent='Add'; });
-        });
-      }
-
-      if (removeServiceBtn && removeServiceSelect) {
-        removeServiceBtn.addEventListener('click', function(){
-          var selected = removeServiceSelect.value;
-          if (!selected) { alert('Select a service to remove'); return; }
-          if (!confirm('Remove service "'+selected+'"? This does not delete suppliers.')) return;
-          removeServiceBtn.disabled = true; removeServiceBtn.textContent='Removing...';
-          var formData = new FormData(); formData.append('service_name', selected);
-          fetch('api/delete_service.php', { method:'POST', body:formData, credentials:'same-origin'})
-            .then(r=>r.json())
-            .then(function(data){
-              if (data.success) { alert('Service removed'); loadRibbon(); populateRemoveServiceSelect(); }
-              else alert(data.message || 'Failed to remove service');
-            })
-            .catch(function(e){ console.error(e); alert('Failed to remove service'); })
-            .finally(function(){ removeServiceBtn.disabled=false; removeServiceBtn.textContent='Remove'; });
-        });
-      }
-
-      // Populate remove-service select on load (sidebar present only on maps page)
-      populateRemoveServiceSelect();
 
       // ===== Modern Color Picker Utilities =====
       function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
@@ -1492,20 +1421,7 @@
                   populateSupplierCountList();
 
                   // If supplier has coordinates (unlikely), plot immediately; otherwise geocode and plot now
-                  var popupContent = '<div style="font-size:13px;line-height:1.4;">' +
-                    '<strong style="font-size:15px;display:block;margin-bottom:6px;">' + (supplierObj.name || 'Unknown') + '</strong>' +
-                    (supplierObj.material?('<div><strong>Material:</strong> ' + supplierObj.material + '</div>'):'') +
-                    (supplierObj.location_type?('<div><strong>Type:</strong> ' + supplierObj.location_type + '</div>'):'') +
-                    (supplierObj.address?('<div><strong>Street Address:</strong> ' + supplierObj.address + '</div>'):'') +
-                    (supplierObj.city?('<div><strong>City:</strong> ' + supplierObj.city + '</div>'):'') +
-                    (supplierObj.state?('<div><strong>State:</strong> ' + supplierObj.state + '</div>'):'') +
-                    (supplierObj.sales_contact?('<div><strong>Contact:</strong> ' + supplierObj.sales_contact + '</div>'):'') +
-                    (supplierObj.contact_number?('<div><strong>Sales Phone:</strong> ' + supplierObj.contact_number + '</div>'):'') +
-                    (supplierObj.location_phone?('<div><strong>Location Phone:</strong> ' + supplierObj.location_phone + '</div>'):'') +
-                    (supplierObj.supply_method?('<div><strong>Supply Method:</strong> ' + supplierObj.supply_method + '</div>'):'') +
-                    (supplierObj.email?('<div><strong>Email:</strong> <a href="mailto:' + supplierObj.email + '">' + supplierObj.email + '</a></div>'):'') +
-                    (supplierObj.notes?('<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;"><em>' + supplierObj.notes + '</em></div>'):'') +
-                    '</div>';
+                  var popupContent = buildSupplierPopup(supplierObj);
 
                   if (supplierObj.latitude && supplierObj.longitude) {
                     plotMarker(supplierObj, popupContent, parseFloat(supplierObj.latitude), parseFloat(supplierObj.longitude));
@@ -2086,9 +2002,9 @@
           if (supplier.state) parts.push(supplier.state);
           var meta = parts.join(' • ');
           var address = supplier.address ? (' — ' + supplier.address) : '';
-          left.innerHTML = '<span style="font-weight:600; color:#059669; margin-right:8px;">' + name + '</span>' +
-                           '<span style="color:#64748b;">' + (meta || '') + '</span>' +
-                           '<span style="color:#475569; margin-left:8px; font-size:12px;">' + (address || '') + '</span>';
+          left.innerHTML = '<span style="font-weight:600; color:#059669; margin-right:8px;">' + esc(name) + '</span>' +
+                           '<span style="color:#64748b;">' + esc(meta) + '</span>' +
+                           '<span style="color:#475569; margin-left:8px; font-size:12px;">' + esc(address) + '</span>';
 
           var right = document.createElement('div');
           right.style.cssText = 'flex:0 0 auto;';
@@ -2129,19 +2045,7 @@
         var supplier = (suppliersCache || []).find(function(s) { return s && parseInt(s.id,10) === id; });
         if (!supplier) return;
 
-        var popupContent = '<div style="font-size:13px;line-height:1.4;">' +
-          '<strong style="font-size:15px;display:block;margin-bottom:6px;">' + (supplier.name || 'Unknown') + '</strong>' +
-          (supplier.material?('<div><strong>Material:</strong> ' + supplier.material + '</div>'):'') +
-          (supplier.location_type?('<div><strong>Type:</strong> ' + supplier.location_type + '</div>'):'') +
-          (supplier.address?('<div><strong>Street Address:</strong> ' + supplier.address + '</div>'):'') +
-          (supplier.city?('<div><strong>City:</strong> ' + supplier.city + '</div>'):'') +
-          (supplier.state?('<div><strong>State:</strong> ' + supplier.state + '</div>'):'') +
-          (supplier.sales_contact?('<div><strong>Contact:</strong> ' + supplier.sales_contact + '</div>'):'') +
-          (supplier.contact_number?('<div><strong>Sales Phone:</strong> ' + supplier.contact_number + '</div>'):'') +
-          (supplier.location_phone?('<div><strong>Location Phone:</strong> ' + supplier.location_phone + '</div>'):'') +
-          (supplier.email?('<div><strong>Email:</strong> <a href="mailto:' + supplier.email + '">' + supplier.email + '</a></div>'):'') +
-          (supplier.notes?('<div style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;"><em>' + supplier.notes + '</em></div>'):'') +
-          '</div>';
+        var popupContent = buildSupplierPopup(supplier);
 
         if (supplier.latitude && supplier.longitude) {
           plotMarker(supplier, popupContent, parseFloat(supplier.latitude), parseFloat(supplier.longitude));

@@ -49,7 +49,7 @@ if ($stmt = $conn->prepare($sql)) {
   $stmt->close();
 } else {
   http_response_code(500);
-  echo json_encode(['success' => false, 'message' => 'DB prepare failed: ' . $conn->error]);
+  echo json_encode(['success' => false, 'message' => 'Could not load clients']);
   exit;
 }
 

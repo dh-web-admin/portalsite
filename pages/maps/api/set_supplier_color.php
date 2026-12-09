@@ -35,11 +35,13 @@ try {
   if ($stmt->execute()) {
     echo json_encode(['success' => true, 'message' => 'Color updated']);
   } else {
-    echo json_encode(['success' => false, 'message' => 'Failed to update color: ' . $stmt->error]);
+    echo json_encode(['success' => false, 'message' => 'Failed to update color']);
   }
   $stmt->close();
 } catch (Exception $e) {
-  echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+  error_log('maps set_supplier_color: ' . $e->getMessage());
+  http_response_code(500);
+  echo json_encode(['success' => false, 'message' => 'Failed to update color']);
 }
 
 ?>

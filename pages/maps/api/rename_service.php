@@ -95,5 +95,6 @@ try {
 } catch (Throwable $e) {
   try { $conn->rollback(); } catch (Throwable $e2) {}
   http_response_code(500);
-  echo json_encode(['success' => false, 'message' => 'Rename failed', 'error' => $e->getMessage()]);
+  error_log('maps rename_service: ' . $e->getMessage());
+  echo json_encode(['success' => false, 'message' => 'Rename failed']);
 }

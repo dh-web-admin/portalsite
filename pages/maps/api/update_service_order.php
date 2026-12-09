@@ -39,7 +39,7 @@ $colCheck = $conn->query("SHOW COLUMNS FROM `services` LIKE 'display_order'");
 if (!($colCheck && $colCheck->num_rows > 0)) {
   $alter = $conn->query("ALTER TABLE `services` ADD COLUMN `display_order` INT NULL AFTER `name`");
   if (!$alter) {
-    echo json_encode(['success' => false, 'message' => 'Failed to add display_order column: ' . $conn->error]);
+    echo json_encode(['success' => false, 'message' => 'Failed to save order']);
     exit;
   }
 }
@@ -66,7 +66,9 @@ try {
   echo json_encode(['success' => true, 'message' => 'Order saved']);
 } catch (Throwable $e) {
   $conn->rollback();
-  echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+  error_log('maps update_service_order: ' . $e->getMessage());
+  http_response_code(500);
+  echo json_encode(['success' => false, 'message' => 'Failed to save order']);
 }
 
 ?>
