@@ -44,13 +44,33 @@ try {
         }
         $stmt->close();
 
-        // Remove existing specifications tied to the original part name
-        $stmt = $conn->prepare("DELETE FROM part_specifications WHERE part_name = ?");
+        // Makes and suppliers are shared by every machine with this part
+        // name. Replace them when the name stays (the form holds the new
+        // list); on a rename, keep them if another machine still uses the
+        // old name.
+        $stmt = $conn->prepare('SELECT 1 FROM equipment_parts WHERE part_name = ? LIMIT 1');
         $stmt->bind_param('s', $originalPartName);
-        if (!$stmt->execute()) {
-            throw new Exception('Failed to update part specifications: ' . $stmt->error);
-        }
+        $stmt->execute();
+        $stillUsed = $stmt->get_result()->fetch_row() !== null;
         $stmt->close();
+        if (strcasecmp($originalPartName, $partNumber) === 0 || !$stillUsed) {
+            $stmt = $conn->prepare("DELETE FROM part_specifications WHERE part_name = ?");
+            $stmt->bind_param('s', $originalPartName);
+            $stmt->execute();
+            $stmt->close();
+        }
+    }
+
+    // One row per part per machine.
+    $stmt = $conn->prepare('SELECT 1 FROM equipment_parts WHERE equipment_id = ? AND LOWER(part_name) = LOWER(?) LIMIT 1');
+    $stmt->bind_param('is', $equipmentId, $partNumber);
+    $stmt->execute();
+    $duplicate = $stmt->get_result()->fetch_row() !== null;
+    $stmt->close();
+    if ($duplicate) {
+        $conn->rollback();
+        echo json_encode(['success' => false, 'error' => 'This machine already has that part']);
+        exit();
     }
 
     // Insert into equipment_parts (new or updated name)

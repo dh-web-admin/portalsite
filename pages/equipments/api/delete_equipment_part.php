@@ -42,7 +42,9 @@ if (!$ok) {
     exit();
 }
 
-$stmt = $conn->prepare('DELETE FROM part_specifications WHERE part_name = ?');
+// Makes and suppliers are shared by every machine with this part name:
+// only remove them when no machine has the part any more.
+$stmt = $conn->prepare('DELETE FROM part_specifications WHERE part_name = ? AND NOT EXISTS (SELECT 1 FROM equipment_parts WHERE part_name = ?)');
 if (!$stmt) {
     $conn->rollback();
     http_response_code(500);
@@ -50,7 +52,7 @@ if (!$stmt) {
     exit();
 }
 
-$stmt->bind_param('s', $part_name);
+$stmt->bind_param('ss', $part_name, $part_name);
 $ok = $stmt->execute();
 $stmt->close();
 

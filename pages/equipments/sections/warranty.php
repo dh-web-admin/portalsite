@@ -26,7 +26,8 @@ $uploads = db_rows(
 
 $fileList = [];
 // Use stored `file_url` where possible; normalize legacy /PortalSite/ prefix.
-$uploads_mount = getenv('UPLOADS_MOUNT_PATH') ?: '/portalsite/uploads';
+require_once __DIR__ . '/../equipment_lib.php';
+$uploadDir = equipment_upload_dir();
 foreach ($uploads as $row) {
     $stored = isset($row['file_url']) ? $row['file_url'] : '';
     if (!$stored) continue;
@@ -36,7 +37,7 @@ foreach ($uploads as $row) {
     $filename = basename($fileUrl);
     if (!$filename) continue;
 
-    $filePath = rtrim($uploads_mount, '/') . '/equipment/' . $filename;
+    $filePath = $uploadDir . '/' . $filename;
     if (!file_exists($filePath)) continue;
 
     $ext = strtolower(pathinfo($fileUrl, PATHINFO_EXTENSION));

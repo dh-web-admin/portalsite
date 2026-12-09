@@ -38,10 +38,12 @@ function norm($v) {
   return trim((string)$v);
 }
 
-$selectByNameCompany = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(client_name) = LOWER(?) AND LOWER(current_employer) = LOWER(?) LIMIT 1');
-$selectByName = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(client_name) = LOWER(?) LIMIT 1');
-$selectByCompany = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(current_employer) = LOWER(?) LIMIT 1');
-$selectByEmail = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(client_email) = LOWER(?) LIMIT 1');
+$selectByNameCompany = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(client_name) = LOWER(?) AND LOWER(current_employer) = LOWER(?) AND LOWER(client_type) = \'parts supplier\' LIMIT 1');
+$selectByName = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(client_name) = LOWER(?) AND LOWER(client_type) = \'parts supplier\' LIMIT 1');
+// Any client with this name, whatever its type: never create a second one.
+$anyByName = $conn->prepare('SELECT 1 FROM clients WHERE LOWER(client_name) = LOWER(?) LIMIT 1');
+$selectByCompany = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(current_employer) = LOWER(?) AND LOWER(client_type) = \'parts supplier\' LIMIT 1');
+$selectByEmail = $conn->prepare('SELECT client_id, client_name, current_employer, contact_phone, client_email, client_address, client_type, past_projects FROM clients WHERE LOWER(client_email) = LOWER(?) AND LOWER(client_type) = \'parts supplier\' LIMIT 1');
 
 $insertStmt = $conn->prepare('INSERT INTO clients (client_name, client_type, contact_phone, client_email, client_address, current_employer, past_projects) VALUES (?,?,?,?,?,?,?)');
 $updateStmt = $conn->prepare('UPDATE clients SET client_name = ?, client_type = ?, contact_phone = ?, client_email = ?, client_address = ?, current_employer = ?, past_projects = ? WHERE client_id = ?');
@@ -87,7 +89,7 @@ foreach ($items as $c) {
     $res = $selectByName->get_result();
     if ($res && $res->num_rows > 0) $row = $res->fetch_assoc();
   }
-  if (!$row && $company !== '') {
+  if (!$row && $clientName === '' && $company !== '') {
     $selectByCompany->bind_param('s', $company);
     $selectByCompany->execute();
     $res = $selectByCompany->get_result();
@@ -140,6 +142,9 @@ foreach ($items as $c) {
   $clientType = 'Parts Supplier';
   $clientNameForInsert = $clientName !== '' ? $clientName : $company;
   if ($clientNameForInsert === '') { $skipped++; continue; }
+  $anyByName->bind_param('s', $clientNameForInsert);
+  $anyByName->execute();
+  if ($anyByName->get_result()->fetch_row()) { $skipped++; continue; }
 
   $currentEmployer = $company !== '' ? $company : null;
   $contactPhone = $phone !== '' ? $phone : null;
