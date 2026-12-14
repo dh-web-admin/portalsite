@@ -4,6 +4,7 @@
 
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../session_init.php';
+require_once __DIR__ . '/columns.php';
 
 // Require a logged-in user, but don't depend strictly on user_id since
 // some login flows only guarantee email/name in the session.
@@ -66,6 +67,9 @@ $stmt->execute();
 $res = $stmt->get_result();
 
 while ($row = $res->fetch_assoc()) {
+    if (array_key_exists('Anticipated_Start_Date', $row)) {
+        $row['Anticipated_Start_Date'] = project_checklist_display($row['Anticipated_Start_Date']);
+    }
     $payload = [
         'project_id' => (int)$row['Project_ID'],
         'updated_at' => (int)$row['updated_ts'],

@@ -51,29 +51,17 @@ try {
         if ($colRes && $colRes->num_rows > 0) $hasDisplayOrder = true;
     } catch (Exception $e) { $hasDisplayOrder = false; }
 
-    if ($hasStatus) {
-        $status = 'Ongoing';
-        if ($hasDisplayOrder) {
-            // Insert with computed Display_Order = MAX+1
-            $stmt = $conn->prepare('INSERT INTO `Projects` (`Project_Name`, `Status`, `Display_Order`) VALUES (?, ?, (SELECT COALESCE(MAX(Display_Order),0) + 1 FROM Projects))');
-            if (!$stmt) throw new Exception('Database prepare failed: ' . $conn->error);
-            $stmt->bind_param('ss', $projectName, $status);
-        } else {
-            $stmt = $conn->prepare('INSERT INTO `Projects` (`Project_Name`, `Status`) VALUES (?, ?)');
-            if (!$stmt) throw new Exception('Database prepare failed: ' . $conn->error);
-            $stmt->bind_param('ss', $projectName, $status);
-        }
-    } else {
-        if ($hasDisplayOrder) {
-            $stmt = $conn->prepare('INSERT INTO `Projects` (`Project_Name`, `Display_Order`) VALUES (?, (SELECT COALESCE(MAX(Display_Order),0) + 1 FROM Projects))');
-            if (!$stmt) throw new Exception('Database prepare failed: ' . $conn->error);
-            $stmt->bind_param('s', $projectName);
-        } else {
-            $stmt = $conn->prepare('INSERT INTO `Projects` (`Project_Name`) VALUES (?)');
-            if (!$stmt) throw new Exception('Database prepare failed: ' . $conn->error);
-            $stmt->bind_param('s', $projectName);
-        }
+    // New projects go to the bottom of the list. MySQL can't read MAX() from the
+    // table it is inserting into in the same statement, so read it first.
+    $cols = ['Project_Name'];
+    $vals = [$projectName];
+    if ($hasStatus) { $cols[] = 'Status'; $vals[] = 'Ongoing'; }
+    if ($hasDisplayOrder) {
+        $cols[] = 'Display_Order';
+        $vals[] = (string)((int)$conn->query('SELECT COALESCE(MAX(`Display_Order`), 0) + 1 FROM `Projects`')->fetch_row()[0]);
     }
+    $stmt = $conn->prepare('INSERT INTO `Projects` (`' . implode('`,`', $cols) . '`) VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')');
+    $stmt->bind_param(str_repeat('s', count($vals)), ...$vals);
 
     if (!$stmt->execute()) {
         $msg = $stmt->error ?: 'Insert failed';
@@ -86,8 +74,9 @@ try {
 
     echo json_encode(['success' => true, 'project_id' => $newId, 'project_name' => $projectName]);
     exit;
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log('project_checklist create_project_checklist: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => 'Failed to create project']);
     exit;
 }

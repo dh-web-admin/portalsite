@@ -200,6 +200,7 @@
         var tr = table.querySelector('tbody tr[data-project-id="' + storedId + '"]');
         if (tr) {
           showSummaryForRow(tr);
+          try { tr.scrollIntoView({ block: 'center' }); } catch(_){}
         } else {
           try { sessionStorage.removeItem('pc_selected_project_id'); } catch(_){}
         }
@@ -750,7 +751,8 @@
                 showDuplicateConfirm(name, j.project_id, function(choice){
                   if (choice === 'open') {
                     // navigate to existing project
-                    window.location.href = '/pages/project_checklist/view.php?project_id=' + encodeURIComponent(j.project_id);
+                    try { sessionStorage.setItem('pc_selected_project_id', String(j.project_id)); } catch(_){}
+                    window.location.href = 'view.php?status=';
                   } else {
                     // proceed to create new project with same name
                     actuallyCreate(name);
@@ -790,13 +792,15 @@
           var m = document.createElement('div'); m.id = 'duplicateProjectModal'; m.style = 'position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:16000;padding:20px;';
           m.innerHTML = "<div style='background:#fff;border-radius:10px;padding:18px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(2,6,23,0.18);'>" +
             "<h3 style=\"margin:0 0 8px 0;font-size:18px\">This project already exists</h3>" +
-            "<p style=\"margin:0 0 12px\">This project already exists. Create a new project with the same name?</p>" +
+            "<p style=\"margin:0 0 12px\">A project with this name already exists. Open it, or create another one with the same name?</p>" +
             "<div style=\"display:flex;justify-content:flex-end;gap:8px\">" +
               "<button id=\"dupCancel\" style=\"background:#fff;border:1px solid #e6edf0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;\">Cancel</button>" +
+              "<button id=\"dupOpen\" style=\"background:#fff;border:1px solid #cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;\">Open existing</button>" +
               "<button id=\"dupCreate\" style=\"background:#10b981;color:#fff;padding:8px 12px;border-radius:8px;border:0;font-weight:700;\">Create new</button>" +
             "</div></div>";
           document.body.appendChild(m);
           document.getElementById('dupCancel').addEventListener('click', function(){ m.style.display = 'none'; });
+          document.getElementById('dupOpen').addEventListener('click', function(){ m.style.display = 'none'; if (typeof m._cb === 'function') m._cb('open'); });
           document.getElementById('dupCreate').addEventListener('click', function(){ m.style.display = 'none'; if (typeof m._cb === 'function') m._cb('create'); });
         }
         var modalEl = document.getElementById('duplicateProjectModal');
@@ -1197,11 +1201,17 @@ editBtn.addEventListener('click', function(e){
   }).then(function(r){ return r.json(); })
   .then(function(json){
     if (json && json.success) {
-      // update originals
+      // Show what was stored (e.g. 5/1/2026 is saved as 2026-05-01).
+      var saved = {};
+      (json.results || []).forEach(function(r){ saved[r.project_id + '|' + r.column] = r.value == null ? '' : String(r.value); });
       keys.forEach(function(k){
         var it = pending[k];
         if (!it || !it.td) return;
-        it.td.dataset.original = it.value;
+        var key = it.project_id + '|' + it.column;
+        var val = Object.prototype.hasOwnProperty.call(saved, key) ? saved[key] : String(it.value);
+        it.td.textContent = val;
+        it.td.dataset.original = val;
+        it.td.classList.toggle('empty-cell', val.trim() === '');
         it.td.classList.remove('dirty', 'save-error');
       });
       // THIS is the critical line
@@ -1210,8 +1220,21 @@ editBtn.addEventListener('click', function(e){
       if (window.showStatusToast) {
         showStatusToast('Changes saved', 'success');
       }
+    } else if (json && json.invalid && json.invalid.length) {
+      // Nothing was saved: mark just the cells that need fixing and stay in edit mode.
+      keys.forEach(function(k){ var it = pending[k]; if (it && it.td) it.td.classList.remove('save-error'); });
+      json.invalid.forEach(function(bad){
+        keys.forEach(function(k){
+          var it = pending[k];
+          if (it && it.td && String(it.project_id) === String(bad.project_id) && it.column === bad.column) it.td.classList.add('save-error');
+        });
+      });
+      window.hasUnsavedChanges = true;
+      editBtn.disabled = false;
+      cancelBtn.disabled = false;
+      alert('Nothing was saved. Please fix the cells marked in red:\n\n' + json.message);
     } else {
-      throw new Error(json.message || 'Save failed');
+      throw new Error((json && json.message) || 'Save failed');
     }
   }).catch(function(err){
     console.error('Save error', err);

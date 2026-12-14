@@ -3,6 +3,7 @@
  * Project Checklist — project tracker grid with per-cell editing.
  */
 require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/columns.php';
 
 // Get saved checklist filter
 $savedFilterRow = db_row('SELECT checklist_status_filter FROM users WHERE email = ? LIMIT 1', [current_email()]);
@@ -74,86 +75,20 @@ portal_start(__DIR__, [
                   <thead>
                     <tr>
                       <th>Project Name</th>
-                      <?php if (!empty($has_status)) { echo "<th>Status</th>\n"; } ?>
-                      <th>City</th>
-                      <th>County</th>
-                      <th>State</th>
-                      <th>Coordinates</th>
-                      <th>Client</th>
-                      <th>Anticipated Start Date</th>
-                      <th>State License</th>
-                      <th>City License</th>
-                      <th>Get Contract</th>
-                      <th>Review and sign Contract</th>
-                      <th>Get Tax Exempt Form</th>
-                      <th>Complete Vendor Form</th>
-                      <th>Send W9</th>
-                      <th>Send BWC</th>
-                      <th>Request Certificate of INS</th>
-                      <th>Send Certificate of INS</th>
-                      <th>Send to Lawyer</th>
-                      <th>Request NOC</th>
-                      <th>Send NOF</th>
-                      <th>Get signed Quote</th>
-                      <th>Complete Win Packet</th>
-                      <th>Create Foreman Field Folder</th>
-                      <th>Add to Project Calendar</th>
-                      <th>Soil Testing</th>
-                      <th>Soil Sampling</th>
-                      <th>Lab</th>
-                      <th>Mix Design Sent</th>
-                      <th>Results</th>
-                      <th>Mix Design Approval</th>
-                      <th>Call OUPS</th>
-                      <th>Schedule Mobilization</th>
-                      <th>Schedule Field Testing</th>
-                      <th>Get Field Testing Results</th>
-                      <th>Send Submittals</th>
-                      <th>Schedule Fuel</th>
-                      <th>Fuel Supplier</th>
-                      <th>Selected Material Supplier</th>
-                      <th>Schedule Material</th>
-                      <th>Selected Trucking Company</th>
-                      <th>Schedule Trucker</th>
-                      <th>Hotel</th>
-                      <th>Find Water</th>
-                      <th>Water Semi</th>
-                      <th>Schedule Men</th>
-                      <th>Grade File</th>
-                      <th>Cure Type</th>
-                      <th>Schedule Cure</th>
-                      <th>Cure Provider</th>
-                      <th>Turn in Paperwork</th>
-                      <th>Process Field Paperwork</th>
-                      <th>Review Processed Paperwork</th>
-                      <th>Sign Change Order</th>
-                      <th>Send Signed Change Order</th>
-                      <th>Invoice</th>
-                      <th>AIA</th>
-                      <th>Supplier Lein Waiver</th>
-                      <th>Send Supplier Lein Waiver</th>
-                      <th>DHSS Lein Waiver</th>
-                      <th>Updated BWC</th>
-                      <th>File NOC/NOF</th>
+                      <?php foreach (project_checklist_columns(!empty($has_status)) as $label) { ?>
+                      <th><?php echo htmlspecialchars($label); ?></th>
+                      <?php } ?>
                     </tr>
                   </thead>
                   <tbody>
                     <?php
                     // Fetch projects from database and render rows
-                    // Build columns array dynamically: include Status only when table actually has it
-                    $columns = array(
-                      'Project_Name'
-                    );
-                    if (!empty($has_status)) {
-                      $columns[] = 'Status';
-                    }
-
-                    // (INITIAL_STATUS_FILTER will be set after server computes $status_filter)
-                    $columns = array_merge($columns, array('City','County','State','Coordinates','Client','Anticipated_Start_Date','State_License','City_License','Get_Contract','Review_and_Sign_Contract','Get_Tax_Exempt_Form','Complete_Vendor_Form','Send_W9','Send_BWC','Request_Certificate_of_INS','Send_Certificate_of_INS','Send_to_Lawyer','Request_NOC','Send_NOF','Get_Signed_Quote','Complete_Win_Packet','Create_Foreman_Field_Folder','Add_to_Project_Calendar','Soil_Testing','Soil_Sampling','Lab','Mix_Design_Sent','Results','Mix_Design_Approval','Call_OUPS','Schedule_Mobilization','Schedule_Field_Testing','Get_Field_Testing_Results','Send_Submittals','Schedule_Fuel','Fuel_Supplier','Selected_Material_Supplier','Schedule_Material','Selected_Trucking_Company','Schedule_Trucker','Hotel','Find_Water','Water_Semi','Schedule_Men','Grade_File','Cure_Type','Schedule_Cure','Cure_Provider','Turn_in_Paperwork','Process_Field_Paperwork','Review_Processed_Paperwork','Sign_Change_Order','Send_Signed_Change_Order','Invoice','AIA','Supplier_Lein_Waiver','Send_Supplier_Lein_Waiver','DHSS_Lein_Waiver','Updated_BWC','File_NOC_NOF'));
+                    // Project_Name first, then the shared checklist columns (Status only when the table has it).
+                    $columns = array_merge(['Project_Name'], array_keys(project_checklist_columns(!empty($has_status))));
 
                     // Server-side filtering by status.
                     // Priority: explicit ?status= URL param (e.g. shared link) > saved user preference > All.
-                    $allowed_statuses = ['Ongoing','Completed','Cancelled'];
+                    $allowed_statuses = PROJECT_CHECKLIST_STATUSES;
                     $status_filter = '';
                     if (!empty($has_status)) {
                       if (isset($_GET['status'])) {
@@ -237,12 +172,12 @@ portal_start(__DIR__, [
                           // CRITICAL: Wrap everything in a div to use flex layout without breaking sticky positioning
                           echo "<td class=\"project-name{$statusClass}\"><div class=\"drag-handle\"><span class=\"project-title\">{$name}</span>{$actions}</div></td>\n";
                           foreach (array_slice($columns,1) as $col) {
-                            $rawVal = $p[$col] ?? '';
+                            $rawVal = project_checklist_display($p[$col] ?? '');
                             $val = htmlspecialchars($rawVal, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                             // editable cells (all except project name)
                             $colEsc = htmlspecialchars($col, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                             // mark empty cells with a class so they show a yellow background by default
-                            $emptyClass = ($rawVal === '' || $rawVal === null) ? ' empty-cell' : '';
+                            $emptyClass = $rawVal === '' ? ' empty-cell' : '';
                             // contentEditable is toggled by the Edit button to avoid accidental changes
                             echo "<td class=\"editable{$emptyClass}\" data-col=\"{$colEsc}\">{$val}</td>\n";
                           }

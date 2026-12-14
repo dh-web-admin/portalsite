@@ -14,12 +14,12 @@ if ($name === '') {
 }
 
 try {
-  $stmt = $conn->prepare("SELECT project_id FROM projects WHERE project_name = ? LIMIT 1");
+  $stmt = $conn->prepare("SELECT `Project_ID` FROM `Projects` WHERE `Project_Name` = ? ORDER BY `Project_ID` LIMIT 1");
   $stmt->bind_param('s', $name);
   $stmt->execute();
   $res = $stmt->get_result();
   if ($res && $row = $res->fetch_assoc()) {
-    echo json_encode(['success' => true, 'exists' => true, 'project_id' => $row['project_id']]);
+    echo json_encode(['success' => true, 'exists' => true, 'project_id' => (int)$row['Project_ID']]);
   } else {
     echo json_encode(['success' => true, 'exists' => false]);
   }
