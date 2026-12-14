@@ -12,9 +12,30 @@ if (!defined('SESSION_IDLE_LIMIT_SECONDS')) {
     define('SESSION_IDLE_LIMIT_SECONDS', 1800); // 30 minutes
 }
 
-// ✅ Bypass auth/session for static uploads so images never redirect to login
+if (!function_exists('portal_running_script')) {
+    /**
+     * The PHP file this request is really running, as a path from the portal's
+     * main folder ("/pages/maps/view.php"), or '' when it can't be told.
+     *
+     * Access decisions must use this and never REQUEST_URI. The address is
+     * whatever the visitor typed: "//pages/...", "/./pages/..." and
+     * "/%70ages/..." all run the same file but don't look like "/pages/...".
+     */
+    function portal_running_script(): string {
+        $file = realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? ''));
+        $root = realpath(__DIR__);
+        if ($file === false || $root === false) return '';
+        $file = str_replace('\\', '/', $file);
+        $root = rtrim(str_replace('\\', '/', $root), '/') . '/';
+        return strncasecmp($file, $root, strlen($root)) === 0 ? '/' . substr($file, strlen($root)) : '';
+    }
+}
+
+// ✅ Bypass auth/session for static uploads so images never redirect to login.
+// Only for the front controller: a real page never counts as an upload,
+// whatever its address looks like.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
-if (preg_match('#^/(PortalSite/)?uploads/#i', $path)) {
+if (portal_running_script() === '/index.php' && preg_match('#^/(PortalSite/)?uploads/#i', $path)) {
     return;
 }
 

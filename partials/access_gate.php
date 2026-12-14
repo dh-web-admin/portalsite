@@ -25,11 +25,19 @@ define('PORTAL_ACCESS_GATE_RAN', true);
 // CLI (migrations, cron scripts) has no request to gate.
 if (PHP_SAPI === 'cli' || empty($_SERVER['REQUEST_URI'])) return;
 
-$gatePath = parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '';
-// Normalise away the local /PortalSite mount so one set of rules covers both
-// XAMPP and the Railway root deployment.
-$gatePath = preg_replace('#^/PortalSite#i', '', $gatePath);
-if ($gatePath === '' || $gatePath[0] !== '/') $gatePath = '/' . $gatePath;
+// Judge the file that is running, not the address that was typed: the web
+// server tidies an address before picking the file, so "//pages/..." or
+// "/%70ages/..." would reach a page without looking like one.
+$gatePath = portal_running_script();
+
+// No page file of its own (a missing page handed to index.php): use the address.
+if ($gatePath === '' || $gatePath === '/index.php') {
+    $gatePath = parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '';
+    // Normalise away the local /PortalSite mount so one set of rules covers
+    // both XAMPP and the Railway root deployment.
+    $gatePath = preg_replace('#^/PortalSite#i', '', $gatePath);
+    if ($gatePath === '' || $gatePath[0] !== '/') $gatePath = '/' . $gatePath;
+}
 
 /*
  * A lock applied while someone is signed in has to take effect on their next

@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Bid Tracking — the bids table, with per-column config and GC management.

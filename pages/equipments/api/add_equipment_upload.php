@@ -1,4 +1,3 @@
-
 <?php
 define('IS_API', true);
 
