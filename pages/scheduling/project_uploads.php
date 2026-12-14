@@ -114,9 +114,10 @@ function project_uploads_sync_project_urls($conn, int $projectId): void
 
 /**
  * JSON guard for the notes-image endpoints. Matches the authorization the
- * scheduling page itself applies: signed in + access to the scheduling module.
+ * scheduling page itself applies: signed in + access to the scheduling module,
+ * plus edit permission for anything that adds or removes an image.
  */
-function project_uploads_require_access($conn): void
+function project_uploads_require_access($conn, bool $needsEdit = false): void
 {
     header('Content-Type: application/json; charset=utf-8');
 
@@ -127,7 +128,8 @@ function project_uploads_require_access($conn): void
     }
 
     $role = get_current_role();
-    if ($role === null || !can_access((string)$role, 'scheduling')) {
+    if ($role === null || !can_access((string)$role, 'scheduling')
+        || ($needsEdit && !can_edit_page('scheduling'))) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'Forbidden']);
         exit;

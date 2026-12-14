@@ -4,26 +4,6 @@
   height: 100vh;
 }
 
-.scheduling-page .content-area {
-  height: calc(100vh - var(--admin-header-h));
-  overflow-y: auto;
-  overflow-x: auto;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.scheduling-page .main-content {
-  text-align: left;
-  padding: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: auto;
-  min-width: 0;
-}
-
 .scheduling-page .scheduling-shell {
   display: flex;
   flex-direction: column;
@@ -34,90 +14,6 @@
   padding: 10px 14px 16px;
   overflow: visible;
   min-width: 0;
-}
-
-.scheduling-page .resource-sidebar {
-  background: #edf1f7;
-  border: 1px solid #d4dce8;
-  border-radius: 12px;
-  padding: 10px 8px;
-  position: sticky;
-  top: 0;
-  height: 100%;
-  max-height: none;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.scheduling-page .resource-section-title {
-  margin: 8px 4px 10px;
-  color: #8a98af;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 800;
-}
-
-.scheduling-page .resource-group {
-  margin-bottom: 10px;
-}
-
-.scheduling-page .resource-section-toggle {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  padding: 0;
-}
-
-.scheduling-page .resource-section-toggle .resource-section-title {
-  margin-bottom: 8px;
-}
-
-.scheduling-page .collapse-icon {
-  color: #8090a9;
-  font-size: 0.72rem;
-  transition: transform 0.16s ease;
-  margin-right: 4px;
-}
-
-.scheduling-page
-  .resource-section-toggle[aria-expanded="false"]
-  .collapse-icon {
-  transform: rotate(-90deg);
-}
-
-.scheduling-page .resource-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.scheduling-page .resource-list.is-collapsed {
-  display: none;
-}
-
-.scheduling-page .resource-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid #d1d8e5;
-  border-radius: 9px;
-  background: #f4f7fb;
-  padding: 8px;
-  cursor: grab;
-  user-select: none;
-}
-
-.scheduling-page .resource-card:active,
-.scheduling-page .resource-card.is-dragging {
-  cursor: grabbing;
-  opacity: 0.7;
 }
 
 .scheduling-page .resource-avatar {
@@ -160,12 +56,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.scheduling-page .resource-empty {
-  color: #7988a0;
-  font-size: 0.86rem;
-  padding: 6px;
 }
 
 .scheduling-page .scheduler-panel {
@@ -266,12 +156,6 @@
   width: 18px;
   height: 18px;
   display: block;
-}
-
-.scheduling-page .scheduling-subtitle {
-  margin-top: 8px;
-  color: #6a7992;
-  font-size: 0.84rem;
 }
 
 .scheduling-page .scheduling-form-error {
@@ -376,10 +260,6 @@
   print-color-adjust: exact;
 }
 
-.scheduling-page .project-tile.spanning-bubble {
-  align-self: stretch;
-}
-
 .scheduling-page .project-tile-name {
   font-size: 0.9rem;
   font-weight: 700;
@@ -390,13 +270,6 @@
   transition:
     opacity 160ms ease,
     transform 160ms ease;
-}
-
-.scheduling-page .project-tile-meta {
-  margin-top: 2px;
-  font-size: 0.62rem;
-  line-height: 1.2;
-  opacity: 0.92;
 }
 
 .scheduling-page .project-tile-req {
@@ -419,103 +292,12 @@
   pointer-events: none;
 }
 
-.scheduling-page .project-tile.is-drop-target {
-  outline: 2px dashed #ffffff;
-  outline-offset: -3px;
-  box-shadow:
-    0 0 0 2px rgba(255, 255, 255, 0.25),
-    0 6px 14px rgba(8, 33, 74, 0.35);
-}
-
 .scheduling-page .project-tile.is-saving {
   opacity: 0.7;
 }
 
-.scheduling-page .project-tile-actions {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 22, 46, 0.85),
-    rgba(10, 22, 46, 0.92)
-  );
-  opacity: 0;
-  transform: scale(0.97);
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
-  pointer-events: none;
-  border-radius: 6px;
-}
-
-.scheduling-page .project-tile:hover .project-tile-actions,
-.scheduling-page .project-tile:focus-within .project-tile-actions {
-  opacity: 1;
-  transform: scale(1);
-  pointer-events: auto;
-}
-
-.scheduling-page .project-tile-action {
-  min-width: 0;
-  width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 7px;
-  padding: 8px 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    5 border-color 150ms ease,
-    transform 120ms ease;
-}
-
-.scheduling-page .project-tile-action:hover,
-.scheduling-page .project-tile-action:focus-visible {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.6);
-  transform: translateY(-1px);
-}
-
-.scheduling-page .project-tile-action:active {
-  transform: translateY(0);
-}
-
 .scheduling-page .edit-project-details-card {
   width: calc(100vw - 40px);
-}
-
-.scheduling-page .details-summary-panel {
-  background: #f7f9fc;
-}
-
-.scheduling-page .details-project-name,
-.scheduling-page .details-project-day {
-  margin: 18px 0 0;
-  color: #314a70;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.scheduling-page .details-project-day {
-  margin-top: 8px;
-  color: #71819c;
-  font-size: 0.8rem;
-}
-
-.scheduling-page .crew-equipment-placeholder {
-  width: min(560px, calc(100vw - 32px));
-  min-height: 180px;
 }
 
 .scheduling-page .modal-overlay {
@@ -1084,14 +866,6 @@
   }
 }
 
-.scheduling-page .project-view-card {
-  width: min(640px, 100%);
-  border-radius: 16px;
-  border: 1px solid #d8e0ed;
-  box-shadow: 0 24px 56px rgba(16, 33, 62, 0.26);
-  padding: 20px 22px;
-}
-
 .scheduling-page #viewProjectModal .modal-head {
   margin-bottom: 12px;
 }
@@ -1117,132 +891,10 @@
   font-weight: 700;
 }
 
-.scheduling-page .project-view-meta {
-  margin-top: 8px;
-  display: grid;
-  gap: 6px;
-}
-
-.scheduling-page .meta-row {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  align-items: center;
-  gap: 14px;
-}
-
-.scheduling-page .meta-label {
-  color: #8191ac;
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.scheduling-page .meta-value {
-  color: #1f2f49;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.scheduling-page .project-view-grid {
-  margin-top: 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.scheduling-page .project-view-section h3 {
-  margin: 0 0 9px;
-  color: #4a5d7e;
-  font-size: 0.95rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.scheduling-page .chip-drop-area {
-  min-height: 82px;
-  border: 1px dashed #c7d5ea;
-  border-radius: 12px;
-  padding: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-  background: #fafcff;
-}
-
-.scheduling-page .assign-chip {
-  border: 1px solid #d2d9e8;
-  background: #eef2f9;
-  cursor: pointer;
-  text-align: left;
-}
-
-.scheduling-page .assign-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 999px;
-  color: #2b3b58;
-  padding: 4px 9px;
-  font-size: 0.82rem;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.scheduling-page .assign-chip:hover {
-  background: #e4ebf8;
-}
-
-.scheduling-page .assign-chip:disabled {
-  opacity: 0.55;
-  cursor: wait;
-}
-
-.scheduling-page .assign-chip-x {
-  color: #95a3b9;
-  font-size: 0.78rem;
-  line-height: 1;
-}
-
-.scheduling-page .chip-empty {
-  color: #8b99af;
-  font-size: 0.82rem;
-}
-
-.scheduling-page .project-view-helper {
-  margin: 12px 0 0;
-  color: #8595af;
-  font-size: 0.8rem;
-}
-
-.scheduling-page .project-view-actions {
-  margin-top: 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.scheduling-page .danger-btn {
-  border: 1px solid #ecb6b1;
-  background: #fdeeee;
-  color: #cb3e34;
-  border-radius: 11px;
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .scheduling-page #viewProjectModal .secondary-btn {
   border-radius: 11px;
   padding: 8px 12px;
   font-size: 0.9rem;
-}
-
-.scheduling-page .danger-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .scheduling-page .modal-head {
@@ -1321,23 +973,6 @@
   gap: 8px;
 }
 
-.scheduling-page .conflict-project-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  padding: 8px 12px;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-  white-space: nowrap;
-  white-space: normal;
-  text-align: center;
-  max-width: 140px;
-  word-break: break-word;
-}
-
 .scheduling-page .decision-modal-actions {
   margin-top: 16px;
   display: flex;
@@ -1377,13 +1012,11 @@
   background: #ffffff;
 }
 
-.scheduling-page .existing-project-tools,
-.scheduling-page .date-picker-tools {
+.scheduling-page .existing-project-tools {
   margin-bottom: 2px;
 }
 
-.scheduling-page .existing-project-toggle,
-.scheduling-page .date-picker-toggle {
+.scheduling-page .existing-project-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1399,8 +1032,7 @@
   cursor: pointer;
 }
 
-.scheduling-page .existing-project-toggle:hover,
-.scheduling-page .date-picker-toggle:hover {
+.scheduling-page .existing-project-toggle:hover {
   background: #edf3fc;
   border-color: #aebfdf;
 }
@@ -1411,8 +1043,7 @@
   transition: transform 160ms ease;
 }
 
-.scheduling-page .existing-project-toggle[aria-expanded="true"] .picker-chevron,
-.scheduling-page .date-picker-toggle[aria-expanded="true"] .picker-chevron {
+.scheduling-page .existing-project-toggle[aria-expanded="true"] .picker-chevron {
   transform: rotate(180deg);
 }
 
@@ -1450,8 +1081,7 @@
 }
 
 .scheduling-page .existing-project-picker select:focus,
-.scheduling-page .existing-project-toggle:focus-visible,
-.scheduling-page .date-picker-toggle:focus-visible {
+.scheduling-page .existing-project-toggle:focus-visible {
   outline: 2px solid rgba(47, 104, 197, 0.25);
   outline-offset: 2px;
 }
@@ -1547,42 +1177,6 @@
     padding: 18px;
     padding-top: 16px;
   }
-
-  .scheduling-page .add-project-future-panel {
-    min-height: 120px;
-  }
-}
-
-.scheduling-page .date-time-row {
-  display: grid;
-  grid-template-columns: 1fr 170px;
-  gap: 8px;
-}
-
-.scheduling-page .project-form .picker-select {
-  border: 1px solid #cbd8ed;
-  border-radius: 10px;
-  padding: 6px;
-  font-size: 0.92rem;
-  background: #ffffff;
-}
-
-.scheduling-page .project-form .picker-select option {
-  padding: 6px 8px;
-  border-radius: 6px;
-}
-
-.scheduling-page .requirements-title {
-  margin: 10px 0 2px;
-  color: #1f2d44;
-  font-size: 1rem;
-}
-
-.scheduling-page .project-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 8px;
 }
 
 .scheduling-page .secondary-btn,
@@ -1725,14 +1319,6 @@
     flex-wrap: wrap;
   }
 
-  .scheduling-page .date-time-row {
-    grid-template-columns: 1fr;
-  }
-
-  .scheduling-page .project-view-grid {
-    grid-template-columns: 1fr;
-  }
-
   .scheduling-page .decision-modal-actions {
     flex-direction: column-reverse;
   }
@@ -1744,11 +1330,6 @@
 
   .scheduling-page .conflict-projects-chips {
     justify-content: center;
-  }
-
-  .scheduling-page .conflict-project-chip {
-    flex: 0 1 calc(50% - 4px);
-    min-width: 100px;
   }
 }
 
@@ -1833,10 +1414,6 @@
     font-size: 0.66rem;
   }
 
-  .scheduling-page .project-tile-meta {
-    font-size: 0.5rem;
-  }
-
   .scheduling-page .project-tile-req {
     font-size: 0.58rem;
     margin-top: 2px;
@@ -1898,7 +1475,6 @@ body.printing #print-root .scheduler-panel {
     }
     .scheduling-page .project-tile:hover .project-tile-name,
     .scheduling-page .project-tile:focus-within .project-tile-name { opacity: 1 !important; }
-    .scheduling-page .project-tile-actions { display: none !important; }
     .scheduling-page .project-tile { cursor: pointer; }
 
     /* Project tile requirement styling */
@@ -1913,8 +1489,6 @@ body.printing #print-root .scheduler-panel {
     .status-dot.warn { background-color: #f59e0b; }
     .status-dot.bad { background-color: #ef4444; }
     .status-dot.neutral { background-color: #9ca3af; opacity:0.95; }
-    .resource-link { color: inherit; text-decoration: none; }
-    .resource-link:hover .resource-name { text-decoration: underline; }
     .decision-modal-message { margin: 0 0 8px; text-align: center; }
     .decision-modal-message a { display: inline-block; margin-top: 12px; background: #f0f7ff; color: #1e63d6; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; }
     .decision-modal-message a:hover { background: #e6f0ff; text-decoration: underline; }
@@ -2068,7 +1642,6 @@ body.printing #print-root .scheduler-panel {
       font: inherit;
     }
     #crewEquipmentModal .crew-available-resource:hover:not(:disabled) { background: #eef3fb; border-color: #b9c9e6; }
-    #crewEquipmentModal .crew-available-resource.is-assigned,
     #crewEquipmentModal .crew-available-resource:disabled { opacity: 0.45; cursor: not-allowed; }
     #crewEquipmentModal .crew-available-resource .resource-texts { min-width: 0; display: flex; flex-direction: column; }
     #crewEquipmentModal .crew-available-resource .resource-name {
@@ -2332,3 +1905,10 @@ body.printing #print-root .scheduler-panel {
       }
       .scheduling-page .month-event-more { font-size: 0.58rem; padding: 0 3px; }
     }
+
+/* View-only project window */
+.scheduling-page .is-read-only .calendar-day:disabled,
+.scheduling-page .is-read-only .toggle-option:disabled {
+  cursor: default;
+  opacity: 1;
+}

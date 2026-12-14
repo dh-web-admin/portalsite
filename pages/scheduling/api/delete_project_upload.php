@@ -9,7 +9,7 @@ require_once __DIR__ . '/../project_uploads.php';
 ini_set('display_errors', '0');
 while (ob_get_level()) { ob_end_clean(); }
 
-project_uploads_require_access($conn);
+project_uploads_require_access($conn, true);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

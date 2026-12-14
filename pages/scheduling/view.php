@@ -2,7 +2,20 @@
 /**
  * Scheduling — project calendar with day/week/month views and uploads.
  */
+
+// Every POST and every ?action= request below answers a script, so keep the
+// view-only button-hiding markup out of the response.
+$isActionRequest = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' || isset($_GET['action']);
+if ($isActionRequest && !defined('IS_API')) define('IS_API', true);
+
 require_once __DIR__ . '/../../src/bootstrap.php';
+
+// All of those actions change the schedule, or fill in the Add Project form.
+if ($isActionRequest) {
+  require_edit_api('scheduling');
+  header('Content-Type: text/html; charset=utf-8'); // the JSON actions set their own type
+}
+$canEditScheduling = can_edit_page('scheduling');
 
 $formError = '';
 
@@ -400,10 +413,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
   }
 
   try {
-    // The upload rows go with the project (FK cascade); drop their files too.
-    foreach (project_uploads_list($conn, $projectId) as $noteImage) {
-      project_uploads_unlink((string)$noteImage['filename']);
-    }
+    // The upload rows go with the project (FK cascade), so note the files first
+    // and only remove them once the project is really gone.
+    $noteImages = project_uploads_list($conn, $projectId);
 
     $stmtDelete = $conn->prepare('DELETE FROM scheduled_projects WHERE project_id = ? LIMIT 1');
     if (!$stmtDelete) {
@@ -420,88 +432,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
       exit();
     }
 
+    foreach ($noteImages as $noteImage) {
+      project_uploads_unlink((string)$noteImage['filename']);
+    }
+
     echo json_encode(['success' => true]);
     exit();
   } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Unable to delete project']);
-    exit();
-  }
-}
-
-// Delete a single scheduled_project_details row for a project on a specific day
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_project_day') {
-  header('Content-Type: application/json; charset=utf-8');
-  $projectId = isset($_POST['project_id']) ? (int)$_POST['project_id'] : 0;
-  $day = isset($_POST['day']) ? trim((string)$_POST['day']) : '';
-  if ($projectId <= 0 || $day === '') {
-    http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Invalid parameters']);
-    exit();
-  }
-
-  // basic YYYY-MM-DD validation
-  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
-    http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Invalid date']);
-    exit();
-  }
-
-  try {
-    $delStmt = $conn->prepare('DELETE FROM scheduled_project_details WHERE project_id = ? AND `day` = ? LIMIT 1');
-    if (!$delStmt) {
-      throw new Exception('Unable to prepare delete');
-    }
-    $delStmt->bind_param('is', $projectId, $day);
-    $delStmt->execute();
-    $deleted = $delStmt->affected_rows > 0;
-    $delStmt->close();
-
-    if (!$deleted) {
-      http_response_code(404);
-      echo json_encode(['success' => false, 'message' => 'Day not found']);
-      exit();
-    }
-
-    echo json_encode(['success' => true]);
-    exit();
-  } catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Unable to delete day']);
-    exit();
-  }
-}
-
-// Update project meta (location shared across all days)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_project_meta') {
-  header('Content-Type: application/json; charset=utf-8');
-  $projectId = isset($_POST['project_id']) ? (int)$_POST['project_id'] : 0;
-  $location = isset($_POST['location']) ? trim((string)$_POST['location']) : '';
-  $details = isset($_POST['details']) ? trim((string)$_POST['details']) : '';
-  if ($projectId <= 0) {
-    http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Invalid project id']);
-    exit();
-  }
-
-  try {
-    $up = $conn->prepare('UPDATE scheduled_projects SET location = ?, details = ? WHERE project_id = ? LIMIT 1');
-    if (!$up) throw new Exception('Unable to prepare update');
-    $up->bind_param('ssi', $location, $details, $projectId);
-    $up->execute();
-    $ok = $up->affected_rows >= 0; // 0 may mean no change but request succeeded
-    $up->close();
-    if (!$ok) {
-      http_response_code(500);
-      echo json_encode(['success' => false, 'message' => 'Unable to update']);
-      exit();
-    }
-
-    echo json_encode(['success' => true, 'location' => $location, 'details' => $details]);
-    exit();
-  } catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Unable to update project']);
     exit();
   }
 }
@@ -1038,6 +977,7 @@ portal_start(__DIR__, [
     'body_class' => 'scheduling-page',
     'page_data'  => [
         'appBaseUrl'        => $appBaseUrl,
+        'canEdit'           => $canEditScheduling,
         'scheduledProjects' => $scheduledProjects,
         'equipmentStatus'   => $eqStatus,
         'perDayDetails'     => $perDayDetails,
@@ -1521,50 +1461,6 @@ portal_start(__DIR__, [
             <div class="crew-unavailable-list" id="crewUnavailableEquipment"></div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="viewProjectModal" hidden>
-    <div class="modal-card project-view-card" role="dialog" aria-modal="true" aria-labelledby="viewProjectTitle">
-      <div class="modal-head">
-        <h2 id="viewProjectTitle">Project</h2>
-        <button type="button" class="modal-close-btn" id="closeViewProjectModal" aria-label="Close project details">X</button>
-      </div>
-
-      <div class="project-view-meta">
-        <div class="meta-row">
-          <span class="meta-label">Dates</span>
-          <span class="meta-value" id="viewProjectDates">-</span>
-        </div>
-        <div class="meta-row">
-          <span class="meta-label">Location</span>
-          <span class="meta-value"><input id="viewProjectLocation" type="text" placeholder="Project location" style="width:260px;padding:6px;border-radius:6px;border:1px solid #d1d5db;" /></span>
-        </div>
-          <div class="meta-row">
-            <span class="meta-label">Details</span>
-            <span class="meta-value"><textarea id="viewProjectDetails" placeholder="Project details" style="width:100%; max-width:420px; min-height:80px; padding:8px; border-radius:6px; border:1px solid #d1d5db; box-sizing:border-box;"></textarea></span>
-          </div>
-      </div>
-
-      <div class="project-view-grid">
-        <section class="project-view-section" aria-label="Assigned Crew Members">
-          <h3>Crew Members</h3>
-          <div class="chip-drop-area" id="viewProjectPersonnel"></div>
-        </section>
-
-        <section class="project-view-section" aria-label="Assigned equipment">
-          <h3>Equipment</h3>
-          <div class="chip-drop-area" id="viewProjectEquipments"></div>
-        </section>
-      </div>
-
-      <p class="project-view-helper">Use Edit Crew/Equipment on a project to manage its crew and equipment assignments.</p>
-
-      <div class="project-view-actions">
-        <button type="button" class="primary-btn" id="saveProjectMetaBtn" style="margin-right:8px;">Save</button>
-        <button type="button" class="danger-btn" id="deleteProjectBtn">Delete Project</button>
-        <button type="button" class="secondary-btn" id="closeProjectViewBtn">Close</button>
       </div>
     </div>
   </div>

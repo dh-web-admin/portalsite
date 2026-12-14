@@ -2,7 +2,7 @@
  * Scheduling — the weekly/day grid, per-project crew and equipment
  * assignment, notes/images, autosave, and the printable project report.
  *
- * Reads { appBaseUrl, scheduledProjects, equipmentStatus, perDayDetails }
+ * Reads { appBaseUrl, canEdit, scheduledProjects, equipmentStatus, perDayDetails }
  * from the page-data JSON island (set by portal_start()'s page_data
  * option) in place of PHP-interpolated <script> variables.
  */
@@ -15,6 +15,8 @@ var PAGE_DATA = (function(){
       // Notes-image managers, built at the bottom of this IIFE.
       var notesImages = { add: null, details: null };
       var APP_BASE_URL = PAGE_DATA.appBaseUrl;
+      // View-only users can open, read and print projects. The server enforces this too.
+      var CAN_EDIT = !!PAGE_DATA.canEdit;
       var scheduledProjects = PAGE_DATA.scheduledProjects || [];
       // Map of equipment_id => operating_condition (string)
       var equipmentStatus = PAGE_DATA.equipmentStatus || {};
@@ -343,44 +345,6 @@ var PAGE_DATA = (function(){
         });
       }
 
-      // Delete a single day for a project
-      function deleteProjectDay(projectId, day) {
-        var params = new URLSearchParams();
-        params.set('action', 'delete_project_day');
-        params.set('project_id', String(projectId));
-        params.set('day', String(day));
-
-        return fetch(window.location.pathname, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'X-Requested-With': 'XMLHttpRequest'
-          },
-          body: params.toString()
-        }).then(function(res){
-          return res.json().then(function(data){ return { ok: res.ok, data: data }; });
-        });
-      }
-
-      function updateProjectMeta(projectId, location, details) {
-        var params = new URLSearchParams();
-        params.set('action', 'update_project_meta');
-        params.set('project_id', String(projectId));
-        params.set('location', String(location || ''));
-        params.set('details', String(details || ''));
-
-        return fetch(window.location.pathname, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'X-Requested-With': 'XMLHttpRequest'
-          },
-          body: params.toString()
-        }).then(function(res){
-          return res.json().then(function(data){ return { ok: res.ok, data: data }; });
-        });
-      }
-
       function parseDateTime(value) {
         if (!value || typeof value !== 'string') {
           return null;
@@ -448,35 +412,6 @@ var PAGE_DATA = (function(){
         };
       }
 
-      function dayRangesOverlap(rangeA, rangeB) {
-        if (!rangeA || !rangeB) {
-          return false;
-        }
-        return rangeA.start.getTime() <= rangeB.end.getTime() && rangeB.start.getTime() <= rangeA.end.getTime();
-      }
-
-      function findAssignmentConflicts(targetProject, kind, value, dayKey) {
-        if (!targetProject) {
-          return [];
-        }
-        var targetRange = projectDayRange(targetProject);
-        if (!targetRange) {
-          return [];
-        }
-
-        var targetId = Number(targetProject.project_id);
-        return scheduledProjects.filter(function(existingProject){
-          if (!existingProject || Number(existingProject.project_id) === targetId) {
-            return false;
-          }
-          if (!projectHasAssignment(existingProject, kind, value, dayKey)) {
-            return false;
-          }
-          var existingRange = projectDayRange(existingProject);
-          return dayRangesOverlap(targetRange, existingRange);
-        });
-      }
-
       // Find conflicts for a specific calendar day: return projects (other than target) that have
       // the same `kind` (equipments/personnel) assigned on the provided ISO `dayKey` (YYYY-MM-DD).
       function findAssignmentConflictsForDay(targetProject, kind, value, dayKey) {
@@ -541,37 +476,6 @@ var PAGE_DATA = (function(){
         return y + '-' + m + '-' + d;
       }
 
-      function formatHourLabel(dateObj) {
-        var h = dateObj.getHours();
-        var m = dateObj.getMinutes();
-        var suffix = h >= 12 ? 'PM' : 'AM';
-        var h12 = h % 12;
-        if (h12 === 0) {
-          h12 = 12;
-        }
-        return h12 + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + suffix;
-      }
-
-      function formatFriendlyRange(startDate, endDate) {
-        if (!startDate || !endDate) return '';
-        var s = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
-        var e = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
-        var left = s.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        var right = e.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        return left + ' - ' + right;
-      }
-
-      var viewProjectModal = document.getElementById('viewProjectModal');
-      var closeViewProjectModal = document.getElementById('closeViewProjectModal');
-      var closeProjectViewBtn = document.getElementById('closeProjectViewBtn');
-      var deleteProjectBtn = document.getElementById('deleteProjectBtn');
-      var viewProjectTitle = document.getElementById('viewProjectTitle');
-      var viewProjectDates = document.getElementById('viewProjectDates');
-      var viewProjectPersonnel = document.getElementById('viewProjectPersonnel');
-      var viewProjectEquipments = document.getElementById('viewProjectEquipments');
-      var viewProjectLocation = document.getElementById('viewProjectLocation');
-      var viewProjectDetails = document.getElementById('viewProjectDetails');
-      var saveProjectMetaBtn = document.getElementById('saveProjectMetaBtn');
       var decisionModal = document.getElementById('decisionModal');
       var decisionModalTitle = document.getElementById('decisionModalTitle');
       var decisionModalMessage = document.getElementById('decisionModalMessage');
@@ -585,8 +489,6 @@ var PAGE_DATA = (function(){
       var decisionCancelBtn = document.getElementById('decisionCancelBtn');
       var decisionConfirmBtn = document.getElementById('decisionConfirmBtn');
       var decisionResolver = null;
-      var activeViewProjectId = null;
-      var activeViewProjectDay = null;
       var rerenderProjects = null;
 
       var projectColorPalette = [
@@ -834,94 +736,6 @@ var PAGE_DATA = (function(){
         }
       });
 
-      function renderViewChips(containerEl, values, kind) {
-        if (!containerEl) {
-          return;
-        }
-        containerEl.innerHTML = '';
-        if (!Array.isArray(values) || values.length === 0) {
-          var empty = document.createElement('span');
-          empty.className = 'chip-empty';
-          empty.textContent = 'None assigned';
-          containerEl.appendChild(empty);
-          return;
-        }
-
-        values.forEach(function(value){
-          var chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'assign-chip';
-          chip.setAttribute('data-remove-kind', kind);
-          chip.setAttribute('data-remove-value', value);
-
-          var label = document.createElement('span');
-          label.className = 'assign-chip-label';
-          label.textContent = value;
-          chip.appendChild(label);
-
-          var x = document.createElement('span');
-          x.className = 'assign-chip-x';
-          x.textContent = 'x';
-          chip.appendChild(x);
-
-          containerEl.appendChild(chip);
-        });
-      }
-
-      function openProjectViewModal(project, dayKey) {
-        if (!project || !viewProjectModal) {
-          return;
-        }
-        activeViewProjectId = Number(project.project_id);
-        activeViewProjectDay = typeof dayKey === 'string' ? dayKey : '';
-
-        var startDate = parseDateTime(project.start);
-        var endDate = parseDateTime(project.end);
-
-        if (viewProjectTitle) {
-          viewProjectTitle.textContent = project.project_name || 'Project';
-        }
-        if (viewProjectDates) {
-          if (activeViewProjectDay) {
-            try {
-              var dayDateObj = new Date(activeViewProjectDay + 'T00:00:00');
-              if (!isNaN(dayDateObj.getTime())) {
-                viewProjectDates.textContent = dayDateObj.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-              } else if (startDate && endDate) {
-                viewProjectDates.textContent = formatFriendlyRange(startDate, endDate);
-              }
-            } catch (e) {
-              if (startDate && endDate) {
-                viewProjectDates.textContent = formatFriendlyRange(startDate, endDate);
-              }
-            }
-          } else if (startDate && endDate) {
-            viewProjectDates.textContent = formatFriendlyRange(startDate, endDate);
-          }
-        }
-
-        // prefer per-day details when available
-        var perKey = String(project.project_id) + '|' + (activeViewProjectDay || '');
-        var pd = perDayDetails[perKey] || null;
-        var personnels = pd ? (pd.personnel || '') : (project.personnel || '');
-        var equipments = pd ? (pd.equipments || '') : (project.equipments || '');
-
-        // set shared project location & details
-        try {
-          if (viewProjectLocation) {
-            viewProjectLocation.value = String(project.location || '');
-          }
-          if (viewProjectDetails) {
-            viewProjectDetails.value = String(project.details || '');
-          }
-        } catch (e) {}
-
-        renderViewChips(viewProjectPersonnel, parseCsvList(personnels), 'personnel');
-        renderViewChips(viewProjectEquipments, parseCsvList(equipments), 'equipments');
-
-        viewProjectModal.hidden = false;
-      }
-
      var projectDetailsModal = document.getElementById('projectDetailsModal');
 var closeProjectDetailsModal = document.getElementById('closeProjectDetailsModal');
 var editProjectForm = document.getElementById('editProjectForm');
@@ -1131,7 +945,8 @@ var activeCrewEquipmentDay = '';
           if (editSelectedDates.indexOf(editDayKey) !== -1) {
             dayButton.classList.add('selected');
           }
-                   dayButton.addEventListener('click', (function (key) {
+          dayButton.disabled = !CAN_EDIT;
+          dayButton.addEventListener('click', (function (key) {
             return function () {
               var selectedIndex = editSelectedDates.indexOf(key);
               if (selectedIndex === -1) {
@@ -1160,6 +975,19 @@ var activeCrewEquipmentDay = '';
           editCalendarDate.setMonth(editCalendarDate.getMonth() + 1);
           renderEditProjectCalendar();
         });
+      }
+
+      if (!CAN_EDIT) {
+        ['openAddProjectModal', 'detailsNotesImagesBtn', 'deleteProjectDetailsBtn',
+          'openCrewEquipmentFromProjectDetails', 'postProjectDetailsBtn', 'saveProjectDetailsBtn'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) { el.style.display = 'none'; }
+        });
+        if (projectDetailsModal) {
+          projectDetailsModal.classList.add('is-read-only');
+          projectDetailsModal.querySelectorAll('input, textarea').forEach(function (el) { el.readOnly = true; });
+          projectDetailsModal.querySelectorAll('.toggle-option').forEach(function (el) { el.disabled = true; });
+        }
       }
 
       function closeCrewEquipmentModalFn() {
@@ -1428,7 +1256,7 @@ var activeCrewEquipmentDay = '';
           if (kind === 'equipments' && equipmentId) {
             var operatingCondition = String(equipmentStatus[String(equipmentId)] || '').toLowerCase();
             if (operatingCondition === 'red' || operatingCondition.indexOf('red') !== -1 || operatingCondition.indexOf('bad') !== -1) {
-              var equipmentUrl = '../equipments/equipment.php?id=' + encodeURIComponent(String(equipmentId));
+              var equipmentUrl = '../equipments/sections/equipment.php?id=' + encodeURIComponent(String(equipmentId));
               var proceed = await showDecisionModal({
                 title: '',
                 messageHtml: '<div class="modal-warning-wrap"><div class="modal-warning-row"><span class="modal-warning-light" aria-hidden="true"></span><div class="modal-warning-text">this equipment is currently not in a condition to operate.</div></div><a href="' + equipmentUrl + '" target="_blank" rel="noopener noreferrer">click here to view more details</a></div>',
@@ -1567,7 +1395,7 @@ var activeCrewEquipmentDay = '';
             checkedEquipment[equipmentId] = true;
             var operatingCondition = String(equipmentStatus[String(equipmentId)] || '').toLowerCase();
             if (operatingCondition === 'red' || operatingCondition.indexOf('red') !== -1 || operatingCondition.indexOf('bad') !== -1) {
-              var equipmentUrl = '../equipments/equipment.php?id=' + encodeURIComponent(String(equipmentId));
+              var equipmentUrl = '../equipments/sections/equipment.php?id=' + encodeURIComponent(String(equipmentId));
               var proceed = await showDecisionModal({
                 title: '',
                 messageHtml: '<div class="modal-warning-wrap"><div class="modal-warning-row"><span class="modal-warning-light" aria-hidden="true"></span><div class="modal-warning-text">this equipment is currently not in a condition to operate.</div></div><a href="' + equipmentUrl + '" target="_blank" rel="noopener noreferrer">click here to view more details</a></div>',
@@ -1766,44 +1594,15 @@ var activeCrewEquipmentDay = '';
         crewEquipmentModal.hidden = false;
       }
 
-      async function saveCrewEquipmentAndReturnToProjectDetails() {
-        if (!activeCrewEquipmentProject || !activeCrewEquipmentDay) {
+      // Every add, remove and "apply to all days" is saved as it happens, so this only
+      // goes back. Re-sending the day here would undo changes made by someone else.
+      function saveCrewEquipmentAndReturnToProjectDetails() {
+        if (!activeCrewEquipmentProject) {
           return;
         }
-        var details = perDayDetails[String(activeCrewEquipmentProject.project_id) + '|' + activeCrewEquipmentDay] || {};
-        if (saveCrewEquipmentAndReturn) {
-          saveCrewEquipmentAndReturn.disabled = true;
-        }
-        try {
-          var response = await fetch(window.location.pathname + '?action=bulk_save_project_details', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json; charset=UTF-8',
-              'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-              entries: [{
-                project_id: Number(activeCrewEquipmentProject.project_id),
-                day: activeCrewEquipmentDay,
-                equipments: String(details.equipments || ''),
-                personnel: String(details.personnel || '')
-              }]
-            })
-          });
-          var data = await response.json();
-          if (!response.ok || !data || !data.success) {
-            throw new Error('Save failed');
-          }
-          setDirty(false);
-          closeCrewEquipmentModalFn();
-          openProjectDetailsModal(activeCrewEquipmentProject, activeCrewEquipmentDay);
-        } catch (error) {
-          showInfoModal('Unable To Save', 'Unable to save crew and equipment assignments right now.');
-        } finally {
-          if (saveCrewEquipmentAndReturn) {
-            saveCrewEquipmentAndReturn.disabled = false;
-          }
-        }
+        setDirty(false);
+        closeCrewEquipmentModalFn();
+        openProjectDetailsModal(activeCrewEquipmentProject, activeCrewEquipmentDay);
       }
       if (closeProjectDetailsModal) {
         closeProjectDetailsModal.addEventListener('click', function () {
@@ -1971,7 +1770,7 @@ var activeCrewEquipmentDay = '';
       }
 
       function projectDetailsHasUnsavedChanges() {
-        if (!activeProjectDetailsProject) {
+        if (!CAN_EDIT || !activeProjectDetailsProject) {
           return false;
         }
         var selected = editSelectedDates
@@ -2004,7 +1803,7 @@ var activeCrewEquipmentDay = '';
 
       async function saveProjectDetailsDays() {
         var project = activeProjectDetailsProject;
-        if (!project) {
+        if (!project || !CAN_EDIT) {
           closeProjectDetailsModalFn();
           return;
         }
@@ -2245,13 +2044,6 @@ var activeCrewEquipmentDay = '';
         }
       });
 
-      function closeProjectViewModalFn() {
-        if (viewProjectModal) {
-          viewProjectModal.hidden = true;
-        }
-        activeViewProjectId = null;
-      }
-
       var weeklyDaysRow = document.getElementById('weeklyDaysRow');
       var weeklyDayColumns = document.getElementById('weeklyDayColumns');
       var weekRangeLabel = document.getElementById('weekRangeLabel');
@@ -2271,13 +2063,6 @@ var activeCrewEquipmentDay = '';
           d.setDate(d.getDate() + mondayOffset);
           d.setHours(0, 0, 0, 0);
           return d;
-        }
-
-        function getDayKey(dateObj) {
-          var y = dateObj.getFullYear();
-          var m = String(dateObj.getMonth() + 1).padStart(2, '0');
-          var d = String(dateObj.getDate()).padStart(2, '0');
-          return y + '-' + m + '-' + d;
         }
 
         var currentWeekStart = startOfWeek(new Date());
@@ -2343,7 +2128,7 @@ var activeCrewEquipmentDay = '';
           tile.className = 'project-tile day-bubble';
           tile.setAttribute('role', 'button');
           tile.tabIndex = 0;
-          tile.setAttribute('aria-label', 'Edit project: ' + (project.project_name || 'Project'));
+          tile.setAttribute('aria-label', (CAN_EDIT ? 'Edit project: ' : 'View project: ') + (project.project_name || 'Project'));
           tile.style.gridColumn = String(dayIndex + 1) + ' / ' + String(dayIndex + 2);
           tile.style.gridRow = String(rowIndex + 1);
           // attach the concrete day for per-day assignments
@@ -2834,102 +2619,6 @@ var activeCrewEquipmentDay = '';
         }
       }
 
-      if (closeViewProjectModal) {
-        closeViewProjectModal.addEventListener('click', closeProjectViewModalFn);
-      }
-      if (closeProjectViewBtn) {
-        closeProjectViewBtn.addEventListener('click', closeProjectViewModalFn);
-      }
-          if (viewProjectModal) {
-        viewProjectModal.addEventListener('click', function(e){
-          var chipBtn = e.target.closest('.assign-chip');
-          if (chipBtn && activeViewProjectId) {
-            var removeKind = chipBtn.getAttribute('data-remove-kind') || '';
-            var removeValue = chipBtn.getAttribute('data-remove-value') || '';
-            if ((removeKind === 'personnel' || removeKind === 'equipments') && removeValue) {
-              chipBtn.disabled = true;
-                removeProjectRequirement(activeViewProjectId, removeKind, removeValue, activeViewProjectDay)
-                .then(function(result){
-                  if (!result.ok || !result.data || !result.data.success) {
-                    throw new Error('Remove failed');
-                  }
-
-                  try {
-                    var key = String(activeViewProjectId) + '|' + (activeViewProjectDay || '');
-                    perDayDetails[key] = {
-                      equipments: String(result.data.equipments || ''),
-                      personnel: String(result.data.personnel || '')
-                    };
-                    setDirty(true);
-                  } catch (e) {}
-
-                  var current = projectById[String(activeViewProjectId)];
-                  if (current) {
-                    // re-open modal showing the same day
-                    openProjectViewModal(current, activeViewProjectDay);
-                  }
-
-                  if (typeof rerenderProjects === 'function') {
-                    rerenderProjects();
-                  }
-                })
-                .catch(function(){
-                  chipBtn.disabled = false;
-                  showInfoModal('Unable To Remove', 'Unable to remove this assignment right now.');
-                });
-            }
-            return;
-          }
-
-          if (e.target === viewProjectModal) {
-            closeProjectViewModalFn();
-          }
-        });
-      }
-
-      if (deleteProjectBtn) {
-        deleteProjectBtn.addEventListener('click', async function(){
-          if (!activeViewProjectId) {
-            return;
-          }
-
-          var shouldDelete = await showDecisionModal({
-            title: 'Delete Project',
-            message: 'Delete this project? This cannot be undone.',
-            confirmText: 'Delete Project',
-            cancelText: 'Cancel',
-            showCancel: true,
-            fallbackValue: false
-          });
-          if (!shouldDelete) {
-            return;
-          }
-
-          deleteProjectBtn.disabled = true;
-          deleteScheduledProject(activeViewProjectId)
-            .then(function(result){
-              if (!result.ok || !result.data || !result.data.success) {
-                throw new Error('Delete failed');
-              }
-
-              scheduledProjects = scheduledProjects.filter(function(p){
-                return Number(p.project_id) !== Number(activeViewProjectId);
-              });
-              delete projectById[String(activeViewProjectId)];
-              closeProjectViewModalFn();
-              if (typeof rerenderProjects === 'function') {
-                rerenderProjects();
-              }
-            })
-            .catch(function(){
-              showInfoModal('Unable To Delete', 'Unable to delete project right now.');
-            })
-            .finally(function(){
-              deleteProjectBtn.disabled = false;
-            });
-        });
-      }
-
       var openModalBtn = document.getElementById('openAddProjectModal');
       var closeModalBtn = document.getElementById('closeAddProjectModal');
       var createProjectBtn = document.getElementById('createProjectBtn');
@@ -3101,42 +2790,6 @@ var activeCrewEquipmentDay = '';
         }
       }
 
-      if (saveProjectMetaBtn) {
-        saveProjectMetaBtn.addEventListener('click', function(){
-          if (!activeViewProjectId) return;
-          var val = '';
-          var detailsVal = '';
-          try { val = String(viewProjectLocation.value || '').trim(); } catch (e) { val = ''; }
-          try { detailsVal = String(viewProjectDetails.value || '').trim(); } catch (e) { detailsVal = ''; }
-          saveProjectMetaBtn.disabled = true;
-          updateProjectMeta(activeViewProjectId, val, detailsVal).then(function(result){
-            if (!result.ok || !result.data || !result.data.success) {
-              throw new Error('Save failed');
-            }
-            // update client-side project objects
-            try {
-              var proj = projectById[String(activeViewProjectId)];
-              if (proj) {
-                proj.location = String(result.data.location || '');
-                proj.details = String(result.data.details || '');
-              }
-              for (var i = 0; i < scheduledProjects.length; i++) {
-                if (Number(scheduledProjects[i].project_id) === Number(activeViewProjectId)) {
-                  scheduledProjects[i].location = String(result.data.location || '');
-                  scheduledProjects[i].details = String(result.data.details || '');
-                }
-              }
-              showInfoModal('Saved', 'Project saved.');
-              if (typeof rerenderProjects === 'function') rerenderProjects();
-            } catch (e) {}
-          }).catch(function(){
-            showInfoModal('Unable To Save', 'Unable to save project.');
-          }).finally(function(){
-            saveProjectMetaBtn.disabled = false;
-          });
-        });
-      }
-
       function closeModal() {
         if (addProjectModal) {
           addProjectModal.hidden = true;
@@ -3292,8 +2945,10 @@ var activeCrewEquipmentDay = '';
             });
 
             actions.appendChild(viewBtn);
-            actions.appendChild(changeBtn);
-            actions.appendChild(removeBtn);
+            if (CAN_EDIT) {
+              actions.appendChild(changeBtn);
+              actions.appendChild(removeBtn);
+            }
             card.appendChild(actions);
             gallery.appendChild(card);
 
