@@ -5,7 +5,7 @@
  * Before this file, a single page load ran "SELECT role FROM users WHERE
  * email = ?" at least twice: once in the ~30-line block copied into 68 files,
  * and again unconditionally in partials/portalheader.php. get_current_role()
- * in partials/permissions.php could fire a third.
+ * in src/permissions.php could fire a third.
  *
  * These read the users row once and cache it for the request. The resolved
  * role is also written to $GLOBALS['role'], which get_current_role() checks
@@ -18,7 +18,7 @@
  * role or permission change takes effect on the user's very next page load,
  * which is what the permissions screen implies it does.
  *
- * Note that the login check itself lives in partials/access_gate.php, which
+ * Note that the login check itself lives in src/access_gate.php, which
  * session_init.php runs before any page code. Nothing here needs to guard a
  * page; these just answer questions about the already-authenticated user.
  */
@@ -74,7 +74,7 @@ if (!function_exists('current_email')) {
             'role'  => (string)($row['role'] ?? ''),
         ];
 
-        // partials/permissions.php reads $GLOBALS['role'] before it queries,
+        // src/permissions.php reads $GLOBALS['role'] before it queries,
         // so publishing it here collapses every later lookup into this one.
         if ($user['role'] !== '') {
             $GLOBALS['role'] = $user['role'];

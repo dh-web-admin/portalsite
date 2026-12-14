@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../session_init.php';
 require_once '../config/config.php';
-require_once __DIR__ . '/../partials/url.php';
+require_once __DIR__ . '/../src/url.php';
 
 // Bounce back to the login page carrying an error message.
 function login_reject(string $message): void {
@@ -18,7 +18,7 @@ if(isset($_POST['login'])){
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    require_once __DIR__ . '/../partials/account_lock.php';
+    require_once __DIR__ . '/../src/account_lock.php';
     account_lock_ensure_columns($conn);
     $MAX_LOGIN_ATTEMPTS = ACCOUNT_LOCK_MAX_ATTEMPTS;
 

@@ -1,12 +1,12 @@
 <?php
-// Step-up re-authentication challenge. Reached only via partials/reauth.php's
+// Step-up re-authentication challenge. Reached only via src/reauth.php's
 // require_reauth() guard, which sends visitors here before letting them into
 // the admin control panel or account settings once their last password
 // confirmation is more than REAUTH_WINDOW_SECONDS old.
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../partials/url.php';
-require_once __DIR__ . '/../partials/reauth.php';
+require_once __DIR__ . '/../src/url.php';
+require_once __DIR__ . '/../src/reauth.php';
 
 if (!isset($_SESSION['email'])) {
     header('Location: ' . base_url('/auth/login/view.php'));

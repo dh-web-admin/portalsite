@@ -36,7 +36,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 // mark API context so permissions partial won't emit UI scripts/styles
 if (!defined('IS_API')) define('IS_API', true);
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 
 require_edit_api('equipments');
 

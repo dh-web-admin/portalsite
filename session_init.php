@@ -91,7 +91,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Every page requires this file before running its own auth check, so
 // capturing here covers the whole site at once — no page has to opt in, and
 // each page's existing redirect to the login screen keeps working untouched.
-// Consumed once, after sign-in, by take_intended_url() in partials/url.php.
+// Consumed once, after sign-in, by take_intended_url() in src/url.php.
 if (session_status() === PHP_SESSION_ACTIVE && !isset($_SESSION['email'])) {
     $hcIsGet = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
 
@@ -129,4 +129,4 @@ if (session_status() === PHP_SESSION_ACTIVE && !isset($_SESSION['email'])) {
 // Last, so intended_url above is already stored before it can redirect to the
 // login screen. Every entry point loads this file, so no page can skip the
 // permission check by forgetting to add one.
-require_once __DIR__ . '/partials/access_gate.php';
+require_once __DIR__ . '/src/access_gate.php';

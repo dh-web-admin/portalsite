@@ -2,7 +2,7 @@
 /**
  * For Sale — redirect stub to the standalone Shop app. No content of its own
  * (nothing to split into a view.php/style.css), but still needs
- * partials/access_gate.php's permission check to run before anything else,
+ * src/access_gate.php's permission check to run before anything else,
  * which only bootstrap.php guarantees. Stayed index.php rather than
  * view.php: there's no competing content file to disambiguate from, and
  * index.php is the one filename every web server finds without relying on

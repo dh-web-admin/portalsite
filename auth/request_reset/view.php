@@ -200,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'set_p
 
             // A successful reset also lifts a login-attempt lockout; an admin
             // can alternatively unlock from the user list without a reset.
-            require_once __DIR__ . '/../../partials/account_lock.php';
+            require_once __DIR__ . '/../../src/account_lock.php';
             account_lock_clear_after_reset($conn, $reset_email);
 
             // Clear remember_token cookie in browser (if set)

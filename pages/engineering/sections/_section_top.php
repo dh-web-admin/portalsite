@@ -10,7 +10,7 @@
  * Provides in scope for the content: $SECTION_SLUG, $SECTION_TITLE, $role,
  * $hasEditPermission.
  *
- * No auth block here: partials/access_gate.php already checked login and
+ * No auth block here: src/access_gate.php already checked login and
  * can_access($role, 'engineering') before any of this ran — it keys off the
  * first /pages/<key> segment, so it covers every sub-page in this folder the
  * same way it covers the hub.

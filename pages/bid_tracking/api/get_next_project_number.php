@@ -3,7 +3,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 
 // This endpoint returns a suggested next DHSS project number in the format YYNNNN
 // where YY = last two digits of current year and NNNN is a zero-padded sequence.

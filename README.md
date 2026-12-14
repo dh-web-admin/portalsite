@@ -91,15 +91,15 @@ PortalSite/
 │   └── <key>/view.php (or index.php) + style.css + script.js + api/
 ├── api/                     # Endpoints used by more than one page
 │   └── _shared/
-├── src/                     # Autoloaded shared PHP: bootstrap.php, auth.php,
-│                             #   db.php, page.php, mail.php
+├── src/                     # Shared PHP: bootstrap.php, db.php, page.php,
+│                             #   mail.php, auth.php, access_gate.php,
+│                             #   permissions.php, account_lock.php, reauth.php,
+│                             #   upload_guard.php, url.php
 ├── layouts/                 # The shared page shell (portal.php, blank.php,
 │                             #   parts/) that every page renders through
 ├── config/                  # Configuration
 │   ├── config.php           # Database connection (local + Railway)
 │   └── pages.php            # Page manifest: key, label, icon, default roles
-├── partials/                # Guards and helpers: access_gate.php,
-│                             #   permissions.php, reauth.php, url.php, etc.
 ├── assets/                  # Truly global static files only
 │   ├── css/ · js/ · images/
 ├── dev/                     # Developer dashboard

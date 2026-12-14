@@ -10,7 +10,7 @@
  *      dashboard tile and the admin permissions screen both read it from
  *      there. (There's no separate page-nav sidebar to update: the sidebar
  *      layouts/parts/sidebar.php renders is the admin-only Control Panel.)
- *      partials/access_gate.php also self-registers the key the first time
+ *      src/access_gate.php also self-registers the key the first time
  *      anyone requests it, denied for every role until you grant access in
  *      config/pages.php or the admin permissions screen.
  *   3. Delete style.css / script.js below if the page doesn't need them —

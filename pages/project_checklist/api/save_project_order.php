@@ -4,7 +4,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 
 // Require edit permission for project checklist
 require_edit_api('project_checklist');

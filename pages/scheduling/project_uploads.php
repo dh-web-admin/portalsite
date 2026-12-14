@@ -10,7 +10,7 @@
  * project_id once the project is created.
  */
 
-require_once __DIR__ . '/../../partials/upload_guard.php';
+require_once __DIR__ . '/../../src/upload_guard.php';
 
 const PROJECT_UPLOAD_ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 

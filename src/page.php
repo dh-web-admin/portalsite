@@ -25,7 +25,7 @@
  * Both get ?v=<filemtime>, so an edit invalidates the browser cache on its own.
  *
  * Note the login, account-lock and page-permission checks are NOT here. They
- * already ran in partials/access_gate.php, which session_init.php invokes
+ * already ran in src/access_gate.php, which session_init.php invokes
  * before any page code executes.
  */
 

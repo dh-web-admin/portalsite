@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !can_edit_page('equipments')) {
     exit();
 }
 // This admin-hide block is NOT redundant with the automatic one in
-// partials/permissions.php: it additionally hides the save/delete/issue
+// src/permissions.php: it additionally hides the save/delete/issue
 // buttons specific to this page (button[name="save_changes"], etc.) and adds
 // an \bupdate\b text pattern the automatic block doesn't have. Kept as-is.
 // Used to be echoed raw before portal_start() ran, landing before the

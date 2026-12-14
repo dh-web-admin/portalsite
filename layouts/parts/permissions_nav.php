@@ -1,6 +1,6 @@
 <?php
 // Permissions menu in the admin sidebar; included by admin_panel.php.
-require_once __DIR__ . '/../../partials/url.php';
+require_once __DIR__ . '/../../src/url.php';
 $permissionsCurrentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $permissionsNavPages = [
     'role_permissions.php' => 'Role Based Access',

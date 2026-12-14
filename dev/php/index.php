@@ -1,5 +1,5 @@
 <?php require_once __DIR__ . '/auth_check.php'; ?>
-<?php require_once __DIR__ . '/../../partials/url.php'; ?>
+<?php require_once __DIR__ . '/../../src/url.php'; ?>
 <?php $subTitle = '';?>
 <!DOCTYPE html>
 <html lang="en">

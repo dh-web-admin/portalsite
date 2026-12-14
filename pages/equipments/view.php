@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../src/bootstrap.php';
 $canEditEquipments = can_edit_page('equipments');
 
 // This admin-hide block is NOT redundant with the automatic one in
-// partials/permissions.php: it additionally hides #newEquipmentBtn,
+// src/permissions.php: it additionally hides #newEquipmentBtn,
 // .warranty-add-btn and .equipment-open-edit, none of which are in the
 // automatic block's selector list. Kept as-is.
 //

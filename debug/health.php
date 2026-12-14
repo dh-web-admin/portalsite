@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../partials/permissions.php';
+require_once __DIR__ . '/../src/permissions.php';
 
 // Admin Panel guard — same check every admin/ page relies on (role default
 // or per-user override), not a hardcoded 'admin' string match. That used to

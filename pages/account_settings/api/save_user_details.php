@@ -3,7 +3,7 @@
  * Saves the signed-in user's contact details and profile photo.
  */
 require_once __DIR__ . '/../../../src/bootstrap.php';
-require_once PORTAL_ROOT . '/partials/upload_guard.php';
+require_once PORTAL_ROOT . '/src/upload_guard.php';
 
 /** End the request with a JSON reply. */
 function reply(array $data): void

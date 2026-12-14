@@ -9,7 +9,7 @@ require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../src/mail.php';
 if (!defined('IS_API')) define('IS_API', true); // stops permissions.php printing HTML
-require_once __DIR__ . '/../partials/permissions.php';
+require_once __DIR__ . '/../src/permissions.php';
 
 // Script intended to be run via cron (no auth required when run from server)
 // It composes a 6-day summary (today + next 5 days) and emails everyone who can open Bid Tracking and hasn't turned daily updates off.

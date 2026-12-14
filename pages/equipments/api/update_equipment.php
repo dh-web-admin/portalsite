@@ -6,7 +6,7 @@ error_reporting(0);
 
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 header('Content-Type: application/json');
 while (ob_get_level()) ob_end_clean();
 

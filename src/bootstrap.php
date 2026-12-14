@@ -3,9 +3,8 @@
  * Single entry point for every page and endpoint in the portal.
  *
  * A page or endpoint requires this one file instead of hand-counting its way
- * back to session_init.php, config/config.php, partials/url.php and
- * partials/permissions.php. Those four are still where they were; this just
- * stops every caller from needing to know how deep it is nested.
+ * back to session_init.php, config/config.php, src/url.php and
+ * src/permissions.php.
  *
  *   require_once __DIR__ . '/../../src/bootstrap.php';
  *
@@ -44,7 +43,7 @@ unset($__portalVendor);
 
 /*
  * session_init.php boots the session and, at its end, runs
- * partials/access_gate.php — which performs the login check, the account-lock
+ * src/access_gate.php — which performs the login check, the account-lock
  * check and the per-page permission check, and may redirect and exit before
  * anything below runs. That is intended: no page needs its own auth block.
  */
@@ -58,8 +57,8 @@ if (isset($conn) && $conn instanceof mysqli) {
     $GLOBALS['conn'] = $conn;
 }
 
-require_once PORTAL_ROOT . '/partials/url.php';          // base_url(), redirect guards
-require_once PORTAL_ROOT . '/partials/permissions.php';  // can_access(), can_edit_page()
+require_once __DIR__ . '/url.php';          // base_url(), redirect guards
+require_once __DIR__ . '/permissions.php';  // can_access(), can_edit_page()
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';

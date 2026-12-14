@@ -5,7 +5,7 @@
 require_once __DIR__ . '/../../src/bootstrap.php';
 
 // Sensitive area: require a fresh password confirmation.
-require_once __DIR__ . '/../../partials/reauth.php';
+require_once __DIR__ . '/../../src/reauth.php';
 require_reauth();
 
 $email = current_email();

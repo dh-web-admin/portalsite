@@ -172,7 +172,7 @@ function require_admin_api() {
  * that didn't exist when this file was written still get governed:
  *
  *   portal_pages           - registry of every known page key (+ display label).
- *                            partials/access_gate.php auto-registers new keys
+ *                            src/access_gate.php auto-registers new keys
  *                            the first time anyone requests them.
  *   role_page_permissions  - per-role access/edit defaults.
  *

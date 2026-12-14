@@ -1,5 +1,5 @@
 <?php require_once __DIR__ . '/auth_check.php'; ?>
-<?php require_once __DIR__ . '/../../partials/url.php'; ?>
+<?php require_once __DIR__ . '/../../src/url.php'; ?>
 <?php
 // Show request details to developer and provide a Grant Access button
 $requester_email = isset($_GET['requester_email']) ? $_GET['requester_email'] : '';

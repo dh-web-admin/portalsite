@@ -28,7 +28,7 @@
 	# ---- Block rules: keep in step with .htaccess ----
 
 	# Folders only PHP itself reads, never a browser.
-	@internalDirs path_regexp (?i)^/(config|src|layouts|partials|scripts|docs|logs|restructure|vendor|dev/worksheets)(/|$)
+	@internalDirs path_regexp (?i)^/(config|src|layouts|scripts|docs|logs|restructure|vendor|dev/worksheets)(/|$)
 	respond @internalDirs 404
 
 	# Hidden files such as .git, .env and .htaccess.

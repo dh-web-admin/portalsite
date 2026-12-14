@@ -23,7 +23,7 @@ if (!function_exists('db')) {
         }
 
         // Sets $conn in this function's scope; promote it to globals so every
-        // later caller — and partials/permissions.php — finds it.
+        // later caller — and src/permissions.php — finds it.
         require_once dirname(__DIR__) . '/config/config.php';
         if (isset($conn) && $conn instanceof mysqli) {
             $GLOBALS['conn'] = $conn;

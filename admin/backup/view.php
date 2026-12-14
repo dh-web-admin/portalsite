@@ -9,7 +9,7 @@
  */
 require_once __DIR__ . '/../../src/bootstrap.php';
 
-require_once __DIR__ . '/../../partials/reauth.php';
+require_once __DIR__ . '/../../src/reauth.php';
 require_reauth();
 
 $mysqli = $conn; // config.php provides $conn

@@ -16,7 +16,7 @@ $permissionsTitle = $permissionsView === 'role' ? 'Role Based Access' : 'Employe
 require_once __DIR__ . '/../../src/bootstrap.php';
 
 // Sensitive area: require a fresh password confirmation.
-require_once __DIR__ . '/../../partials/reauth.php';
+require_once __DIR__ . '/../../src/reauth.php';
 require_reauth();
 
 // Only load the data needed by the selected access page.

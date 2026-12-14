@@ -5,7 +5,7 @@
 require_once __DIR__ . '/../../../src/bootstrap.php';
 
 // Unlike the plainer equipments pages, this admin-hide block is NOT redundant
-// with the automatic one in partials/permissions.php: it deliberately leaves
+// with the automatic one in src/permissions.php: it deliberately leaves
 // #uploadImagesBtn / #uploadBtnContainer out of both its own CSS list and its
 // JS id-exception, while the automatic block's CSS list *does* hide
 // #uploadImagesBtn. Relying on the automatic block alone would hide the

@@ -4,10 +4,10 @@
  */
 require_once __DIR__ . '/../../src/bootstrap.php';
 
-require_once __DIR__ . '/../../partials/reauth.php';
+require_once __DIR__ . '/../../src/reauth.php';
 require_reauth();
 
-require_once __DIR__ . '/../../partials/account_lock.php';
+require_once __DIR__ . '/../../src/account_lock.php';
 account_lock_ensure_columns(db());
 
 $users = db_rows("SELECT id, name, email, role, locked_at, lock_reason, failed_login_attempts FROM users ORDER BY id DESC");

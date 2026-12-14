@@ -3,7 +3,7 @@
  * Page manifest — key, label, icon, and default per-role access for every
  * gated page. One declaration, read by:
  *
- *   - partials/permissions.php   seeds portal_pages / role_page_permissions
+ *   - src/permissions.php   seeds portal_pages / role_page_permissions
  *                                from this on a fresh database, and derives
  *                                portal_page_label() from it.
  *   - pages/dashboard/view.php   builds the tile grid from it.
@@ -22,7 +22,7 @@
  * sidebar's Control Panel instead.
  *
  * Adding a new page: add one entry here. Nothing else needs to change —
- * partials/access_gate.php self-registers any key it sees in a URL, and a
+ * src/access_gate.php self-registers any key it sees in a URL, and a
  * key with no 'roles' here simply seeds denied-for-everyone, same as an
  * unlisted key always has.
  */

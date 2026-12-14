@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../session_init.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../partials/url.php';
+require_once __DIR__ . '/../src/url.php';
 
 // Short-lived SSO token lifetime in seconds
 $DEFAULT_TTL = 120; // 2 minutes

@@ -28,7 +28,7 @@ function ensure_filter_hours_column($conn) {
 require_once __DIR__ . '/../../../session_init.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../config/config.php';
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 
 require_edit_api('equipments');
 

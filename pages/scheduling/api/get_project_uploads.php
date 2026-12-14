@@ -3,7 +3,7 @@ define('IS_API', true);
 
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 require_once __DIR__ . '/../project_uploads.php';
 
 ini_set('display_errors', '0');

@@ -1,15 +1,15 @@
 <?php
 // Locks an account on an administrator's instruction. The person keeps their
 // password; they simply cannot sign in, and their current session is dropped
-// on its next request (see partials/access_gate.php).
+// on its next request (see src/access_gate.php).
 //
 // Unlike a failed-attempt lockout, this one cannot be cleared by the account
 // owner running a password reset — only another admin can lift it.
 define('IS_API', true);
 require_once __DIR__ . '/../../session_init.php';
 require_once __DIR__ . '/../../config/config.php';
-require_once __DIR__ . '/../../partials/permissions.php';
-require_once __DIR__ . '/../../partials/account_lock.php';
+require_once __DIR__ . '/../../src/permissions.php';
+require_once __DIR__ . '/../../src/account_lock.php';
 
 header('Content-Type: application/json; charset=utf-8');
 

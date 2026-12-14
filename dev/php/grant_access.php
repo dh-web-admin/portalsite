@@ -1,5 +1,5 @@
 <?php require_once __DIR__ . '/auth_check.php'; ?>
-<?php require_once __DIR__ . '/../../partials/url.php'; ?>
+<?php require_once __DIR__ . '/../../src/url.php'; ?>
 <?php
 // Placeholder for granting access. Currently just shows confirmation and details.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

@@ -2,7 +2,7 @@
 /**
  * Upload safety helpers (P3 — prevents uploaded files from executing as code).
  *
- * require_once __DIR__ . '/../partials/upload_guard.php';
+ * require_once __DIR__ . '/../src/upload_guard.php';
  *
  *   upload_extension_is_dangerous($ext): bool
  *       True when $ext could be executed / interpreted by the web server

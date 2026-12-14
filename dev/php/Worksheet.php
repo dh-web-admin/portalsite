@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../session_init.php';
 
 if (empty($_SESSION['email'])) {
-  require_once __DIR__ . '/../../partials/url.php';
+  require_once __DIR__ . '/../../src/url.php';
   header('Location: ' . base_url('/auth/login/view.php'));
   exit();
 }

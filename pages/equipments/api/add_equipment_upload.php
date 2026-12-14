@@ -3,7 +3,7 @@ define('IS_API', true);
 
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../session_init.php';
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 
 require_edit_api('equipments');
 
@@ -121,7 +121,7 @@ $errors = [];
 $uploadedFiles = [];
 
 $seenFiles = [];
-require_once __DIR__ . '/../../../partials/upload_guard.php';
+require_once __DIR__ . '/../../../src/upload_guard.php';
 foreach ($files as $file) {
     $ext = safe_upload_extension($file);
     if ($ext === null) {

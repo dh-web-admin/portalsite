@@ -2,7 +2,7 @@
 /**
  * Warranty Uploads — file manager for one equipment's warranty documents.
  *
- * The original defined IS_API before loading partials/permissions.php
+ * The original defined IS_API before loading src/permissions.php
  * specifically to suppress its auto-hide echo, because that echo would have
  * been sent to the browser before the header('Location: ...') redirects
  * below it — "headers already sent". src/bootstrap.php now wraps every

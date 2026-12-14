@@ -8,7 +8,7 @@ ob_start();
 require_once __DIR__ . '/../../../session_init.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../config/config.php';
-require_once __DIR__ . '/../../../partials/permissions.php';
+require_once __DIR__ . '/../../../src/permissions.php';
 
 function json_exit_delete_filter($payload, $status = 200) {
     http_response_code($status);
