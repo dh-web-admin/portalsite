@@ -137,6 +137,15 @@ if (!function_exists('portal_start')) {
         $pageData = array_key_exists('page_data', $opts) ? $opts['page_data'] : null;
         $headExtra = (string)($opts['head'] ?? '');
 
+        // Count this as a visit to its page, for the Laminar dashboard's
+        // most-used-first order.
+        $visitKey = null;
+        if ($layout !== 'blank') {
+            require_once PORTAL_ROOT . '/src/page_visits.php';
+            $visitKey = page_visits_key_for_dir($state['dir']);
+            if ($visitKey !== null) page_visits_record($visitKey);
+        }
+
         require PORTAL_ROOT . '/layouts/' . ($layout === 'blank' ? 'blank.php' : 'portal.php');
     }
 

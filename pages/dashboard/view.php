@@ -222,6 +222,15 @@ function dashboard_bid_item(array $b, string $kind, string $href, string $when =
     return $html . '</a>';
 }
 
+// Laminar lists each person's pages most-visited first (last 30 days);
+// ties and never-visited pages keep the usual order.
+require_once PORTAL_ROOT . '/src/page_visits.php';
+$tileKeys = [];
+foreach ($pagesManifest as $page => $def) {
+    if (!empty($def['tile']) && can_access((string)$role, (string)$page)) $tileKeys[] = (string)$page;
+}
+$tileKeys = page_visits_sort($tileKeys, page_visits_counts(db(), (int)(current_user()['id'] ?? 0)));
+
 portal_start(__DIR__, ['title' => 'Dark horse Dashboard', 'main_class' => 'dash-view-laminar']);
 ?>
 <?php if ($deniedLabel !== null): ?>
@@ -240,8 +249,7 @@ portal_start(__DIR__, ['title' => 'Dark horse Dashboard', 'main_class' => 'dash-
                         </div>
                         <p class="tile-search-empty" id="tileSearchEmpty" role="status" hidden></p>
                         <nav class="tiles tiles--list" aria-label="Pages">
-                        <?php foreach ($pagesManifest as $page => $def): ?>
-                            <?php if (empty($def['tile']) || !can_access((string)$role, (string)$page)) continue; ?>
+                        <?php foreach ($tileKeys as $page): $def = $pagesManifest[$page]; ?>
                             <?php
                                 // Every page is view.php except for_sale, a pure
                                 // redirect stub with no view of its own. Linking
