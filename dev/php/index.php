@@ -49,7 +49,7 @@
           
           <a href="dummyaccounts.php" class="doc-card" data-category="essential">
             <h2>Dummy accounts</h2>
-            <p>Open the dummy accounts page for testing and seed user credentials.</p>
+            <p>Make test users by role and log in as them to see the portal the way they do.</p>
             <div class="doc-card-meta">
               <span class="badge badge-essential">Tool</span>
             </div>

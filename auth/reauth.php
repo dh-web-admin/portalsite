@@ -19,6 +19,9 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $email = $_SESSION['email'];
+    // Logged in as a dummy account (which has no password): confirm with the
+    // developer's own password instead
+    if (!empty($_SESSION['impersonator']['email'])) $email = (string)$_SESSION['impersonator']['email'];
 
     $stmt = $conn->prepare('SELECT password FROM users WHERE email = ? LIMIT 1');
     $stmt->bind_param('s', $email);
@@ -54,7 +57,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <?php endif; ?>
       <h1>Confirm Your Password</h1>
       <p style="text-align:center; color:#666; margin-top:-8px; margin-bottom:18px; font-size:14px;">
+        <?php if (!empty($_SESSION['impersonator']['email'])): ?>
+        You're logged in as a dummy account. Enter <strong>your own</strong> password to continue.
+        <?php else: ?>
         This area requires you to re-enter your password before continuing.
+        <?php endif; ?>
       </p>
       <form action="reauth.php" method="post" class="login-form">
         <input type="hidden" name="next" value="<?php echo htmlspecialchars($next, ENT_QUOTES, 'UTF-8'); ?>" />

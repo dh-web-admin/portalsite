@@ -19,7 +19,9 @@ require_once __DIR__ . '/../src/bid_summary_email.php';
 
 try {
     // Everyone with an email who can open Bid Tracking
-    $usersRes = $conn->query("SELECT id, email, name, role FROM users WHERE email IS NOT NULL AND email != ''");
+    $usersRes = $conn->query("SELECT id, email, name, role FROM users WHERE email IS NOT NULL AND email != ''"
+        // Dummy (test) accounts have made-up addresses: never email them
+        . " AND email NOT LIKE '%@dummy.invalid' AND email NOT LIKE '%@dummy.com'");
     $users = [];
     if ($usersRes) {
         while ($u = $usersRes->fetch_assoc()) {

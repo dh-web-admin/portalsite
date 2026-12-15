@@ -4,7 +4,9 @@
  * Include this at the top of dev folder pages to restrict access to developers only
  */
 
-// Start session if not already started
+// The portal's own session start-up (cookie settings, sign-in checks), the
+// same one every other page uses
+require_once __DIR__ . '/../../session_init.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

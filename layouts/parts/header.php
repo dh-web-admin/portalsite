@@ -58,6 +58,10 @@ $hdrScript = (string)($_SERVER['SCRIPT_NAME'] ?? '');
 $hdrOnHome = str_ends_with($hdrScript, '/pages/dashboard/view.php');
 $hdrOnAccount = str_ends_with($hdrScript, '/pages/account_settings/view.php');
 $hdrE = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+
+// A developer using "Login as" on a dummy account: who they really are
+require_once PORTAL_ROOT . '/src/dummy_accounts.php';
+$hdrImpersonator = impersonation_active();
 ?>
     <div class="welcome-section">
       <a class="hdr-brand" href="<?= $hdrE(base_url('/pages/dashboard/view.php')) ?>">
@@ -68,6 +72,12 @@ $hdrE = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
         </div>
       </a>
       <nav class="header-actions" aria-label="Account">
+<?php if ($hdrImpersonator !== null): ?>
+        <form class="hdr-impersonating" method="post" action="<?= $hdrE(base_url('/auth/stop_impersonating.php')) ?>">
+          <span class="hdr-impersonating-text">Viewing as <strong><?= $hdrE($hdrName) ?></strong> · <?= $hdrE(dummy_role_label($hdrRole)) ?></span>
+          <button type="submit" class="hdr-impersonating-btn">Back to my account</button>
+        </form>
+<?php endif; ?>
         <a href="<?= $hdrE(base_url('/pages/dashboard/view.php')) ?>" class="hdr-btn<?= $hdrOnHome ? ' is-current' : '' ?>"<?= $hdrOnHome ? ' aria-current="page"' : '' ?> title="Home"><?= portal_icon('house', 'hdr-btn-icon') ?><span class="hdr-btn-label">Home</span></a>
 <?php if ($hdrRole === 'developer'): ?>
         <a href="<?= $hdrE(base_url('/dev/php/index.php')) ?>" class="hdr-btn" title="Dev Dashboard"><?= portal_icon('code-xml', 'hdr-btn-icon') ?><span class="hdr-btn-label">Dev Dashboard</span></a>

@@ -247,6 +247,48 @@ body.admin-page {
   color: var(--hdr-muted, rgba(255, 255, 255, 0.72));
 }
 
+/* Shown while a developer is logged in as a dummy account */
+.hdr-impersonating {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  margin-right: 8px;
+  padding: 0 4px 0 12px;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #422006;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.hdr-impersonating strong {
+  font-weight: 700;
+}
+
+.hdr-impersonating-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #422006;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hdr-impersonating-btn:hover {
+  background: #713f12;
+}
+
+@media (max-width: 768px) {
+  .hdr-impersonating-text {
+    display: none;
+  }
+}
+
 /* Laptops: Dev Dashboard and Log out drop their words, keeping the icons */
 @media (max-width: 1100px) {
   .hdr-btn:not(.is-current) .hdr-btn-label {
