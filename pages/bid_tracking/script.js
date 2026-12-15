@@ -2978,6 +2978,34 @@ function syncGcDisplayForProjects() {
           });
           }
 
+          // ?open_bid=ID (from the dashboard's Bid Summary) opens that bid.
+          // Waits a tick so the rest of the modal setup below has run.
+          try {
+            var openBidId = new URLSearchParams(window.location.search).get('open_bid');
+            if (openBidId && table) {
+              setTimeout(function(){
+                var rows = table.querySelectorAll('tr[data-bid]');
+                for (var i = 0; i < rows.length; i++) {
+                  var obj;
+                  try { obj = JSON.parse(rows[i].getAttribute('data-bid')); } catch(e) { continue; }
+                  if (!obj || String(obj.bid_id) !== openBidId) continue;
+                  if (PAGE_DATA.canEditBidTracking) {
+                    openEditModal(obj);
+                  } else if (rows[i].offsetParent !== null) {
+                    rows[i].scrollIntoView({ block: 'center' });
+                  }
+                  break;
+                }
+                // Drop the parameter so a reload doesn't open it again.
+                try {
+                  var u = new URL(window.location.href);
+                  u.searchParams.delete('open_bid');
+                  history.replaceState(null, '', u.pathname + u.search + u.hash);
+                } catch(e) {}
+              }, 0);
+            }
+          } catch(e) { console.warn('open_bid failed', e); }
+
           if (statusFilterEl) {
             // Restore saved status filter if present (use single-value fallback)
             try {

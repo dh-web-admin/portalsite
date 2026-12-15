@@ -221,7 +221,9 @@ function dashboard_bid_item(array $b, string $kind, string $href, string $when =
     $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
     $meta = array_values(array_filter([$b['place'], $b['gc']], 'strlen'));
     $name = $b['project'] !== '' ? $b['project'] : 'Untitled bid';
-    $html  = '<a class="bs-item bs-item--' . $e($kind) . '" href="' . $e($href) . '" title="' . $e(implode(' · ', array_merge([$name], $meta))) . '">';
+    // Opens this bid's edit window on the Bid Tracking page.
+    if (!empty($b['bid_id'])) $href .= '?open_bid=' . (int)$b['bid_id'];
+    $html  ='<a class="bs-item bs-item--' . $e($kind) . '" href="' . $e($href) . '" title="' . $e(implode(' · ', array_merge([$name], $meta))) . '">';
     $html .= '<span class="bs-item-name">' . $e($b['project'] !== '' ? $b['project'] : 'Untitled bid') . '</span>';
     if ($when !== '') $html .= '<span class="bs-item-when">' . $e($when) . '</span>';
     if ($meta) $html .= '<span class="bs-item-meta">' . $e(implode(' · ', $meta)) . '</span>';
