@@ -240,7 +240,7 @@ portal_start(__DIR__, [
                                                 <?php endif; ?>
                                             </span>
                                             <span class="ac-view-text">
-                                                <span class="ac-view-name"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
+                                                <span class="ac-view-name"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?><?php if ($value === 'laminar'): ?> <span class="ac-view-badge">New</span><?php endif; ?></span>
                                                 <span class="ac-view-desc"><?= htmlspecialchars($viewInfo[$value] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                                             </span>
                                             <span class="ac-view-check" aria-hidden="true"></span>
@@ -249,6 +249,23 @@ portal_start(__DIR__, [
                                     <?php endforeach; ?>
                                 </div>
                             </fieldset>
+                            <!-- Invites people on Original to try Laminar; once they have, says
+                                 how to go back. script.js swaps the two when the choice is saved. -->
+                            <div class="ac-try" id="acTry">
+                                <div class="ac-try-invite"<?= $dashboardView === 'laminar' ? ' hidden' : '' ?>>
+                                    <p class="ac-try-title"><?= portal_icon('sparkles', 'ac-try-icon') ?>Try the new Laminar dashboard</p>
+                                    <p class="ac-try-text">Search your pages and see what's new with bids, projects and equipment at a glance.</p>
+                                    <div class="ac-try-actions">
+                                        <button type="button" class="ac-try-btn" id="acTryLaminar">Switch to Laminar</button>
+                                        <span class="ac-try-note">Switch back to Original anytime.</span>
+                                    </div>
+                                </div>
+                                <div class="ac-try-done"<?= $dashboardView === 'laminar' ? '' : ' hidden' ?>>
+                                    <p class="ac-try-title"><?= portal_icon('sparkles', 'ac-try-icon') ?>You're on Laminar</p>
+                                    <p class="ac-try-text">Prefer the big tiles? Pick Original above anytime. Your choice is saved right away.</p>
+                                    <a class="ac-try-link" href="<?= htmlspecialchars(base_url('/pages/dashboard/view.php'), ENT_QUOTES, 'UTF-8') ?>">Open your dashboard →</a>
+                                </div>
+                            </div>
                         </section>
                     </div>
 

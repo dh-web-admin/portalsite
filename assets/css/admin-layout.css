@@ -9,7 +9,7 @@ body.admin-page {
   background: #ffffff;
   min-height: 100vh;
   padding: 0;
-  --admin-header-h: 100px; /* reduced header height */
+  --admin-header-h: 72px;
 }
 
 .admin-container {
@@ -25,13 +25,27 @@ body.admin-page {
 
 /*----------------------------------*
  * Admin Header (Welcome Section)
+ * One solid indigo bar, close to the sidebar's blue, so the two frame the
+ * page together. Left: logo and greeting. Right: Home (and Dev Dashboard),
+ * the account card (photo, name, Account settings) and Log out.
  *---------------------------------*/
 
+body.admin-page {
+  --hdr-bg: #26366e;
+  --hdr-text: #ffffff;
+  --hdr-muted: rgba(255, 255, 255, 0.72);
+  --hdr-hover: rgba(255, 255, 255, 0.1);
+  --hdr-current: rgba(255, 255, 255, 0.16);
+  --hdr-line: rgba(255, 255, 255, 0.16);
+}
+
 .welcome-section {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--hdr-bg, #26366e);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
   margin: 0;
   width: 100%;
-  padding: 10px 20px;
+  padding: 0 20px 0 18px;
   box-sizing: border-box;
   position: fixed;
   top: 0;
@@ -42,50 +56,218 @@ body.admin-page {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between; /* Space between left content and right elements */
+  justify-content: space-between;
   gap: 20px;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Logo and greeting, together a link home */
+.hdr-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
 .welcome-logo {
-  height: 70px;
-  width: auto;
+  height: 46px;
+  width: 46px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
   flex-shrink: 0;
-  margin-left: auto; /* Push logo to the right side of flex container */
-  margin-right: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
-/* When a user profile image is used in the header, show it as a small circular avatar */
-.welcome-logo.welcome-profile {
-  width: 44px;
-  height: 44px;
-  object-fit: cover; /* crop to fill */
-  border-radius: 999px;
-  background: #ffffff;
-  padding: 4px; /* white frame */
-  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.12);
-  margin-left: auto;
-  margin-right: 12px;
+.welcome-left {
+  text-align: left;
+  min-width: 0;
 }
 
-/* Header actions shown for non-admin users (positioned to the right of logo, horizontal layout) */
+.welcome-left h1,
+.welcome-left h2 {
+  margin: 0;
+  color: var(--hdr-text, #fff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.welcome-left h1 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.welcome-left h2 {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--hdr-muted, rgba(255, 255, 255, 0.72));
+}
+
+/* Right-hand group */
 .header-actions {
   display: flex;
-  flex-direction: row; /* Horizontal layout */
-  gap: 10px;
+  flex-direction: row;
+  gap: 6px;
   align-items: center;
   justify-content: flex-end;
   flex-shrink: 0;
 }
 
+/* Quiet icon + label buttons: Home, Dev Dashboard, Log out */
+.hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--hdr-muted, rgba(255, 255, 255, 0.72));
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hdr-btn:hover {
+  background: var(--hdr-hover, rgba(255, 255, 255, 0.1));
+  color: var(--hdr-text, #fff);
+}
+
+.hdr-btn.is-current {
+  background: var(--hdr-current, rgba(255, 255, 255, 0.16));
+  color: var(--hdr-text, #fff);
+}
+
+.hdr-btn-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* Log out: same quiet button, red only on hover. Scoped to the header so it
+   beats the sidebar's .logout-btn style further down. */
+.header-actions .hdr-btn.hdr-logout {
+  display: inline-flex;
+  margin-top: 0;
+  background: transparent;
+  color: var(--hdr-muted, rgba(255, 255, 255, 0.72));
+}
+
+.header-actions .hdr-btn.hdr-logout:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+.hdr-btn:focus-visible,
+.hdr-account:focus-visible,
+.hdr-brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.hdr-divider {
+  width: 1px;
+  height: 28px;
+  margin: 0 8px;
+  background: var(--hdr-line, rgba(255, 255, 255, 0.16));
+}
+
+/* Account card: photo, name, and the way to Account Settings */
+.hdr-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 12px 0 5px;
+  border-radius: 999px;
+  color: var(--hdr-text, #fff);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.hdr-account:hover {
+  background: var(--hdr-hover, rgba(255, 255, 255, 0.1));
+}
+
+.hdr-account.is-current {
+  background: var(--hdr-current, rgba(255, 255, 255, 0.16));
+}
+
+.hdr-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+.hdr-avatar-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.header-action-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.hdr-account-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+  max-width: 180px;
+}
+
+.hdr-account-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.hdr-account-sub {
+  font-size: 12px;
+  color: var(--hdr-muted, rgba(255, 255, 255, 0.72));
+}
+
+/* Laptops: Dev Dashboard and Log out drop their words, keeping the icons */
+@media (max-width: 1100px) {
+  .hdr-btn:not(.is-current) .hdr-btn-label {
+    display: none;
+  }
+  .hdr-btn {
+    padding: 0 10px;
+  }
+}
+
+/*----------------------------------*
+ * Shared button style. No longer used by the header, but Project Checklist
+ * styles its own buttons from it (#newForm, row menus, action bar).
+ *---------------------------------*/
 .header-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: #ffffff; /* White text for better contrast on gradient */
-  background: rgba(255, 255, 255, 0.15); /* Semi-transparent white */
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
   padding: 8px 16px;
   border-radius: 8px;
   font-weight: 600;
@@ -97,58 +279,10 @@ body.admin-page {
   white-space: nowrap;
 }
 
-/* Small avatar used inside header action buttons when user has uploaded a profile image */
-.header-action-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  object-fit: cover;
-  display: inline-block;
-  vertical-align: middle;
-}
-
-.header-action-avatar.sm {
-  width: 28px;
-  height: 28px;
-}
-
 .header-action-btn:hover {
   background: rgba(255, 255, 255, 0.25);
   border-color: rgba(255, 255, 255, 0.5);
   transform: translateY(-1px);
-}
-
-/* Override sidebar logout styling for header logout button */
-.header-actions .header-action-btn.logout-btn {
-  background: rgba(239, 68, 68, 0.9) !important; /* Red background for logout */
-  color: #ffffff !important;
-  border: 1px solid rgba(239, 68, 68, 0.3) !important;
-  margin-top: 0 !important;
-  display: inline-flex !important;
-}
-
-.header-actions .header-action-btn.logout-btn:hover {
-  background: rgba(220, 38, 38, 1) !important;
-  border-color: rgba(220, 38, 38, 0.5) !important;
-}
-
-.welcome-left {
-  text-align: left;
-  flex-shrink: 1;
-}
-
-/* if the header content becomes very long, ensure the logo still sits inside the header
-   by giving the left side permission to wrap and shrink as needed */
-.welcome-left h1,
-.welcome-left h2 {
-  margin: 0;
-  color: white;
-}
-
-@media (max-width: 600px) {
-  .welcome-logo {
-    height: 80px;
-  }
 }
 
 /*----------------------------------*
@@ -447,24 +581,15 @@ body.admin-page.sidebar-collapsed .admin-layout > .side-nav ~ .content-area {
 
 /* Tablet (portrait) and smaller laptops */
 @media (max-width: 1024px) {
-  :root {
-    --admin-header-h: 100px;
+  /* Header: the greeting's second line and the account card's words go,
+     leaving the photo */
+  .welcome-left h2,
+  .hdr-account-text {
+    display: none;
   }
 
-  body.admin-page {
-    --admin-header-h: 100px;
-  }
-
-  .welcome-section h1 {
-    font-size: 28px;
-  }
-
-  .welcome-section h2 {
-    font-size: 20px;
-  }
-
-  .welcome-logo {
-    height: 65px;
+  .hdr-account {
+    padding: 0 5px;
   }
 
   .content-area {
@@ -485,53 +610,31 @@ body.admin-page.sidebar-collapsed .admin-layout > .side-nav ~ .content-area {
 
 /* Mobile landscape and tablet portrait */
 @media (max-width: 768px) {
-  /* .welcome-section switches to a stacked column below (title+subtitle,
-     logo, then the action-button row), so it needs much more height than
-     the desktop bar. Keep this in sync with that stack or content gets
-     clipped under the fixed header. */
+  /* The header stays one bar, a little shorter */
   :root {
-    --admin-header-h: 210px;
+    --admin-header-h: 64px;
   }
 
   body.admin-page {
-    --admin-header-h: 210px;
+    --admin-header-h: 64px;
   }
 
   .welcome-section {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 15px;
-    height: auto;
-    min-height: 120px;
+    padding: 0 12px;
     gap: 10px;
   }
 
-  .welcome-left {
-    align-items: center;
-    text-align: center;
-  }
-
-  .welcome-section h1 {
-    font-size: 24px;
-    margin-bottom: 4px;
-  }
-
-  .welcome-section h2 {
-    font-size: 18px;
+  .welcome-left h1 {
+    font-size: 16px;
   }
 
   .welcome-logo {
-    height: 60px;
-    margin-left: 0;
-    margin-right: 0;
+    width: 38px;
+    height: 38px;
   }
 
-  /* On small screens keep header actions horizontal but centered below other content */
-  .header-actions {
-    flex-direction: row;
-    gap: 8px;
-    justify-content: center;
+  .hdr-divider {
+    margin: 0 2px;
   }
 
   /* Mobile Navigation - Collapsible Sidebar */
@@ -571,10 +674,6 @@ body.admin-page.sidebar-collapsed .admin-layout > .side-nav ~ .content-area {
 
 /* Extra adjustments for very large screens */
 @media (min-width: 1400px) {
-  .welcome-logo {
-    height: 75px;
-  }
-
   .header-action-btn {
     font-size: 14px;
     padding: 9px 18px;
@@ -583,25 +682,14 @@ body.admin-page.sidebar-collapsed .admin-layout > .side-nav ~ .content-area {
 
 /* Mobile portrait */
 @media (max-width: 600px) {
-  body.admin-page {
-    --admin-header-h: 195px;
-  }
-
+  /* Room on the left for the menu button, which sits over the header */
   .welcome-section {
-    min-height: 110px;
-    padding: 10px;
+    padding-left: 66px;
   }
 
-  .welcome-section h1 {
-    font-size: 20px;
-  }
-
-  .welcome-section h2 {
-    font-size: 16px;
-  }
-
-  .welcome-logo {
-    height: 50px;
+  .welcome-logo,
+  .hdr-divider {
+    display: none;
   }
 
   /* Hide sidebar on mobile, show hamburger menu */
@@ -691,11 +779,7 @@ body.admin-page.sidebar-collapsed .admin-layout > .side-nav ~ .content-area {
 
 /* Very small mobile devices */
 @media (max-width: 380px) {
-  .welcome-section h1 {
-    font-size: 18px;
-  }
-
-  .welcome-section h2 {
+  .welcome-left h1 {
     font-size: 14px;
   }
 

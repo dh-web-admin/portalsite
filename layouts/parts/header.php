@@ -1,6 +1,8 @@
 <?php
 /**
- * Portal masthead: greeting, logo, and the account/logout actions.
+ * Portal masthead: logo and greeting on the left; Home (and Dev Dashboard
+ * for developers), the account card (photo, name, link to Account Settings)
+ * and Log out on the right.
  *
  * The new home of partials/portalheader.php. Two differences, both deliberate:
  *
@@ -51,25 +53,39 @@ if (!empty($_SESSION['profile_image'])) {
 if ($hdrAvatar !== null && strpos($hdrAvatar, 'http') !== 0 && strpos($hdrAvatar, '/') !== 0) {
     $hdrAvatar = base_url($hdrAvatar);
 }
+// The page being shown, to mark Home or the account card as current.
+$hdrScript = (string)($_SERVER['SCRIPT_NAME'] ?? '');
+$hdrOnHome = str_ends_with($hdrScript, '/pages/dashboard/view.php');
+$hdrOnAccount = str_ends_with($hdrScript, '/pages/account_settings/view.php');
+$hdrE = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 ?>
     <div class="welcome-section">
-      <div class="welcome-left">
-        <h1>Welcome, <?= htmlspecialchars($hdrName, ENT_QUOTES, 'UTF-8') ?></h1>
-        <h2><?= htmlspecialchars($hdrTitle, ENT_QUOTES, 'UTF-8') ?></h2>
-      </div>
-      <img src="<?= htmlspecialchars(base_url('/assets/images/eportal.svg'), ENT_QUOTES, 'UTF-8') ?>" alt="Portal logo" class="welcome-logo" />
-      <div class="header-actions">
-        <a href="<?= htmlspecialchars(base_url('/pages/dashboard/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Home</a>
+      <a class="hdr-brand" href="<?= $hdrE(base_url('/pages/dashboard/view.php')) ?>">
+        <img src="<?= $hdrE(base_url('/assets/images/eportal.svg')) ?>" alt="Portal logo" class="welcome-logo" />
+        <div class="welcome-left">
+          <h1>Welcome, <?= $hdrE($hdrName) ?></h1>
+          <h2><?= $hdrE($hdrTitle) ?></h2>
+        </div>
+      </a>
+      <nav class="header-actions" aria-label="Account">
+        <a href="<?= $hdrE(base_url('/pages/dashboard/view.php')) ?>" class="hdr-btn<?= $hdrOnHome ? ' is-current' : '' ?>"<?= $hdrOnHome ? ' aria-current="page"' : '' ?> title="Home"><?= portal_icon('house', 'hdr-btn-icon') ?><span class="hdr-btn-label">Home</span></a>
 <?php if ($hdrRole === 'developer'): ?>
-        <a href="<?= htmlspecialchars(base_url('/dev/php/index.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn">Dev Dashboard</a>
+        <a href="<?= $hdrE(base_url('/dev/php/index.php')) ?>" class="hdr-btn" title="Dev Dashboard"><?= portal_icon('code-xml', 'hdr-btn-icon') ?><span class="hdr-btn-label">Dev Dashboard</span></a>
 <?php endif; ?>
-        <a href="<?= htmlspecialchars(base_url('/pages/account_settings/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn" title="Account Settings">
+        <span class="hdr-divider" aria-hidden="true"></span>
+        <a href="<?= $hdrE(base_url('/pages/account_settings/view.php')) ?>" class="hdr-account<?= $hdrOnAccount ? ' is-current' : '' ?>"<?= $hdrOnAccount ? ' aria-current="page"' : '' ?> title="Account settings">
+          <span class="hdr-avatar">
 <?php if ($hdrAvatar !== null): ?>
-          <img src="<?= htmlspecialchars($hdrAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="Account" class="header-action-avatar sm" />
+            <img src="<?= $hdrE($hdrAvatar) ?>" alt="" class="header-action-avatar" />
 <?php else: ?>
-          <img src="<?= htmlspecialchars(base_url('/assets/images/user-icon.svg'), ENT_QUOTES, 'UTF-8') ?>" alt="Account Settings" style="width: 16px; height: 16px;" />
+            <?= portal_icon('user-round', 'hdr-avatar-icon') ?>
 <?php endif; ?>
+          </span>
+          <span class="hdr-account-text">
+            <span class="hdr-account-name"><?= $hdrE($hdrName) ?></span>
+            <span class="hdr-account-sub">Account settings</span>
+          </span>
         </a>
-        <a href="<?= htmlspecialchars(base_url('/auth/logout/view.php'), ENT_QUOTES, 'UTF-8') ?>" class="header-action-btn logout-btn">Logout</a>
-      </div>
+        <a href="<?= $hdrE(base_url('/auth/logout/view.php')) ?>" class="hdr-btn hdr-logout logout-btn" title="Log out"><?= portal_icon('log-out', 'hdr-btn-icon') ?><span class="hdr-btn-label">Log out</span></a>
+      </nav>
     </div>

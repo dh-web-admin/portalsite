@@ -40,7 +40,43 @@ a[class*="btn"] {
 .equipment-page {
   width: 100%;
   text-align: left; /* override admin-container centering */
-  padding-top: 18px; /* bring table lower for additional top content */
+  padding-top: 4px;
+}
+
+/* The page fills the screen below the header: toolbar at its natural height
+   (one line or wrapped), the table in all the room left. The table scrolls
+   inside itself, so its column headings stay in view and the sideways
+   scrollbar sits at the bottom of the screen, not the bottom of a long table. */
+.main-content:has(> .equipment-page) {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.main-content > .equipment-page {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-page > .table-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-page .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-page .table-container {
+  flex: 0 1 auto; /* a short table stays short */
+  min-height: 240px;
 }
 
 .equipment-topbar {

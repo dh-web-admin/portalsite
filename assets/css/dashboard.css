@@ -107,14 +107,55 @@
 }
 
 /*----------------------------------*
- * List variant: the main dashboard's tiles as one column of long bars,
- * icon on the left, arrow on the right. Engineering keeps the grid.
+ * Laminar: one visual system for the whole page. Page list, search box and
+ * notification panel are all white cards on the gray page, with the same
+ * border, corner radius and shadow. Blue is kept for accents (icon chips,
+ * links, hover), not whole surfaces.
+ *---------------------------------*/
+.dash-view-laminar {
+  --lam-bg: #eef0f7;
+  --lam-card: #ffffff;
+  --lam-border: #e2e8f0;
+  --lam-border-hover: #c7d6f0;
+  --lam-radius: 12px;
+  --lam-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --lam-text: #1e293b;
+  --lam-muted: #64748b;
+  --lam-accent: #1e40af;
+  --lam-chip: #eaf0fb;
+  --lam-chip-hover: #dbe6fb;
+  --lam-gap: 24px;
+}
+
+/* Each page has its own accent colour: its icon chip in the page list, and
+   the matching notification section (Bid Summary takes Bid Tracking's). */
+.dash-view-laminar [data-page],
+.dash-view-laminar [data-section] { --acc: #1e40af; --acc-soft: #e0e9fb; }
+.dash-view-laminar [data-page="equipments"],
+.dash-view-laminar [data-section="equipments"]           { --acc: #b45309; --acc-soft: #fef3c7; }
+.dash-view-laminar [data-page="client_profile"]          { --acc: #0f766e; --acc-soft: #ccfbf1; }
+.dash-view-laminar [data-page="bid_tracking"],
+.dash-view-laminar [data-section="bid_tracking"]         { --acc: #1d4ed8; --acc-soft: #dbeafe; }
+.dash-view-laminar [data-page="scheduling"]              { --acc: #6d28d9; --acc-soft: #ede9fe; }
+.dash-view-laminar [data-page="engineering"]             { --acc: #0e7490; --acc-soft: #cffafe; }
+.dash-view-laminar [data-page="employee_information"]    { --acc: #be185d; --acc-soft: #fce7f3; }
+.dash-view-laminar [data-page="for_sale"]                { --acc: #047857; --acc-soft: #d1fae5; }
+.dash-view-laminar [data-page="project_checklist"],
+.dash-view-laminar [data-section="project_checklist"]    { --acc: #4338ca; --acc-soft: #e0e7ff; }
+.dash-view-laminar [data-page="forms"]                   { --acc: #c2410c; --acc-soft: #ffedd5; }
+.dash-view-laminar [data-page="company_policies"]        { --acc: #0369a1; --acc-soft: #e0f2fe; }
+.dash-view-laminar [data-page="sops"]                    { --acc: #7e22ce; --acc-soft: #f3e8ff; }
+.dash-view-laminar [data-page="maps"]                    { --acc: #4d7c0f; --acc-soft: #ecfccb; }
+
+/*----------------------------------*
+ * List variant: the main dashboard's tiles as one column of rows, icon chip
+ * on the left, arrow on the right. Engineering keeps the grid.
  *---------------------------------*/
 .tiles--list {
   flex-direction: column;
   flex-wrap: nowrap;
   align-items: stretch;
-  gap: 14px;
+  gap: 8px;
   max-width: none; /* as wide as its column in the dashboard layout */
   margin: 0;
   padding: 0;
@@ -122,28 +163,40 @@
 
 .tiles--list .tile {
   flex: 0 0 auto;
-  min-height: 112px;
-  padding: 16px 28px 16px 24px;
-  gap: 22px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  min-height: 64px;
+  padding: 12px 20px 12px 14px;
+  gap: 14px;
+  background: var(--lam-card, #fff);
+  border: 1px solid var(--lam-border, #e2e8f0);
+  border-radius: var(--lam-radius, 12px);
+  box-shadow: var(--lam-shadow, none);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .tiles--list .tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+  transform: none;
+  background: #fff;
+  border-color: var(--lam-border-hover, #c7d6f0);
+  box-shadow: inset 3px 0 0 var(--acc, #1e40af), 0 4px 12px rgba(15, 23, 42, 0.07);
+}
+
+.tiles--list .tile:active {
+  transform: none;
+  background: #f5f8fd;
 }
 
 .tiles--list .tile h2 {
   flex: 1;
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 600;
-  color: #1e293b;
-  letter-spacing: 0.2px;
+  color: var(--lam-text, #1e293b);
+  letter-spacing: 0;
 }
 
 .tiles--list .tile:hover h2 {
   transform: none;
+  color: var(--acc, #1e40af);
 }
 
 /* Rounded square holding the outline icon */
@@ -152,30 +205,37 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.55);
-  color: #1e3a8a;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--acc-soft, #eaf0fb);
+  color: var(--acc, #1e40af);
+  transition: background-color 0.15s ease;
+}
+
+.tiles--list .tile:hover .tile-icon {
+  background: var(--acc, #1e40af);
+  color: #fff;
 }
 
 .tiles--list .tile-icon-svg {
-  width: 30px;
-  height: 30px;
+  width: 20px;
+  height: 20px;
 }
 
 .tiles--list .tile-arrow {
   flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
-  color: #1e3a8a;
-  opacity: 0.55;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  width: 18px;
+  height: 18px;
+  color: var(--lam-muted, #64748b);
+  opacity: 0.6;
+  transition: transform 0.15s ease, opacity 0.15s ease, color 0.15s ease;
 }
 
 .tiles--list .tile:hover .tile-arrow {
   opacity: 1;
-  transform: translateX(4px);
+  color: var(--acc, #1e40af);
+  transform: translateX(3px);
 }
 
 /* The grid breakpoints above set a column width; a list is always full width */
@@ -192,16 +252,16 @@
 @media (max-width: 600px) {
   .tiles--list .tile {
     flex: 0 0 auto;
-    min-height: 84px;
-    padding: 12px 18px 12px 14px;
-    gap: 14px;
+    min-height: 56px;
+    padding: 10px 14px 10px 10px;
+    gap: 12px;
   }
   .tiles--list .tile-icon {
-    width: 48px;
-    height: 48px;
+    width: 36px;
+    height: 36px;
   }
   .tiles--list .tile h2 {
-    font-size: 20px;
+    font-size: 15px;
   }
 }
 
@@ -234,15 +294,15 @@
 .tile-search input {
   width: 100%;
   box-sizing: border-box;
-  height: 52px;
-  padding: 0 48px 0 52px;
-  border: 1px solid #c7d6f0;
-  border-radius: 12px;
-  background: #ffffff;
+  height: 48px;
+  padding: 0 44px 0 46px;
+  border: 1px solid var(--lam-border, #e2e8f0);
+  border-radius: var(--lam-radius, 12px);
+  background: var(--lam-card, #fff);
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  font-size: 17px;
-  color: #1e293b;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  font-size: 15px;
+  color: var(--lam-text, #1e293b);
+  box-shadow: var(--lam-shadow, none);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -253,30 +313,29 @@
 }
 
 .tile-search input::placeholder {
-  color: #64748b;
+  color: #94a3b8;
 }
 
 .tile-search input:focus {
   outline: none;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
 .tile-search-icon {
   position: absolute;
-  left: 18px;
+  left: 16px;
   top: 50%;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   transform: translateY(-50%);
-  color: #1e3a8a;
-  opacity: 0.7;
+  color: var(--lam-muted, #64748b);
   pointer-events: none;
 }
 
 .tile-search-clear {
   position: absolute;
-  right: 10px;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
@@ -298,26 +357,25 @@
 
 .tile-search-clear:hover,
 .tile-search-clear:focus-visible {
-  background: #eef2ff;
+  background: #f1f5f9;
   color: #1e293b;
 }
 
 .tile-search-clear-icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 .tile-search-empty {
-  margin: 16px 0 0;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 16px;
+  margin: 0 0 8px;
+  padding: 14px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--lam-radius, 12px);
+  color: var(--lam-muted, #64748b);
+  font-size: 14px;
   text-align: left;
 }
 
-/* The search box sits directly above the list */
 /* The search bar stays at the top while the tiles scroll under it. The gray
    strip around it (same colour as the page) hides tiles passing behind it. */
 .dash-search-bar {
@@ -325,14 +383,10 @@
   top: 0;
   z-index: 5;
   /* Reaches up over the layout's top padding and out to the sides (the page's
-     20px side padding on the left), so tile shadows don't peek past it */
-  margin: -24px -16px 0 -20px;
-  padding: 24px 16px 16px 20px;
-  background: #e9edf2;
-}
-
-.dash-search-bar + .tile-search-empty {
-  margin-top: 0;
+     20px side padding on the left), so tiles don't peek past it */
+  margin: -24px -12px 0 -20px;
+  padding: 24px 12px 12px 20px;
+  background: var(--lam-bg, #eef0f7);
 }
 
 /* Hidden tiles must not take space in the list */
@@ -342,11 +396,9 @@
 
 
 /*----------------------------------*
- * Dashboard layout: page list on the left, notification panel on the right.
- *
- * The list stays on the left and grows up to 1200px; the notification panel
- * sits against the right edge, about a third of the width (360px to 760px).
- * On very wide monitors the spare space ends up between the two.
+ * Dashboard layout: page list on the left, notification panel on the right,
+ * one fixed gap between them. The list takes the spare width; the panel is
+ * a steady 380–480px. The panel's top lines up with the search box.
  * When the content area is too narrow for both, the panel goes under the
  * list. A container query, so it also reacts to the Control Panel opening.
  *---------------------------------*/
@@ -356,8 +408,8 @@
 
 .dash-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(360px, 36%, 760px);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 30%, 480px);
+  gap: var(--lam-gap, 24px);
   align-items: start;
   padding: 24px 4px 24px 0;
   box-sizing: border-box;
@@ -366,20 +418,27 @@
 .dash-main {
   min-width: 0;
   width: 100%;
-  max-width: 1200px; /* stays on the left; long bars stop growing here */
 }
 
+/* One card: "Notifications" is its header, the sections sit inside it
+   separated by thin lines. As tall as its content, never taller than the
+   visible area; then the fuller sections scroll inside themselves. */
 .dash-panel {
+  /* Notification colours, slightly darker than the defaults for small text */
+  --summary-muted: #64748b;
+  --summary-good: #15803d;
+  --summary-warning: #b45309;
   box-sizing: border-box;
-  /* Stays put while the page tiles scroll: exactly the height of the visible
-     content area. Each section scrolls inside itself when it has more to show. */
   position: sticky;
   top: 24px;
-  height: calc(100vh - var(--admin-header-h, 100px) - 48px);
-  min-height: 360px;
+  max-height: calc(100vh - var(--admin-header-h, 100px) - 48px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  overflow: hidden;
+  background: var(--lam-card, #fff);
+  border: 1px solid var(--lam-border, #e2e8f0);
+  border-radius: var(--lam-radius, 12px);
+  box-shadow: var(--lam-shadow, none);
   text-align: left;
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
@@ -388,58 +447,61 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   box-sizing: border-box;
   margin: 0;
   padding: 0 16px;
-  height: 52px; /* same height as the search box, so the two line up */
-  background: #ffffff;
-  border: 1px solid #c7d6f0;
-  border-radius: 12px;
+  height: 48px; /* same height as the search box, so the two line up */
+  /* The site header's colour, so the panel belongs to the page */
+  background: var(--hdr-bg, #26366e);
   font-size: 15px;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: 600;
+  color: #fff;
 }
 
 .dash-panel-title-icon {
-  width: 17px;
-  height: 17px;
-  color: #1e3a8a;
+  width: 18px;
+  height: 18px;
+  color: #fff;
 }
 
-/* Each section starts at the height of its content. Spare height is shared
-   out; when everything doesn't fit, the fuller sections give up the most room
-   and scroll inside themselves. */
+/* Each section is as tall as its content. When the panel runs out of room
+   they all give some up and scroll inside themselves; script.js stops any of
+   them shrinking below a few lines. */
 .dash-panel-section {
-  /* Slightly darker text on the tinted cards than in the white dialog. */
-  --summary-muted: #52647d;
-  --summary-good: #117439;
-  --summary-warning: #9b460a;
-  flex: 1 1 auto;
-  min-height: 96px;
+  flex: 0 1 auto;
+  min-height: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: #e4eefb;
-  border: 1px solid #bbd0ed;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.07);
+}
+
+.dash-panel-section + .dash-panel-section {
+  border-top: 1px solid var(--lam-border, #e2e8f0);
 }
 
 .dash-panel-head {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  background: #cddff7;
-  border-bottom: 1px solid #bbd0ed;
+  gap: 10px;
+  padding: 9px 16px;
+  /* A light wash of the section's page colour */
+  background: color-mix(in srgb, var(--acc-soft, #eaf0fb) 45%, #fff);
 }
 
+/* Same icon chip as the page list, smaller */
 .dash-panel-icon {
   display: inline-flex;
   flex: 0 0 auto;
-  color: #1e3a8a;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--acc-soft, #eaf0fb);
+  color: var(--acc, #1e40af);
 }
 
 .dash-panel-icon-svg {
@@ -450,18 +512,18 @@
 .dash-panel-head h3 {
   flex: 1;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--lam-text, #1e293b);
 }
 
 .dash-panel-more {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: #1d4ed8;
   text-decoration: none;
   border-radius: 4px;
-  padding: 1px 4px;
+  padding: 2px 4px;
 }
 
 .dash-panel-more:hover {
@@ -477,34 +539,41 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 6px 12px 10px;
+  /* Lines up with the section title, past the chip. The margin keeps the
+     scrolling list clear of the header above and the line below, so text is
+     cut off inside the section, not right at its edge; the fade softens it. */
+  margin: 8px 0 12px;
+  padding: 4px 16px 6px 52px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
 }
 
 .dash-panel-empty {
-  margin: 4px 0 0;
-  color: var(--summary-muted, #94a3b8);
-  font-size: 12.5px;
+  margin: 0;
+  color: var(--summary-muted, #64748b);
+  font-size: 13px;
 }
 
 /* Not enough room for both columns: panel goes under the list */
-@container (max-width: 940px) {
+@container (max-width: 860px) {
   .dash-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
   }
   .dash-panel {
     position: static;
-    height: auto;
-    min-height: 0;
+    max-height: none;
   }
   .dash-panel-section {
-    min-height: 0;
+    min-height: auto !important;
   }
 }
 
 @media (max-width: 600px) {
   .dash-grid {
     padding: 16px 0;
+  }
+  .dash-panel-body {
+    padding-left: 16px;
   }
 }
 
@@ -520,8 +589,8 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  margin: 4px 0 1px;
-  font-size: 10.5px;
+  margin: 6px 0 2px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -567,7 +636,7 @@
 }
 
 .bs-item:hover {
-  background: #f1f5f9;
+  background: #f5f8fd;
 }
 
 .bs-item:focus-visible {
@@ -584,13 +653,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   line-height: 1.4;
 }
 
 .bs-item-when {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--summary-muted, #94a3b8);
   white-space: nowrap;
   line-height: 1.6;
@@ -604,14 +673,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   color: var(--summary-muted, #64748b);
 }
 
 .bs-none {
   margin: 0 0 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--summary-muted, #94a3b8);
 }
 
@@ -662,7 +731,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: #334155;
 }

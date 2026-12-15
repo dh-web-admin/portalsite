@@ -686,6 +686,120 @@
   color: var(--ac-text-muted);
 }
 
+/* "New" tag on the Laminar card */
+.ac-view-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ac-indigo);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+/* ── Invitation to try Laminar (and the note once someone has) ── */
+.ac-try {
+  margin-top: 12px;
+}
+
+.ac-prefs .ac-section-head {
+  margin-bottom: 14px;
+}
+
+.ac-try-invite,
+.ac-try-done {
+  padding: 14px 16px;
+  border-radius: var(--ac-radius-md);
+  background: var(--ac-indigo-light);
+  border: 1px solid #dfe3ff;
+}
+
+.ac-try-done {
+  background: var(--ac-surface-2);
+  border-color: var(--ac-border);
+}
+
+.ac-try [hidden] {
+  display: none;
+}
+
+.ac-try-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ac-text);
+}
+
+.ac-try-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--ac-indigo-dark);
+}
+
+.ac-try-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ac-text-soft);
+}
+
+.ac-try-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+
+.ac-try-btn {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-indigo-dark);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ac-t);
+}
+
+.ac-try-btn:hover {
+  background: #4338ca;
+}
+
+.ac-try-btn:focus-visible,
+.ac-try-link:focus-visible {
+  outline: 2px solid var(--ac-border-focus);
+  outline-offset: 2px;
+}
+
+.ac-try-note {
+  font-size: 12px;
+  color: var(--ac-text-muted);
+}
+
+.ac-try-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ac-indigo-dark);
+  text-decoration: none;
+}
+
+.ac-try-link:hover {
+  text-decoration: underline;
+}
+
 /* ── Messages: a small card at the bottom of the screen ── */
 .ac-status {
   position: fixed;

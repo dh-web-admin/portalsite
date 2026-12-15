@@ -409,6 +409,21 @@ var PAGE_DATA = (function(){
     let saved = document.querySelector('input[name="dashboard_view"]:checked')?.value || '';
     const say = (type, msg) => { if (window.accShowStatus) window.accShowStatus(type, msg); };
 
+    // The box under the choices: an invitation while on Original, a note once on Laminar
+    const tryBox = document.getElementById('acTry');
+    function showTry(view) {
+        if (!tryBox) return;
+        tryBox.querySelector('.ac-try-invite').hidden = view === 'laminar';
+        tryBox.querySelector('.ac-try-done').hidden = view !== 'laminar';
+    }
+    const tryBtn = document.getElementById('acTryLaminar');
+    if (tryBtn) tryBtn.addEventListener('click', () => {
+        const laminar = document.querySelector('input[name="dashboard_view"][value="laminar"]');
+        if (!laminar || laminar.checked) return;
+        laminar.checked = true;
+        laminar.dispatchEvent(new Event('change'));
+    });
+
     radios.forEach(radio => radio.addEventListener('change', () => {
         if (!radio.checked) return;
         const fd = new FormData();
@@ -419,6 +434,7 @@ var PAGE_DATA = (function(){
             .then(data => {
                 if (data && data.success) {
                     saved = radio.value;
+                    showTry(saved);
                     say('success', 'Dashboard view set to ' + (radio.dataset.label || radio.value) + '.');
                 } else {
                     throw new Error(data && data.error ? data.error : 'Could not save. Please try again.');

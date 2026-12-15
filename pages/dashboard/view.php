@@ -250,7 +250,7 @@ portal_start(__DIR__, ['title' => 'Dark horse Dashboard', 'main_class' => 'dash-
                                 // DirectoryIndex override.
                                 $entryFile = $page === 'for_sale' ? 'index.php' : 'view.php';
                             ?>
-                            <a href="<?= htmlspecialchars(base_url('/pages/' . $page . '/' . $entryFile), ENT_QUOTES, 'UTF-8') ?>" class="tile" data-search="<?= htmlspecialchars($def['label'] . ' ' . str_replace('_', ' ', $page), ENT_QUOTES, 'UTF-8') ?>">
+                            <a href="<?= htmlspecialchars(base_url('/pages/' . $page . '/' . $entryFile), ENT_QUOTES, 'UTF-8') ?>" class="tile" data-page="<?= htmlspecialchars((string)$page, ENT_QUOTES, 'UTF-8') ?>" data-search="<?= htmlspecialchars($def['label'] . ' ' . str_replace('_', ' ', $page), ENT_QUOTES, 'UTF-8') ?>">
                                 <span class="tile-icon"><?= portal_icon((string)($def['icon'] ?? ''), 'tile-icon-svg') ?></span>
                                 <h2><?= htmlspecialchars($def['label'], ENT_QUOTES, 'UTF-8') ?></h2>
                                 <?= portal_icon('chevron-right', 'tile-arrow') ?>
