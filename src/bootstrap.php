@@ -59,6 +59,7 @@ if (isset($conn) && $conn instanceof mysqli) {
 
 require_once __DIR__ . '/url.php';          // base_url(), redirect guards
 require_once __DIR__ . '/permissions.php';  // can_access(), can_edit_page()
+require_once __DIR__ . '/icons.php';        // portal_icon()
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';

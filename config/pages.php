@@ -1,6 +1,6 @@
 <?php
 /**
- * Page manifest — key, label, icon, and default per-role access for every
+ * Page manifest — key, label, icon (a file name in assets/icons/), and default per-role access for every
  * gated page. One declaration, read by:
  *
  *   - src/permissions.php   seeds portal_pages / role_page_permissions
@@ -30,79 +30,79 @@
 return [
     'admin_panel' => [
         'label' => 'Admin Panel',
-        'icon'  => '🛠',
+        'icon'  => 'wrench',
         'tile'  => false,
         'roles' => ['admin', 'developer'],
     ],
     'equipments' => [
         'label' => 'Equipment',
-        'icon'  => '🚜',
+        'icon'  => 'tractor',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic'],
     ],
     'client_profile' => [
         'label' => 'Client Profile',
-        'icon'  => '🧾',
+        'icon'  => 'contact',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic', 'operator', 'laborer'],
     ],
     'bid_tracking' => [
         'label' => 'Bid Tracking',
-        'icon'  => '📋',
+        'icon'  => 'clipboard-list',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting'],
     ],
     'scheduling' => [
         'label' => 'Scheduling',
-        'icon'  => '📅',
+        'icon'  => 'calendar-days',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic'],
     ],
     'engineering' => [
         'label' => 'Engineering',
-        'icon'  => '⚙',
+        'icon'  => 'settings',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent'],
     ],
     'employee_information' => [
         'label' => 'Employee Information',
-        'icon'  => '👤',
+        'icon'  => 'users',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic', 'operator', 'laborer'],
     ],
     'for_sale' => [
         'label' => 'For Sale',
-        'icon'  => '🏷',
+        'icon'  => 'tag',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic'],
     ],
     'project_checklist' => [
         'label' => 'Project Checklist',
-        'icon'  => '✅',
+        'icon'  => 'clipboard-check',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman'],
     ],
     'forms' => [
         'label' => 'Forms',
-        'icon'  => '📄',
+        'icon'  => 'file-text',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman'],
     ],
     'company_policies' => [
         'label' => 'Company Policies',
-        'icon'  => '📘',
+        'icon'  => 'book-open',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic', 'operator', 'laborer'],
     ],
     'sops' => [
         'label' => 'S.O.Ps',
-        'icon'  => '📙',
+        'icon'  => 'book-marked',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'foreman', 'mechanic', 'operator', 'laborer'],
     ],
     'maps' => [
         'label' => 'Maps',
-        'icon'  => '🗺',
+        'icon'  => 'map',
         'tile'  => true,
         'roles' => ['admin', 'developer', 'projectmanager', 'estimator', 'accounting', 'superintendent', 'data_entry'],
     ],

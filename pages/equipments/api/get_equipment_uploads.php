@@ -3,6 +3,8 @@ define('IS_API', true);
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/url.php';
+require_once __DIR__ . '/../equipment_lib.php';
 header('Content-Type: application/json');
 
 if (empty($_SESSION['email'])) {
@@ -48,32 +50,18 @@ $res = $stmt->get_result();
 $uploads = [
     'air_filters' => [],
     'warranty' => [],
+    'manuals' => [],
     'tires' => [],
     'dimension' => []
 ];
 
-// Determine mount path for server-side checks
-$isProduction = getenv('RAILWAY_ENVIRONMENT') !== false;
-$uploads_mount = getenv('UPLOADS_MOUNT_PATH') ?: '/portalsite/uploads';
+$uploadDir = equipment_upload_dir();
 
 while ($row = $res->fetch_assoc()) {
     $f = $row['field'];
-    $filename = $row['filename'] ?? basename($row['file_url'] ?? '');
-    if (!$filename) continue;
-
-    // Canonical public URL
-    $publicUrl = '/uploads/equipment/' . $filename;
-
-    // Server-side file path
-    $filePath = rtrim($uploads_mount, '/') . '/equipment/' . $filename;
-
-    // If the physical file doesn't exist, skip
-    if (!file_exists($filePath)) {
-        continue;
-    }
-
-    // Return canonical public URL regardless of what is stored
-    $row['file_url'] = $publicUrl;
+    $filename = basename($row['filename'] ?: $row['file_url']);
+    if (!is_file($uploadDir . '/' . $filename)) continue;
+    $row['file_url'] = base_url('/uploads/equipment/' . rawurlencode($filename));
 
     if (isset($uploads[$f])) {
         $uploads[$f][] = $row;

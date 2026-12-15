@@ -11,6 +11,7 @@ require_once __DIR__ . '/../../../config/config.php';
 
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/bid_summary.php';
 
 // (Optional) Better mysqli error reporting during development
 // mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -48,7 +49,8 @@ $numericCols = [];
 if ($colsRes) {
     while ($c = $colsRes->fetch_assoc()) {
         $f = $c['Field'];
-        if (in_array($f, ['bid_id','created_at','updated_at'], true)) continue;
+        // won_at is set by the server when the status changes, never by the client
+        if (in_array($f, ['bid_id','created_at','updated_at','won_at'], true)) continue;
         $allowed[] = $f;
         $t = isset($c['Type']) ? strtolower((string)$c['Type']) : '';
         if (preg_match('/^(tinyint|smallint|mediumint|int|bigint|decimal|numeric|float|double|real)\b/', $t)) {
@@ -182,6 +184,11 @@ if ($rstmt) {
     $row = $res ? $res->fetch_assoc() : null;
     $rstmt->close();
 
+    // Remember when the bid became Won, for the dashboard's Bid Summary
+    if ($row && $currentRow) {
+        bid_summary_record_status_change($conn, $bidId, $currentRow['status'] ?? '', $row['status'] ?? '');
+    }
+
     // If status transitioned to 'won', send notification to all users
     try {
         $prevStatus = isset($currentRow['status']) ? preg_replace('/[^a-z0-9]/', '', strtolower($currentRow['status'])) : '';
@@ -232,6 +239,8 @@ if ($rstmt) {
                     $ins->bind_param('ssssss', $pname, $pcity, $pcounty, $pstate, $pcoords, $clientName);
                     if ($ins->execute()) {
                         $createdProject = ['project_id' => $ins->insert_id, 'project_name' => $pname];
+                        require_once __DIR__ . '/../../../src/project_activity.php';
+                        project_activity_log($conn, (int)$ins->insert_id, (string)$pname, 'from_bid');
                     }
                     $ins->close();
                 }

@@ -1,6 +1,6 @@
 /*----------------------------------*
- * Dashboard Page Styles
- * Used by: admin/dashboard.php
+ * Dashboard tile styles
+ * Used by: pages/dashboard (main tiles) and pages/engineering (.eng-tiles)
  *---------------------------------*/
 
 /* Layout container for dashboard tiles */
@@ -18,15 +18,14 @@
   background: #3173d479;
   border: none;
   border-radius: 12px;
-  padding: 35px;
+  padding: 30px 35px;
   margin: 0;
   text-align: left;
-  /* Use a flex-basis calculation so three tiles fit inside the centered max-width container
-     while preserving the gap. This keeps tile size consistent and centered. */
+  /* Three tiles per row inside the centered column, keeping the gap. */
   flex: 0 0 calc((100% - 56px) / 3);
-  min-height: 180px;
+  min-height: 140px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   text-decoration: none;
   color: rgb(255, 255, 255);
   font-weight: 600;
@@ -37,6 +36,24 @@
   cursor: pointer;
   position: relative;
   z-index: 1;
+  overflow: hidden;
+}
+
+.tile:hover {
+  background-color: #3173d499;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+}
+
+.tile:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* Visible ring when tabbing through tiles with the keyboard */
+.tile:focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 3px;
 }
 
 .tile h2 {
@@ -45,13 +62,13 @@
   color: rgb(32, 30, 30);
   font-weight: 700;
   letter-spacing: 0.3px;
-  transition: all 0.3s ease;
+  transition: transform 0.2s ease;
+  position: relative;
+  z-index: 1;
 }
 
 .tile:hover h2 {
-  color: rgb(82, 48, 48);
   transform: translateX(5px);
-  letter-spacing: 0.5px;
 }
 
 @media (max-width: 1024px) {
@@ -70,5 +87,705 @@
   }
   .tile {
     flex: 0 0 100%;
+    min-height: 110px;
   }
 }
+
+/* No sliding or lifting for people who have reduced motion turned on */
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile h2,
+  .tile-arrow {
+    transition: none;
+  }
+  .tile:hover,
+  .tile:active,
+  .tile:hover h2,
+  .tile:hover .tile-arrow {
+    transform: none;
+  }
+}
+
+/*----------------------------------*
+ * List variant: the main dashboard's tiles as one column of long bars,
+ * icon on the left, arrow on the right. Engineering keeps the grid.
+ *---------------------------------*/
+.tiles--list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 14px;
+  max-width: none; /* as wide as its column in the dashboard layout */
+  margin: 0;
+  padding: 0;
+}
+
+.tiles--list .tile {
+  flex: 0 0 auto;
+  min-height: 112px;
+  padding: 16px 28px 16px 24px;
+  gap: 22px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.tiles--list .tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+}
+
+.tiles--list .tile h2 {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: 0.2px;
+}
+
+.tiles--list .tile:hover h2 {
+  transform: none;
+}
+
+/* Rounded square holding the outline icon */
+.tiles--list .tile-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1e3a8a;
+}
+
+.tiles--list .tile-icon-svg {
+  width: 30px;
+  height: 30px;
+}
+
+.tiles--list .tile-arrow {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  color: #1e3a8a;
+  opacity: 0.55;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.tiles--list .tile:hover .tile-arrow {
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+/* The grid breakpoints above set a column width; a list is always full width */
+@media (max-width: 1024px) {
+  .tiles--list {
+    max-width: none;
+    margin: 0;
+  }
+  .tiles--list .tile {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .tiles--list .tile {
+    flex: 0 0 auto;
+    min-height: 84px;
+    padding: 12px 18px 12px 14px;
+    gap: 14px;
+  }
+  .tiles--list .tile-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .tiles--list .tile h2 {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiles--list .tile:hover,
+  .tiles--list .tile:hover .tile-arrow {
+    transform: none;
+  }
+}
+
+/*----------------------------------*
+ * Dashboard search (filters the tile list as you type)
+ *---------------------------------*/
+.tile-search {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+/* Read by screen readers, not shown */
+.tile-search-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tile-search input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 48px 0 52px;
+  border: 1px solid #c7d6f0;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  color: #1e293b;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Our own clear button replaces the browser's */
+.tile-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tile-search input::placeholder {
+  color: #64748b;
+}
+
+.tile-search input:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+
+.tile-search-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: #1e3a8a;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.tile-search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+}
+
+.tile-search-clear[hidden] {
+  display: none;
+}
+
+.tile-search-clear:hover,
+.tile-search-clear:focus-visible {
+  background: #eef2ff;
+  color: #1e293b;
+}
+
+.tile-search-clear-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.tile-search-empty {
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 16px;
+  text-align: left;
+}
+
+/* The search box sits directly above the list */
+/* The search bar stays at the top while the tiles scroll under it. The gray
+   strip around it (same colour as the page) hides tiles passing behind it. */
+.dash-search-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  /* Reaches up over the layout's top padding and out to the sides (the page's
+     20px side padding on the left), so tile shadows don't peek past it */
+  margin: -24px -16px 0 -20px;
+  padding: 24px 16px 16px 20px;
+  background: #e9edf2;
+}
+
+.dash-search-bar + .tile-search-empty {
+  margin-top: 0;
+}
+
+/* Hidden tiles must not take space in the list */
+.tiles--list .tile[hidden] {
+  display: none;
+}
+
+
+/*----------------------------------*
+ * Dashboard layout: page list on the left, notification panel on the right.
+ *
+ * The list stays on the left and grows up to 1200px; the notification panel
+ * sits against the right edge, about a third of the width (360px to 760px).
+ * On very wide monitors the spare space ends up between the two.
+ * When the content area is too narrow for both, the panel goes under the
+ * list. A container query, so it also reacts to the Control Panel opening.
+ *---------------------------------*/
+.dash-layout {
+  container-type: inline-size;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 36%, 760px);
+  gap: 28px;
+  align-items: start;
+  padding: 24px 4px 24px 0;
+  box-sizing: border-box;
+}
+
+.dash-main {
+  min-width: 0;
+  width: 100%;
+  max-width: 1200px; /* stays on the left; long bars stop growing here */
+}
+
+.dash-panel {
+  box-sizing: border-box;
+  /* Stays put while the page tiles scroll: exactly the height of the visible
+     content area. Each section scrolls inside itself when it has more to show. */
+  position: sticky;
+  top: 24px;
+  height: calc(100vh - var(--admin-header-h, 100px) - 48px);
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.dash-panel-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 16px;
+  height: 52px; /* same height as the search box, so the two line up */
+  background: #ffffff;
+  border: 1px solid #c7d6f0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.dash-panel-title-icon {
+  width: 17px;
+  height: 17px;
+  color: #1e3a8a;
+}
+
+/* Each section starts at the height of its content. Spare height is shared
+   out; when everything doesn't fit, the fuller sections give up the most room
+   and scroll inside themselves. */
+.dash-panel-section {
+  /* Slightly darker text on the tinted cards than in the white dialog. */
+  --summary-muted: #52647d;
+  --summary-good: #117439;
+  --summary-warning: #9b460a;
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #e4eefb;
+  border: 1px solid #bbd0ed;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.07);
+}
+
+.dash-panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #cddff7;
+  border-bottom: 1px solid #bbd0ed;
+}
+
+.dash-panel-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #1e3a8a;
+}
+
+.dash-panel-icon-svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dash-panel-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.dash-panel-more {
+  font-size: 12px;
+  font-weight: 500;
+  color: #1d4ed8;
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.dash-panel-more:hover {
+  text-decoration: underline;
+}
+
+.dash-panel-more:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.dash-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 12px 10px;
+}
+
+.dash-panel-empty {
+  margin: 4px 0 0;
+  color: var(--summary-muted, #94a3b8);
+  font-size: 12.5px;
+}
+
+/* Not enough room for both columns: panel goes under the list */
+@container (max-width: 940px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .dash-panel {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+  .dash-panel-section {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-grid {
+    padding: 16px 0;
+  }
+}
+
+/*----------------------------------*
+ * Notification items (Bid Summary and Project Summary): light rows with a
+ * coloured dot, no boxes. Colours follow the daily bid summary email.
+ *---------------------------------*/
+.bs-group + .bs-group {
+  margin-top: 8px;
+}
+
+.bs-group-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 1px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--summary-muted, #64748b);
+}
+
+.bs-group-title--won      { color: var(--summary-good, #15803d); }
+.bs-group-title--today    { color: #0b5fc4; }
+.bs-group-title--tomorrow { color: var(--summary-warning, #b45309); }
+
+.bs-group-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.bs-count {
+  font-weight: 600;
+  color: var(--summary-muted, #94a3b8);
+}
+
+.bs-item {
+  --dot: #94a3b8;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  padding: 4px 6px 4px 16px;
+  margin: 0 -6px;
+  border-radius: 6px;
+  color: #1e293b;
+  text-decoration: none;
+}
+
+.bs-item::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.bs-item:hover {
+  background: #f1f5f9;
+}
+
+.bs-item:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 1px;
+}
+
+.bs-item--won      { --dot: #16a34a; }
+.bs-item--today    { --dot: #0b76ef; }
+.bs-item--tomorrow { --dot: #f59e0b; }
+
+.bs-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.bs-item-when {
+  font-size: 11px;
+  color: var(--summary-muted, #94a3b8);
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+.bs-item--won .bs-item-when { color: var(--summary-good, #15803d); }
+
+.bs-item-meta {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--summary-muted, #64748b);
+}
+
+.bs-none {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--summary-muted, #94a3b8);
+}
+
+/* Project Summary: the coloured word says what happened */
+.ps-badge {
+  font-weight: 600;
+  color: #475569;
+}
+
+.ps-by {
+  color: var(--summary-muted, #94a3b8);
+}
+
+.ps-item--created                    { --dot: #16a34a; }
+.ps-item--created .ps-badge          { color: var(--summary-good, #15803d); }
+.ps-item--status-completed           { --dot: #0b76ef; }
+.ps-item--status-completed .ps-badge { color: #1d4ed8; }
+.ps-item--status-cancelled           { --dot: #dc2626; }
+.ps-item--status-cancelled .ps-badge { color: #b91c1c; }
+.ps-item--status-ongoing             { --dot: #f59e0b; }
+.ps-item--status-ongoing .ps-badge   { color: var(--summary-warning, #b45309); }
+.ps-item--deleted                    { --dot: #94a3b8; }
+.ps-item--renamed,
+.ps-item--field                      { --dot: #8b5cf6; }
+.ps-item--renamed .ps-badge,
+.ps-item--field .ps-badge            { color: #6d28d9; }
+
+/* Equipment Status: dot and word coloured by the new state */
+.eq-item--good               { --dot: #16a34a; }
+.eq-item--good .ps-badge     { color: var(--summary-good, #15803d); }
+.eq-item--warn               { --dot: #f59e0b; }
+.eq-item--warn .ps-badge     { color: var(--summary-warning, #b45309); }
+.eq-item--bad                { --dot: #dc2626; }
+.eq-item--bad .ps-badge      { color: #b91c1c; }
+.eq-item--none               { --dot: #94a3b8; }
+
+/* Open issues: how long it has been open, in red once it's over a week */
+.bs-group-title--open        { color: #b91c1c; }
+.eq-item--stale .bs-item-when { color: #b91c1c; font-weight: 600; }
+
+/* Equipment Status lines: one line each, the text cut short with … if long */
+.eq-line {
+  align-items: baseline;
+}
+
+.eq-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.eq-text strong {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.eq-sep {
+  margin: 0 6px;
+  color: #cbd5e1;
+}
+
+/*----------------------------------*
+ * "View all" window: one notification section, bigger. Not full screen.
+ *---------------------------------*/
+button.dash-panel-more {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.dash-modal {
+  margin: auto; /* centred on screen (base.css resets every margin to 0) */
+  inset: 0;
+  width: min(880px, 92vw);
+  max-height: min(820px, 86vh);
+  padding: 0;
+  border: 1px solid #dbe4f3;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+  color: #1e293b;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  text-align: left;
+}
+
+.dash-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-modal::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.dash-modal-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.dash-modal-icon {
+  display: inline-flex;
+  color: #1e3a8a;
+}
+
+.dash-modal-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dash-modal-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dash-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+}
+
+.dash-modal-close:hover {
+  background: #f1f5f9;
+}
+
+.dash-modal-close:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.dash-modal-close-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.dash-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 22px 20px;
+}
+
+/* Bigger text, and nothing cut short: long names and issues wrap */
+.dash-modal .bs-group + .bs-group { margin-top: 14px; }
+.dash-modal .bs-group-title { font-size: 12px; margin-top: 8px; }
+.dash-modal .bs-item { padding: 7px 8px 7px 20px; margin: 0 -8px; }
+.dash-modal .bs-item::before { top: 15px; left: 7px; }
+.dash-modal .eq-line .bs-item-when,
+.dash-modal .bs-item-when { font-size: 12.5px; }
+.dash-modal .bs-item-name { font-size: 15px; }
+.dash-modal .bs-item-meta,
+.dash-modal .eq-text { font-size: 14px; }
+.dash-modal .bs-item-name,
+.dash-modal .bs-item-meta,
+.dash-modal .eq-text {
+  white-space: normal;
+  overflow: visible;
+}
+.dash-modal .bs-none,
+.dash-modal .dash-panel-empty { font-size: 14px; }

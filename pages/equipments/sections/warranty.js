@@ -1,8 +1,8 @@
 /**
- * Warranty Uploads — file list selection/delete, preview panel, upload, and
- * download/print of the selected file.
+ * Equipment documents (Warranty, Manuals) — file list selection/delete,
+ * preview panel, upload, and download/print of the selected file.
  *
- * Reads { canEdit, equipmentId } from the page-data JSON island (set by
+ * Reads { canEdit, equipmentId, field } from the page-data JSON island (set by
  * portal_start()'s page_data option) in place of PHP-interpolated
  * <script> variables.
  */
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.target.classList.contains('delete-upload-btn')) {
             if (!IS_ADMIN) return;
             var fileId = item.getAttribute('data-file-id');
-            var fileName = item.querySelector('span').textContent.trim();
+            var fileName = item.querySelector('.file-name').textContent;
             if (confirm('Are you sure you want to delete "' + fileName + '"? This cannot be undone.')) {
                 fetch('../api/delete_equipment_upload.php', {
                     method: 'POST',
@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function() {
         fileList.querySelectorAll('.filter-file-item').forEach(i => i.classList.remove('selected'));
         item.classList.add('selected');
         selectedFileUrl = item.getAttribute('data-file-url');
-        selectedFileName = item.textContent.trim();
+        selectedFileName = item.querySelector('.file-name').textContent;
         showPreview(selectedFileUrl, selectedFileName);
     });
     if (IS_ADMIN) {
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var formData = new FormData();
             formData.append('equipment_id', equipmentId);
             formData.append('file', file);
-            formData.append('field', 'warranty');
+            formData.append('field', pageData.field || 'warranty');
             // Use relative path for API endpoint
             return fetch('../api/add_equipment_upload.php', { method:'POST', body:formData }).then(r => r.json());
         });

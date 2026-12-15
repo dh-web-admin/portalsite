@@ -149,6 +149,13 @@ function require_edit_api(string $pageKey) {
         echo json_encode(['success' => false, 'message' => 'Forbidden']);
         exit;
     }
+
+    // Equipment saves can change a machine's engine / oil / filter colours;
+    // check for changes once the save is done (for the dashboard).
+    if ($pageKey === 'equipments') {
+        require_once __DIR__ . '/equipment_activity.php';
+        equipment_activity_watch_request();
+    }
 }
 
 function require_admin_api() {

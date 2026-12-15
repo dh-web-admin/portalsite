@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../../config/config.php';
 // Indicate this is an API endpoint to prevent UI injection from permissions helper
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/project_activity.php';
 header('Content-Type: application/json; charset=utf-8');
 
 require_edit_api('project_checklist');
@@ -43,6 +44,10 @@ if ($hasDhssCol) {
   }
 }
 
+// Name for the activity log, read before the row is gone (and before the transaction).
+project_activity_ensure($conn);
+$deletedName = (string)(project_activity_snapshot($conn, [$project_id], [])[$project_id]['Project_Name'] ?? '');
+
 // Begin transaction so deletes are atomic
 try {
   $conn->begin_transaction();
@@ -67,8 +72,10 @@ try {
   }
   $stmt->bind_param('i', $project_id);
   if ($stmt->execute()) {
+    $deleted = $stmt->affected_rows > 0;
     $stmt->close();
     $conn->commit();
+    if ($deleted) project_activity_log($conn, $project_id, $deletedName, 'deleted');
     echo json_encode(['success' => true, 'message' => 'Deleted']);
   } else {
     $stmt->close();

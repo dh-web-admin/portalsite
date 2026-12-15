@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../../config/config.php';
 // Indicate this is an API endpoint to prevent UI injection from permissions helper
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/project_activity.php';
 
 // Require permission to edit the Project Checklist page
 require_edit_api('project_checklist');
@@ -71,6 +72,7 @@ try {
 
     $newId = $stmt->insert_id;
     $stmt->close();
+    project_activity_log($conn, (int)$newId, $projectName, 'created');
 
     echo json_encode(['success' => true, 'project_id' => $newId, 'project_name' => $projectName]);
     exit;

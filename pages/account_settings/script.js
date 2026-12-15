@@ -29,6 +29,9 @@ var PAGE_DATA = (function(){
         }
     };
 
+    // Also used by the Dashboard view switch below.
+    window.accShowStatus = (type, msg) => showStatus(type, msg);
+
     function showStatus(type, msg) {
         statusEl.classList.remove('ac-status--success', 'ac-status--error', 'ac-status--visible');
 
@@ -334,6 +337,11 @@ var PAGE_DATA = (function(){
     })();
 
     if (avatarWrap) {
+        // Clicking the photo opens the picker too (but not the × remove button)
+        avatarWrap.addEventListener('click', function (e) {
+            if (e.target.closest('.left-avatar-remove')) return;
+            window.accTriggerPicker();
+        });
         avatarWrap.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -390,4 +398,37 @@ var PAGE_DATA = (function(){
             showReadonlyPopup(f, 'This field cannot be edited here');
         });
     });
+})();
+
+/**
+ * Preferences → Dashboard view: saved as soon as a choice is picked.
+ */
+(function () {
+    const radios = document.querySelectorAll('input[name="dashboard_view"]');
+    if (!radios.length) return;
+    let saved = document.querySelector('input[name="dashboard_view"]:checked')?.value || '';
+    const say = (type, msg) => { if (window.accShowStatus) window.accShowStatus(type, msg); };
+
+    radios.forEach(radio => radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        const fd = new FormData();
+        fd.set('dashboard_view', radio.value);
+        radios.forEach(r => { r.disabled = true; });
+        fetch('api/save_dashboard_view.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(r => r.json().catch(() => null))
+            .then(data => {
+                if (data && data.success) {
+                    saved = radio.value;
+                    say('success', 'Dashboard view set to ' + (radio.dataset.label || radio.value) + '.');
+                } else {
+                    throw new Error(data && data.error ? data.error : 'Could not save. Please try again.');
+                }
+            })
+            .catch(err => {
+                // Put the switch back to what is actually saved
+                radios.forEach(r => { r.checked = r.value === saved; });
+                say('error', err.message || 'Could not save. Please try again.');
+            })
+            .finally(() => radios.forEach(r => { r.disabled = false; }));
+    }));
 })();

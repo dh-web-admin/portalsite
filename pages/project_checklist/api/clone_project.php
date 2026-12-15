@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/project_activity.php';
 header('Content-Type: application/json; charset=utf-8');
 
 require_edit_api('project_checklist');
@@ -28,6 +29,9 @@ try {
     echo json_encode(['success' => false, 'message' => 'Project not found']);
     exit;
   }
+
+  $originalName = (string)($row['Project_Name'] ?? '');
+  project_activity_ensure($conn); // before the transaction
 
   // The copy gets its own id and fresh created/updated dates.
   unset($row['Project_ID'], $row['created_at'], $row['updated_at']);
@@ -54,6 +58,7 @@ try {
   $newId = $stmt->insert_id;
   $stmt->close();
   $conn->commit();
+  project_activity_log($conn, (int)$newId, (string)$row['Project_Name'], 'copied', null, $originalName, null);
 
   echo json_encode(['success' => true, 'message' => 'Cloned', 'new_id' => $newId]);
 } catch (Throwable $e) {

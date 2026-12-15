@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
 require_once __DIR__ . '/../columns.php';
+require_once __DIR__ . '/../../../src/project_activity.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -49,6 +50,10 @@ try {
     exit;
   }
 
+  // What the cells held before, for the activity log (read before the transaction).
+  project_activity_ensure($conn);
+  $before = project_activity_snapshot($conn, array_column($clean, 'project_id'), array_column($clean, 'column'));
+
   $conn->begin_transaction();
   foreach ($clean as $c) {
     // Column name is safe here: it passed the PROJECT_CHECKLIST_COLUMNS check above.
@@ -58,6 +63,7 @@ try {
     $stmt->close();
   }
   $conn->commit();
+  project_activity_log_cells($conn, $before, $clean, PROJECT_CHECKLIST_COLUMNS);
   echo json_encode(['success' => true, 'results' => $clean]);
 } catch (Throwable $e) {
   try { $conn->rollback(); } catch (Throwable $_) {}

@@ -89,6 +89,10 @@ if (!$initials) {
 
 $hasPhoto = !empty($profileImage);
 
+// Which dashboard this person sees (Laminar or Original).
+require_once PORTAL_ROOT . '/src/dashboard_view.php';
+$dashboardView = dashboard_view_current(db());
+
 // style.css is auto-linked and cache-busted by portal_start() from this
 // page's own directory; no need for a hand-rolled filemtime version here.
 //
@@ -104,62 +108,74 @@ portal_start(__DIR__, [
 ]);
 ?>
                 <div class="ac-page">
-                <div class="ac-card">
+                    <header class="ac-page-head">
+                        <h1>Account settings</h1>
+                        <p>Your profile, contact details and preferences.</p>
+                    </header>
 
-                    <!-- LEFT: Avatar panel -->
-                    <div class="ac-avatar-col">
+                    <!-- Messages slide in at the bottom of the screen, wherever you are on the page -->
+                    <div class="ac-status" id="accStatus" role="status" aria-live="polite"></div>
+
+                    <div class="ac-layout">
+                    <!-- LEFT: profile, password, preferences -->
+                    <div class="ac-side">
+                    <aside class="ac-panel ac-profile">
                         <input
                             type="file"
                             id="accPhotoInput"
                             name="profile_picture"
                             accept="image/*"
-                            style="display:none"
+                            hidden
                             aria-label="Choose profile photo"
                         >
 
-                        <div
-                            class="left-avatar-box"
-                            id="accAvatarWrap"
-                            tabindex="0"
-                            role="button"
-                            aria-label="Profile photo"
-                        >
-                            <?php if ($hasPhoto): ?>
-                                <img
-                                    src="<?php echo htmlspecialchars($profileImage); ?>"
-                                    alt="<?php echo htmlspecialchars($name); ?>'s photo"
-                                    id="accAvatarImg"
-                                    class="left-avatar-img left-avatar-plain"
-                                >
-                                <button
-                                    type="button"
-                                    id="accRemoveBtn"
-                                    class="left-avatar-remove"
-                                    title="Remove photo"
-                                >✕</button>
-                            <?php else: ?>
-                                <div
-                                    class="left-avatar-frame left-avatar-empty"
-                                    id="accAvatarInitials"
-                                ><?php echo htmlspecialchars($initials); ?></div>
-                            <?php endif; ?>
+                        <div class="ac-profile-top">
+                            <div
+                                class="left-avatar-box"
+                                id="accAvatarWrap"
+                                tabindex="0"
+                                role="button"
+                                aria-label="Change profile photo"
+                            >
+                                <?php if ($hasPhoto): ?>
+                                    <img
+                                        src="<?php echo htmlspecialchars($profileImage); ?>"
+                                        alt="<?php echo htmlspecialchars($name); ?>'s photo"
+                                        id="accAvatarImg"
+                                        class="left-avatar-img left-avatar-plain"
+                                    >
+                                    <button
+                                        type="button"
+                                        id="accRemoveBtn"
+                                        class="left-avatar-remove"
+                                        title="Remove photo"
+                                    >✕</button>
+                                <?php else: ?>
+                                    <div
+                                        class="left-avatar-frame left-avatar-empty"
+                                        id="accAvatarInitials"
+                                    ><?php echo htmlspecialchars($initials); ?></div>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="ac-identity">
+                                <p class="ac-identity-name"><?php echo htmlspecialchars($displayName ?: $name); ?></p>
+                                <p class="ac-identity-email"><?php echo htmlspecialchars($email); ?></p>
+                                <span class="ac-role-badge"><?php echo htmlspecialchars(ucfirst($role)); ?></span>
+                            </div>
                         </div>
 
-                        <div class="left-upload-wrap">
+                        <div class="ac-photo-row">
                             <button
                                 type="button"
                                 id="leftUploadBtn"
-                                class="left-upload-btn"
+                                class="ac-btn-secondary ac-btn-sm left-upload-btn"
                                 onclick="accTriggerPicker()"
-                            >
-                                <?php echo $hasPhoto ? 'Change Photo' : 'Upload Photo'; ?>
-                            </button>
+                            ><?php echo $hasPhoto ? 'Change Photo' : 'Upload Photo'; ?></button>
+                            <span class="ac-photo-hint">JPG or PNG, up to 5 MB</span>
                         </div>
 
-                        <div class="ac-identity">
-                            <p class="ac-identity-name"><?php echo htmlspecialchars($displayName ?: $name); ?></p>
-                            <span class="ac-role-badge"><?php echo htmlspecialchars(ucfirst($role)); ?></span>
-                        </div>
+                        <div class="ac-profile-divider" aria-hidden="true"></div>
 
                         <div class="left-change-pw">
                             <button
@@ -169,192 +185,132 @@ portal_start(__DIR__, [
                                 aria-expanded="false"
                                 aria-controls="leftChangePanel"
                             >
-                                Change Password
+                                <span>
+                                    <span class="ac-toggle-title">Password</span>
+                                    <span class="ac-toggle-sub">Change your password</span>
+                                </span>
+                                <svg class="ac-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </button>
 
                             <div id="leftChangePanel" class="left-change-pw-content" hidden>
                                 <form action="api/change_own_password.php" method="POST" class="left-pw-form">
-                                    <div class="left-pw-field">
-                                        <label for="current_password">Old Password</label>
+                                    <?php foreach ([
+                                        ['current_password', 'Current password', 'current-password', ''],
+                                        ['new_password', 'New password', 'new-password', ' minlength="8"'],
+                                        ['confirm_password', 'Confirm new password', 'new-password', ''],
+                                    ] as [$pwId, $pwLabel, $pwAuto, $pwExtra]): ?>
+                                    <div class="ac-field">
+                                        <label for="<?= $pwId ?>"><?= $pwLabel ?></label>
                                         <div class="pw-input-wrap">
-                                            <input
-                                                type="password"
-                                                id="current_password"
-                                                name="current_password"
-                                                required
-                                                autocomplete="current-password"
-                                                class="left-pw-input"
-                                            >
-                                            <button
-                                                type="button"
-                                                class="pw-toggle-btn"
-                                                onclick="accTogglePw('current_password', this)"
-                                                aria-label="Toggle password visibility"
-                                            >Show</button>
+                                            <input type="password" id="<?= $pwId ?>" name="<?= $pwId ?>" required autocomplete="<?= $pwAuto ?>"<?= $pwExtra ?>>
+                                            <button type="button" class="pw-toggle-btn" onclick="accTogglePw('<?= $pwId ?>', this)" aria-label="Show or hide password">Show</button>
                                         </div>
                                     </div>
-
-                                    <div class="left-pw-field">
-                                        <label for="new_password">New Password</label>
-                                        <div class="pw-input-wrap">
-                                            <input
-                                                type="password"
-                                                id="new_password"
-                                                name="new_password"
-                                                required
-                                                minlength="8"
-                                                autocomplete="new-password"
-                                                class="left-pw-input"
-                                            >
-                                            <button
-                                                type="button"
-                                                class="pw-toggle-btn"
-                                                onclick="accTogglePw('new_password', this)"
-                                                aria-label="Toggle password visibility"
-                                            >Show</button>
-                                        </div>
-                                    </div>
-
-                                    <div class="left-pw-field">
-                                        <label for="confirm_password">Confirm New Password</label>
-                                        <div class="pw-input-wrap">
-                                            <input
-                                                type="password"
-                                                id="confirm_password"
-                                                name="confirm_password"
-                                                required
-                                                autocomplete="new-password"
-                                                class="left-pw-input"
-                                            >
-                                            <button
-                                                type="button"
-                                                class="pw-toggle-btn"
-                                                onclick="accTogglePw('confirm_password', this)"
-                                                aria-label="Toggle password visibility"
-                                            >Show</button>
-                                        </div>
-                                    </div>
-
-                                    <button type="submit" class="left-change-btn">Change Password</button>
+                                    <?php endforeach; ?>
+                                    <p class="ac-pw-rules">At least 8 characters, with a number, a capital letter and a symbol. You'll be signed out after changing it.</p>
+                                    <button type="submit" class="ac-btn-primary ac-btn-block">Update password</button>
                                 </form>
                             </div>
-
                         </div>
+                    </aside>
 
-                        <div class="left-save-wrap">
-                            <button form="accDetailsForm" type="submit" id="accSaveBtn" class="ac-btn-primary ac-save-bottom">
-                                <span>Save Details</span>
-                                <span class="ac-spinner" style="opacity:0;" aria-hidden="true"></span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="ac-divider" aria-hidden="true"></div>
-
-                    <!-- RIGHT: Details form -->
-                    <div class="ac-form-col">
-                        <div class="ac-section-head">
-                            <h2>Personal Details</h2>
-                        </div>
-
-                        <div class="ac-status" id="accStatus" role="alert" aria-live="polite"></div>
-
-                        <form id="accDetailsForm" onsubmit="return accSubmit(event)" novalidate>
-                            <div class="ac-fields">
-                                <div class="ac-field">
-                                    <label for="first_name">First Name</label>
-                                    <input
-                                        type="text"
-                                        name="first_name"
-                                        id="first_name"
-                                        placeholder="First name"
-                                        value="<?php echo htmlspecialchars($first_name ?? ''); ?>"
-                                        readonly
-                                    >
-                                </div>
-
-                                <div class="ac-field">
-                                    <label for="last_name">Last Name</label>
-                                    <input
-                                        type="text"
-                                        name="last_name"
-                                        id="last_name"
-                                        placeholder="Last name"
-                                        value="<?php echo htmlspecialchars($last_name ?? ''); ?>"
-                                        readonly
-                                    >
-                                </div>
-                            </div>
-
-                            <div style="height:18px"></div>
-
+                        <section class="ac-panel ac-section ac-prefs">
                             <div class="ac-section-head">
-                                <h2>Contact Details</h2>
+                                <h2>Preferences</h2>
+                                <p>Saved as soon as you pick one.</p>
                             </div>
-
-                            <div class="ac-fields">
-                                <div class="ac-field ac-field--full">
-                                    <label for="email">Email</label>
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        name="email"
-                                        value="<?php echo htmlspecialchars($email); ?>"
-                                        readonly
-                                    >
+                            <fieldset class="ac-pref">
+                                <legend class="ac-pref-label">Dashboard view</legend>
+                                <div class="ac-view-options">
+                                    <?php
+                                    $viewInfo = [
+                                        'original' => 'Your pages as a grid of large tiles.',
+                                        'laminar'  => 'A searchable page list with live notifications.',
+                                    ];
+                                    ?>
+                                    <?php foreach (DASHBOARD_VIEWS as $value => $label): ?>
+                                    <label class="ac-view-option">
+                                        <input type="radio" name="dashboard_view" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" data-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"<?= $dashboardView === $value ? ' checked' : '' ?>>
+                                        <span class="ac-view-card">
+                                            <span class="ac-view-preview ac-view-preview--<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" aria-hidden="true">
+                                                <?php if ($value === 'original'): ?>
+                                                    <i></i><i></i><i></i><i></i><i></i><i></i>
+                                                <?php else: ?>
+                                                    <span class="pv-list"><i></i><i></i><i></i><i></i></span><span class="pv-side"><i></i><i></i><i></i></span>
+                                                <?php endif; ?>
+                                            </span>
+                                            <span class="ac-view-text">
+                                                <span class="ac-view-name"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
+                                                <span class="ac-view-desc"><?= htmlspecialchars($viewInfo[$value] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
+                                            </span>
+                                            <span class="ac-view-check" aria-hidden="true"></span>
+                                        </span>
+                                    </label>
+                                    <?php endforeach; ?>
                                 </div>
-
-                                <div class="ac-field ac-field--full">
-                                    <label for="street_address">Street Address</label>
-                                    <input
-                                        type="text"
-                                        name="street_address"
-                                        id="street_address"
-                                        placeholder="123 Main St"
-                                        autocomplete="street-address"
-                                        value="<?php echo htmlspecialchars($userDetails['street_address'] ?? ''); ?>"
-                                    >
-                                </div>
-
-                                <div class="ac-field">
-                                    <label for="city">City</label>
-                                    <input
-                                        type="text"
-                                        name="city"
-                                        id="city"
-                                        placeholder="City"
-                                        autocomplete="address-level2"
-                                        value="<?php echo htmlspecialchars($userDetails['city'] ?? ''); ?>"
-                                    >
-                                </div>
-
-                                <div class="ac-field">
-                                    <label for="state">State</label>
-                                    <input
-                                        type="text"
-                                        name="state"
-                                        id="state"
-                                        placeholder="State"
-                                        autocomplete="address-level1"
-                                        value="<?php echo htmlspecialchars($userDetails['state'] ?? ''); ?>"
-                                    >
-                                </div>
-
-                                <div class="ac-field ac-field--full">
-                                    <label for="phone">Phone Number</label>
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        id="phone"
-                                        placeholder="(555) 000-0000"
-                                        autocomplete="tel"
-                                        value="<?php echo htmlspecialchars($userDetails['phone'] ?? ''); ?>"
-                                    >
-                                </div>
-                            </div>
-                        </form>
+                            </fieldset>
+                        </section>
                     </div>
-                </div>
+
+                    <!-- RIGHT: personal and contact details -->
+                    <div class="ac-main">
+                        <form id="accDetailsForm" class="ac-panel" onsubmit="return accSubmit(event)" novalidate>
+                            <section class="ac-section">
+                                <div class="ac-section-head">
+                                    <h2>Personal details</h2>
+                                    <p>Your name is managed by an administrator.</p>
+                                </div>
+                                <div class="ac-fields">
+                                    <div class="ac-field">
+                                        <label for="first_name">First name</label>
+                                        <input type="text" name="first_name" id="first_name" placeholder="First name" value="<?php echo htmlspecialchars($first_name ?? ''); ?>" readonly>
+                                    </div>
+                                    <div class="ac-field">
+                                        <label for="last_name">Last name</label>
+                                        <input type="text" name="last_name" id="last_name" placeholder="Last name" value="<?php echo htmlspecialchars($last_name ?? ''); ?>" readonly>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="ac-section">
+                                <div class="ac-section-head">
+                                    <h2>Contact details</h2>
+                                    <p>How the office can reach you.</p>
+                                </div>
+                                <div class="ac-fields">
+                                    <div class="ac-field ac-field--full">
+                                        <label for="email">Email</label>
+                                        <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($email); ?>" readonly>
+                                    </div>
+                                    <div class="ac-field ac-field--full">
+                                        <label for="street_address">Street address</label>
+                                        <input type="text" name="street_address" id="street_address" placeholder="123 Main St" autocomplete="street-address" value="<?php echo htmlspecialchars($userDetails['street_address'] ?? ''); ?>">
+                                    </div>
+                                    <div class="ac-field">
+                                        <label for="city">City</label>
+                                        <input type="text" name="city" id="city" placeholder="City" autocomplete="address-level2" value="<?php echo htmlspecialchars($userDetails['city'] ?? ''); ?>">
+                                    </div>
+                                    <div class="ac-field">
+                                        <label for="state">State</label>
+                                        <input type="text" name="state" id="state" placeholder="State" autocomplete="address-level1" value="<?php echo htmlspecialchars($userDetails['state'] ?? ''); ?>">
+                                    </div>
+                                    <div class="ac-field ac-field--full">
+                                        <label for="phone">Phone number</label>
+                                        <input type="tel" name="phone" id="phone" placeholder="(555) 000-0000" autocomplete="tel" value="<?php echo htmlspecialchars($userDetails['phone'] ?? ''); ?>">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <footer class="ac-form-foot">
+                                <button type="submit" id="accSaveBtn" class="ac-btn-primary">
+                                    <span>Save changes</span>
+                                    <span class="ac-spinner" style="opacity:0;" aria-hidden="true"></span>
+                                </button>
+                            </footer>
+                        </form>
+
+                    </div>
+                    </div>
                 </div>
 
 <?php

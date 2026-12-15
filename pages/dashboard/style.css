@@ -1,9 +1,5 @@
-/* dashboard Page Styles */
-
-/* This file contains page-specific styles for dashboard */
-/* Base styles, admin layout, and dashboard styles are inherited from parent CSS files */
-
-/* Add any dashboard specific overrides or additional styles here */
+/* Dashboard page styles. The tiles themselves are styled in
+   assets/css/dashboard.css, which is loaded on every page. */
 
 /* Shown after opening a page the user has no access to */
 .access-denied {
@@ -17,52 +13,79 @@
   font-weight: 600;
 }
 
-/* Strong overrides to ensure dashboard tiles layout is consistent and centered
-   This file is loaded after the main dashboard CSS so we use it to enforce
-   the final visual layout (gap, centered column, three tiles per row). */
-.tiles {
-  max-width: 1260px !important;
-  margin: 20px auto !important;
-  justify-content: center !important;
-  gap: 28px !important;
-  padding: 10px 20px !important;
-}
-.tile {
-  /* Force a 3-column layout inside the centered max-width column */
-  flex: 0 0 calc((100% - 56px) / 3) !important;
-  min-height: 180px !important;
-  padding: 35px !important;
-}
-@media (max-width: 1024px) {
-  .tiles {
-    max-width: 960px !important;
-  }
-  .tile {
-    flex: 0 0 calc((100% - 28px) / 2) !important;
-  }
-}
-@media (max-width: 600px) {
-  .tiles {
-    max-width: 100% !important;
-    padding: 10px !important;
-  }
-  .tile {
-    flex: 0 0 100% !important;
-  }
+/* Both views: let the page background show through the layout wrappers */
+.admin-container,
+.admin-layout,
+.main-content {
+  background-color: transparent !important;
 }
 
-/* Moved out of the inline <style> block in the old index.php. */
-.admin-container {
+/*----------------------------------*
+ * Laminar view: soft gray background so the light-blue bars and the white
+ * search box stand out. Set on the scrolling area so it fills the screen.
+ *---------------------------------*/
+.content-area.dash-view-laminar {
+  background-color: #e9edf2 !important;
+}
+
+/*----------------------------------*
+ * Original view: the earlier dashboard, three tiles per row on the wallpaper,
+ * looking as it did before Laminar.
+ *---------------------------------*/
+.admin-container:has(.dash-view-original) {
   background-image: url('../../assets/images/bg.svg');
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center top;
 }
 
-/* Override layout backgrounds on this page only so the wallpaper is not hidden */
-.admin-container,
-.admin-layout,
-.content-area,
-.main-content {
+.content-area.dash-view-original {
   background-color: transparent !important;
+}
+
+.dash-view-original .tiles {
+  max-width: 1260px;
+  margin: 20px auto;
+  justify-content: center;
+  gap: 28px;
+  padding: 10px 20px;
+}
+
+.dash-view-original .tile {
+  flex: 0 0 calc((100% - 56px) / 3);
+  min-height: 180px;
+  padding: 35px;
+  transition: all 0.3s ease;
+}
+
+/* The original hover: the name slides over and darkens; the tile itself stays put */
+.dash-view-original .tile:hover,
+.dash-view-original .tile:active {
+  transform: none;
+  background-color: #3173d479;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.dash-view-original .tile:hover h2 {
+  color: rgb(82, 48, 48);
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 1024px) {
+  .dash-view-original .tiles {
+    max-width: 960px;
+  }
+  .dash-view-original .tile {
+    flex: 0 0 calc((100% - 28px) / 2);
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-view-original .tiles {
+    max-width: 100%;
+    padding: 10px;
+  }
+  .dash-view-original .tile {
+    flex: 0 0 100%;
+  }
 }

@@ -314,7 +314,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                 <a class="equipment-tab" href="airfilters.php?id=<?php echo $equipmentId; ?>">Filters</a>
                 <a class="equipment-tab" href="tires.php?id=<?php echo $equipmentId; ?>">Tires</a>
                 <a class="equipment-tab" href="oil_status.php?id=<?php echo $equipmentId; ?>">Oil</a>
-                <button class="equipment-tab">Manuals</button>
+                <a class="equipment-tab" href="manuals.php?id=<?php echo $equipmentId; ?>">Manuals</a>
                 <a class="equipment-tab" href="warranty.php?id=<?php echo $equipmentId; ?>">Warranty</a>
                 <a class="equipment-tab" href="parts.php?id=<?php echo $equipmentId; ?>">Parts</a>
                 <a class="equipment-tab" href="all_dimensions.php?id=<?php echo $equipmentId; ?>">Dimensions</a>
