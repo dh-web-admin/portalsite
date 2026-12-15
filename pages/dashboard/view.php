@@ -89,9 +89,15 @@ $projectChecklistUrl = base_url('/pages/project_checklist/view.php');
 $equipmentSummary = null;
 if (in_array('equipments', array_column($panelSections, 'page'), true)) {
     require_once PORTAL_ROOT . '/src/equipment_activity.php';
+    // Checking for new colour changes is separate from reading the list, so a
+    // problem with the check (logged) still leaves the list showing.
+    $eqConn = db();
     try {
-        $eqConn = db();
         equipment_activity_sync($eqConn);
+    } catch (Throwable $e) {
+        error_log('dashboard equipment status sync: ' . $e->getMessage());
+    }
+    try {
         $equipmentSummary = equipment_activity_recent($eqConn);
     } catch (Throwable $e) {
         error_log('dashboard equipment status: ' . $e->getMessage());

@@ -254,7 +254,9 @@ function equipment_activity_recent(mysqli $conn, int $days = EQUIPMENT_ACTIVITY_
     $fromDay = $today->modify('-' . ($days - 1) . ' days');
     $items = [];
 
-    if (equipment_activity_ensure($conn)) {
+    // Status changes and issues are read separately, so a problem with one
+    // (logged) never hides the other.
+    if (equipment_activity_ensure($conn)) try {
         $from = $fromDay->setTimezone($utc)->format('Y-m-d H:i:s');
         // Engine colour changes are left out: they follow from issues, which show on their own.
         // So are changes from or to "nothing" (a part added or removed), which say nothing useful.
@@ -286,27 +288,54 @@ function equipment_activity_recent(mysqli $conn, int $days = EQUIPMENT_ACTIVITY_
             ];
         }
         $stmt->close();
+    } catch (Throwable $e) {
+        error_log('equipment activity (status changes): ' . $e->getMessage());
     }
 
-    // Issues: an edited issue only counts as its newest copy.
+    // Issues: an edited issue only counts as its newest copy. Not every
+    // database has the created_at / updated_at / original_issue_id columns,
+    // so use them only where they exist.
     $fromDate = $fromDay->format('Y-m-d');
-    $stmt = $conn->prepare(
-        "SELECT eh.equipment_id, eh.date_reported, eh.reported_issues, eh.reported_by, eh.date_repaired,
-                eh.repair_mechanic, UNIX_TIMESTAMP(eh.created_at) AS created_ts, UNIX_TIMESTAMP(eh.updated_at) AS updated_ts,
-                e.equipment_number, e.dhss_equipment_number, e.type
-           FROM equipment_history eh
-           JOIN equipments e ON e.equipment_id = eh.equipment_id
-          WHERE NOT EXISTS (SELECT 1 FROM equipment_history eh2 WHERE eh2.original_issue_id = eh.id)
-            AND (eh.date_repaired IS NULL OR eh.date_repaired = '0000-00-00' OR eh.date_repaired >= ?)"
-    );
-    $stmt->bind_param('s', $fromDate);
-    $stmt->execute();
-    foreach ($stmt->get_result() as $r) {
+    $histCols = [];
+    try {
+        foreach ($conn->query('SHOW COLUMNS FROM equipment_history') as $c) $histCols[$c['Field']] = true;
+    } catch (Throwable $e) {
+        error_log('equipment activity (issues): ' . $e->getMessage());
+    }
+    $createdTs = isset($histCols['created_at']) ? 'UNIX_TIMESTAMP(eh.created_at)' : 'NULL';
+    $updatedTs = isset($histCols['updated_at']) ? 'UNIX_TIMESTAMP(eh.updated_at)' : $createdTs;
+    $newestOnly = isset($histCols['original_issue_id'])
+        ? 'NOT EXISTS (SELECT 1 FROM equipment_history eh2 WHERE eh2.original_issue_id = eh.id) AND'
+        : '';
+    $rows = [];
+    if ($histCols) try {
+        $stmt = $conn->prepare(
+            "SELECT eh.id, eh.equipment_id, eh.date_reported, eh.reported_issues, eh.reported_by, eh.date_repaired,
+                    eh.repair_mechanic, $createdTs AS created_ts, $updatedTs AS updated_ts,
+                    e.equipment_number, e.dhss_equipment_number, e.type
+               FROM equipment_history eh
+               JOIN equipments e ON e.equipment_id = eh.equipment_id
+              WHERE $newestOnly
+                    (eh.date_repaired IS NULL OR eh.date_repaired = '0000-00-00' OR eh.date_repaired >= ?)"
+        );
+        $stmt->bind_param('s', $fromDate);
+        $stmt->execute();
+        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+    } catch (Throwable $e) {
+        error_log('equipment activity (issues): ' . $e->getMessage());
+    }
+    // Within a day, order by when the issue was entered; without a timestamp,
+    // by the order it was saved in.
+    $clock = function ($ts, $id) use ($tz): string {
+        if ($ts !== null && $ts !== '') return (new DateTimeImmutable('@' . (int)$ts))->setTimezone($tz)->format('H:i:s');
+        return '00:00:00#' . str_pad((string)(int)$id, 10, '0', STR_PAD_LEFT);
+    };
+    foreach ($rows as $r) {
         $repaired = (string)($r['date_repaired'] ?? '');
         $isFixed = $repaired !== '' && $repaired !== '0000-00-00';
         if (!$isFixed) {
             $reported = (string)$r['date_reported'];
-            $entered = (new DateTimeImmutable('@' . (int)$r['created_ts']))->setTimezone($tz);
             $items[] = [
                 'kind'  => 'reported',
                 'id'    => (int)$r['equipment_id'],
@@ -319,13 +348,12 @@ function equipment_activity_recent(mysqli $conn, int $days = EQUIPMENT_ACTIVITY_
                 'stale' => $reported < $fromDate,   // open longer than a week
                 'day'   => $reported < $fromDate ? 'earlier' : $reported,
                 // Issues only have a date; within a day, order them by when they were entered.
-                'sort'  => $reported . ' ' . $entered->format('H:i:s'),
+                'sort'  => $reported . ' ' . $clock($r['created_ts'], $r['id']),
                 'time'  => '',
             ];
             continue;
         }
         $day = $repaired;
-        $entered = (new DateTimeImmutable('@' . (int)$r['updated_ts']))->setTimezone($tz);
         $items[] = [
             'kind'  => 'fixed',
             'id'    => (int)$r['equipment_id'],
@@ -336,11 +364,10 @@ function equipment_activity_recent(mysqli $conn, int $days = EQUIPMENT_ACTIVITY_
             'by'    => trim((string)$r['repair_mechanic']),
             'day'   => $day,
             // Issues only have a date; order them by when they were entered.
-            'sort'  => $day . ' ' . $entered->format('H:i:s'),
+            'sort'  => $day . ' ' . $clock($r['updated_ts'], $r['id']),
             'time'  => '',
         ];
     }
-    $stmt->close();
 
     usort($items, fn($a, $b) => strcmp($b['sort'], $a['sort']));
     $groups = [];
