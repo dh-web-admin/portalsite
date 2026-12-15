@@ -1,6 +1,9 @@
 <?php
 // session_init.php
 
+// mb_strlen()/mb_substr() even where the mbstring extension is missing.
+require_once __DIR__ . '/src/mbstring_fallback.php';
+
 // Absolute session lifetime (cookie + server GC) and idle-inactivity limit.
 // The JS idle-warning timer (assets/js/idle-timeout.js) reads
 // SESSION_IDLE_LIMIT_SECONDS via an inline value set in portalheader.php —
