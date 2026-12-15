@@ -14,8 +14,10 @@ $canEditProjectChecklist = can_edit_page('project_checklist');
 // Detect whether Projects table has a Status column (avoid fatal if not)
 $has_status = db_column_exists('Projects', 'Status');
 
-// Base path for client-side API calls, derived the same way the original did.
-$appBase = rtrim(str_replace('/pages/project_checklist/', '', parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)), '/');
+// Site base for client-side URLs: '' on Railway, '/PortalSite' locally.
+// (It used to be cut out of the request address, which broke once the page
+// became view.php: the live-update URL turned into view.php/pages/...)
+$appBase = base_url();
 
 portal_start(__DIR__, [
     'title' => 'Project Checklist',
