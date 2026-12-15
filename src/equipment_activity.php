@@ -292,7 +292,9 @@ function equipment_activity_recent(mysqli $conn, int $days = EQUIPMENT_ACTIVITY_
         error_log('equipment activity (status changes): ' . $e->getMessage());
     }
 
-    // Issues: an edited issue only counts as its newest copy. Not every
+    // Issues: an edited issue only counts as its newest copy. "No repair date"
+    // can be NULL or an old all-zero date; the zero date is compared as text,
+    // because strict MySQL (production) refuses '0000-00-00' as a date value. Not every
     // database has the created_at / updated_at / original_issue_id columns,
     // so use them only where they exist.
     $fromDate = $fromDay->format('Y-m-d');
@@ -316,7 +318,7 @@ function equipment_activity_recent(mysqli $conn, int $days = EQUIPMENT_ACTIVITY_
                FROM equipment_history eh
                JOIN equipments e ON e.equipment_id = eh.equipment_id
               WHERE $newestOnly
-                    (eh.date_repaired IS NULL OR eh.date_repaired = '0000-00-00' OR eh.date_repaired >= ?)"
+                    (eh.date_repaired IS NULL OR CAST(eh.date_repaired AS CHAR) = '0000-00-00' OR eh.date_repaired >= ?)"
         );
         $stmt->bind_param('s', $fromDate);
         $stmt->execute();
