@@ -91,16 +91,3 @@
   modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
   modal.addEventListener('close', () => { body.innerHTML = ''; });
 })();
-
-/**
- * Notification sections are as tall as their content. When the panel is too
- * short for all of them they shrink and scroll inside themselves; this keeps
- * each one at least a few lines tall (or its full height, if that is less),
- * so a long section never squeezes a short one out of sight.
- */
-(function () {
-  const MIN = 150;
-  document.querySelectorAll('.dash-panel-section').forEach(section => {
-    section.style.minHeight = Math.min(section.scrollHeight, MIN) + 'px';
-  });
-})();
