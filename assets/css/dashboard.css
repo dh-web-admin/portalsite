@@ -131,8 +131,9 @@
    the matching notification section (Bid Summary takes Bid Tracking's). */
 .dash-view-laminar [data-page],
 .dash-view-laminar [data-section] { --acc: #1e40af; --acc-soft: #e0e9fb; }
-.dash-view-laminar [data-page="equipments"],
-.dash-view-laminar [data-section="equipments"]           { --acc: #b45309; --acc-soft: #fef3c7; }
+.dash-view-laminar [data-page="equipments"]              { --acc: #b45309; --acc-soft: #fef3c7; }
+/* Equipment Status uses the same blue as the other notification sections */
+.dash-view-laminar [data-section="equipments"]           { --acc: #1d4ed8; --acc-soft: #dbeafe; }
 .dash-view-laminar [data-page="client_profile"]          { --acc: #0f766e; --acc-soft: #ccfbf1; }
 .dash-view-laminar [data-page="bid_tracking"],
 .dash-view-laminar [data-section="bid_tracking"]         { --acc: #1d4ed8; --acc-soft: #dbeafe; }
