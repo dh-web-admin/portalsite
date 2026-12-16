@@ -219,6 +219,11 @@ if ($rstmt) {
                 }
 
                 $clientName = '';
+                if (empty($row['client_winner'])) {
+                    // No Client Winner chosen on the bid: use the GC flagged as winner.
+                    require_once __DIR__ . '/../../../src/bid_gc.php';
+                    $clientName = bid_gc_winner_name($conn, (string)($row['dhss_project_number'] ?? ''));
+                }
                 if (!empty($row['client_winner'])) {
                     $cw = $row['client_winner'];
                     if (is_numeric($cw)) {
@@ -269,6 +274,10 @@ if ($rstmt) {
             if (!empty($row['project_state'])) $projAddrParts[] = $row['project_state'];
             $projectAddress = implode(', ', $projAddrParts);
             $gc = '';
+            if (empty($row['client_winner'])) {
+                require_once __DIR__ . '/../../../src/bid_gc.php';
+                $gc = bid_gc_winner_name($conn, (string)($row['dhss_project_number'] ?? ''));
+            }
             if (!empty($row['client_winner'])) {
                 // try to resolve client_winner id to name
                 $cw = $row['client_winner'];

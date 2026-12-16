@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/bid_gc.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -17,12 +18,16 @@ $email = isset($_POST['general_contractor_email']) ? trim($_POST['general_contra
 $addr = isset($_POST['general_contractor_address']) ? trim($_POST['general_contractor_address']) : null;
 $client_win_price = isset($_POST['client_win_price']) ? trim($_POST['client_win_price']) : null;
 $is_union = isset($_POST['is_union']) ? intval($_POST['is_union']) : null;
-$winner = isset($_POST['winner']) ? ($_POST['winner'] ? 1 : 0) : 0;
+// Only touch the winner flag when the page sends it (null = leave as is).
+$winner = isset($_POST['winner']) ? ($_POST['winner'] ? 1 : 0) : null;
 
-if ($client_win_price !== null && $client_win_price !== '') {
-  $tmp = str_replace([',', '$', ' '], '', (string)$client_win_price);
-  if (preg_match('/^[+-]?\d+(?:\.\d+)?$/', $tmp)) $client_win_price = $tmp;
+[$client_win_price, $priceError] = bid_gc_price_in($client_win_price);
+if ($priceError) {
+  http_response_code(400);
+  echo json_encode(['success'=>false,'message'=>$priceError]);
+  exit();
 }
+if ($client_win_price === '') $client_win_price = null; // blank on add = not given
 
 if (!$gc && !$name) {
   http_response_code(400);
@@ -73,6 +78,7 @@ try {
       }
     }
 
+    if ($winner === 1) bid_gc_make_winner($conn, (int)$foundId);
     $out = ['success'=>true,'id'=>$foundId,'existing'=>true];
     echo json_encode($out);
     exit;
@@ -89,9 +95,12 @@ try {
   }
 
   $iu = ($is_union === null) ? 0 : intval($is_union);
-  $stmt->bind_param('sssssssii', $dhss, $gc, $name, $num, $email, $addr, $client_win_price, $iu, $winner);
+  $winnerFlag = 0; // set below through bid_gc_make_winner so the project keeps one winner
+  $stmt->bind_param('sssssssii', $dhss, $gc, $name, $num, $email, $addr, $client_win_price, $iu, $winnerFlag);
   if ($stmt->execute()) {
-    $out = ['success'=>true,'id'=>$stmt->insert_id,'existing'=>false];
+    $newId = (int)$stmt->insert_id;
+    if ($winner === 1) bid_gc_make_winner($conn, $newId);
+    $out = ['success'=>true,'id'=>$newId,'existing'=>false];
     echo json_encode($out);
   } else {
     $err = ['success'=>false,'message'=>'Failed to insert','db_error'=>$stmt->error ?? ''];

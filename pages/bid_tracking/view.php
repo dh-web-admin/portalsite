@@ -3,6 +3,8 @@
  * Bid Tracking — the bids table, with per-column config and GC management.
  */
 require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../src/bid_gc.php';
+bid_gc_ensure_schema($conn); // one-time GC table upgrade (price as a number, matching collation)
 
 // Determine if current user can edit this page (used to show add button)
 $canEditBidTracking = function_exists('can_edit_page') ? can_edit_page('bid_tracking') : false;
@@ -36,7 +38,8 @@ try {
     if ($colResult) {
       while ($c = $colResult->fetch_assoc()) {
         // Exclude timestamp metadata and primary id columns from the UI
-        if (in_array($c['Field'], ['created_at','updated_at','bid_id'], true)) continue;
+        // won_at is bookkeeping for the dashboard's Recent Wins, not a column to show.
+        if (in_array($c['Field'], ['created_at','updated_at','bid_id','won_at'], true)) continue;
         // Project Address is modal-only: keep it out of the table/column config.
         if (strtolower($c['Field']) === 'project_address') { $hasProjectAddress = true; continue; }
         $bidColumns[] = $c['Field'];
@@ -174,6 +177,16 @@ foreach ($bidColumns as $c) {
   if (!in_array($c, $allTableColumns, true)) $allTableColumns[] = $c;
 }
 
+/**
+ * Label shown on screen for a column: "Project Number" for the DHSS project
+ * number and "GC" for General Contractor. Database column names don't change.
+ */
+function bt_display_label(string $label): string
+{
+  if (preg_match('/^dhss[ _]project[ _]?(#|number)?$/i', trim($label))) return 'Project Number';
+  return preg_replace('/^general[ _]contractor\b/i', 'GC', $label);
+}
+
 /** The SELECT api/get_general_contractors.php uses; keep the two in step. */
 function bt_gc_api_select(): string
 {
@@ -189,12 +202,12 @@ $gcCacheSeed = [];
 if ($bidTableExists && !empty($gcBlock)) {
   try {
     $res = $conn->query("SELECT * FROM general_contractor ORDER BY IFNULL(winner,0) DESC, id ASC");
-    if ($res) $allGcRows = $res->fetch_all(MYSQLI_ASSOC);
+    if ($res) $allGcRows = bid_gc_rows_out($res->fetch_all(MYSQLI_ASSOC));
 
     $byExactKey = [];
     $stmt = $conn->prepare(bt_gc_api_select() . ' ORDER BY general_contractor ASC, id ASC');
     $stmt->execute();
-    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $g) {
+    foreach (bid_gc_rows_out($stmt->get_result()->fetch_all(MYSQLI_ASSOC)) as $g) {
       if ($g['dhss_project_number'] === null) continue;
       // Matches the API's `dhss_project_number = ?`: case-insensitive, trailing spaces ignored.
       $byExactKey[strtolower(rtrim((string)$g['dhss_project_number']))][] = $g;
@@ -213,6 +226,8 @@ if ($bidTableExists && !empty($gcBlock)) {
 
 portal_start(__DIR__, [
     'title' => 'Bid tracking',
+    // Compact table spacing. Remove this line to go back to the previous layout.
+    'css'   => ['layout-compact.css'],
     // dashboard.css is auto-linked globally and style.css/script.js are
     // auto-linked from this page's own directory; neither needs an
     // explicit link here.
@@ -246,7 +261,7 @@ portal_start(__DIR__, [
                   </select> 
                 </div>
                 <div class="bt-row-3">
-                  <label for="yearFilterTop" class="bt-label-2">DHSS Project#</label>
+                  <label for="yearFilterTop" class="bt-label-2">Project Number</label>
                   <select id="yearFilterTop" multiple size="6" style="font-weight:700;color:#334155;padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#fff;font-size:13px;min-width:120px;"></select>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;flex:1 1 240px;position:relative;min-width:180px;max-width:400px;">
@@ -395,26 +410,28 @@ portal_start(__DIR__, [
 
                           // Build a human-friendly, title-cased label.
                           if ($col === 'dhss_project_number') {
-                            $label = 'DHSS Project #';
+                            $label = 'Project Number';
                           } elseif ($col === 'project_coordinates') {
                             $label = 'Project Coordinates';
                           } elseif ($col === 'dh_stabilizer_price') {
                             $label = 'DH Stabilizer Price';
                           } elseif ($col === 'gc_name' || $col === 'general_contractor_name') {
-                            $label = 'General Contractor Name';
+                            $label = 'GC Name';
                           } elseif ($col === 'gc_number' || $col === 'general_contractor_number') {
-                            $label = 'General Contractor Number';
+                            $label = 'GC Number';
                           } elseif ($col === 'general_contractor_email' || $col === 'gc_email') {
-                            $label = 'General Contractor Email';
+                            $label = 'GC Email';
                           } elseif ($col === 'general_contractor_address' || $col === 'gc_address') {
-                            $label = 'General Contractor Address';
+                            $label = 'GC Address';
                           } elseif ($col === 'client_winner') {
                             $label = 'Client Winner';
                           } elseif (strpos(strtolower($col), 'gc') !== false || $col === 'general_contractor') {
-                            $label = 'General Contractor';
+                            $label = 'GC';
                           } else {
-                            $label = ucwords(str_replace('_',' ',$col));
+                            $label = bt_display_label(ucwords(str_replace('_',' ',$col)));
                           }
+
+                          $label = bt_display_label($label);
 
                           // NEW: year filter dropdown embedded in DHSS Project # header
                           if ($col === 'dhss_project_number') {
@@ -430,10 +447,10 @@ portal_start(__DIR__, [
                           // If this column represents the GC number, also render email + address headers (if not already present)
                           if ($col === 'gc_number' || $col === 'general_contractor_number') {
                             if (!in_array('general_contractor_email', $bidColumns, true) && !in_array('gc_email', $bidColumns, true)) {
-                              echo '<th data-col="general_contractor_email">General Contractor Email</th>';
+                              echo '<th data-col="general_contractor_email">GC Email</th>';
                             }
                             if (!in_array('general_contractor_address', $bidColumns, true) && !in_array('gc_address', $bidColumns, true)) {
-                              echo '<th data-col="general_contractor_address">General Contractor Address</th>';
+                              echo '<th data-col="general_contractor_address">GC Address</th>';
                             }
                           }
                         }
@@ -737,7 +754,7 @@ portal_start(__DIR__, [
 
                 <div class="modal-top" style="grid-template-columns:1fr 2fr 1fr;">
                   <div class="bt-row">
-                    <label class="bt-label-3">DHSS Project #</label>
+                    <label class="bt-label-3">Project Number</label>
                     <input type="text" id="editDhssProjectNumber" name="dhss_project_number" data-col="dhss_project_number" class="bt-field-3" />
                   </div>
                   <div class="bt-row">
@@ -812,8 +829,8 @@ portal_start(__DIR__, [
                       elseif ($col === 'project_county') { $label = 'Project County'; }
                       elseif ($col === 'project_state') { $label = 'Project State'; }
                       elseif ($col === 'dh_stabilizer_price') { $label = 'DH Stabilizer Price'; }
-                      elseif ($col === 'dhss_project_number') { $label = 'DHSS Project #'; }
-                      else { $label = ucwords(str_replace('_',' ',$col)); }
+                      elseif ($col === 'dhss_project_number') { $label = 'Project Number'; }
+                      else { $label = bt_display_label(ucwords(str_replace('_',' ',$col))); }
                     ?>
                       <div class="field">
                         <label><?php echo htmlspecialchars($label); ?></label>
@@ -829,7 +846,7 @@ portal_start(__DIR__, [
 
                 <div class="modal-section collapsed" id="section-gc">
                   <div class="header" role="button" aria-expanded="false">
-                    <h4>General Contractor</h4>
+                    <h4>GC</h4>
                     <div class="bt-row-5">
                       <button type="button" id="editGcToggleBtn" class="add-gc-btn" style="background:#fff;border:1px solid #cbd5e1;">Edit contractor info</button>
                       <button type="button" id="addGcBtn" class="add-gc-btn">+ Add contractor</button>
@@ -859,12 +876,12 @@ portal_start(__DIR__, [
                   </div>
                   <div class="section-content">
                     <?php foreach ($specFields as $col) {
-                      if ($col === 'gc_name') { $label = 'General Contractor Name'; }
-                      elseif ($col === 'gc_number') { $label = 'General Contractor Number'; }
+                      if ($col === 'gc_name') { $label = 'GC Name'; }
+                      elseif ($col === 'gc_number') { $label = 'GC Number'; }
                       elseif ($col === 'dh_stabilizer_price') { $label = 'DH Stabilizer Price'; }
-                      elseif (strpos(strtolower($col),'gc') !== false || $col === 'general_contractor') { $label = 'General Contractor'; }
-                      elseif ($col === 'dhss_project_number') { $label = 'DHSS Project #'; }
-                      else { $label = ucwords(str_replace('_',' ',$col)); }
+                      elseif (strpos(strtolower($col),'gc') !== false || $col === 'general_contractor') { $label = 'GC'; }
+                      elseif ($col === 'dhss_project_number') { $label = 'Project Number'; }
+                      else { $label = bt_display_label(ucwords(str_replace('_',' ',$col))); }
                       $isDate = preg_match('/date/i', $col);
                     ?>
                       <div class="field">
@@ -888,12 +905,12 @@ portal_start(__DIR__, [
                       // hide fields duplicated in the General Contractor section
                       $lcOther = strtolower($col);
                       if (in_array($lcOther, ['client_win_price', 'is_union', 'winner'], true)) continue;
-                      if ($col === 'gc_name') { $label = 'General Contractor Name'; }
-                      elseif ($col === 'gc_number') { $label = 'General Contractor Number'; }
+                      if ($col === 'gc_name') { $label = 'GC Name'; }
+                      elseif ($col === 'gc_number') { $label = 'GC Number'; }
                       elseif ($col === 'dh_stabilizer_price') { $label = 'DH Stabilizer Price'; }
-                      elseif (strpos(strtolower($col),'gc') !== false || $col === 'general_contractor') { $label = 'General Contractor'; }
-                      elseif ($col === 'dhss_project_number') { $label = 'DHSS Project #'; }
-                      else { $label = ucwords(str_replace('_',' ',$col)); }
+                      elseif (strpos(strtolower($col),'gc') !== false || $col === 'general_contractor') { $label = 'GC'; }
+                      elseif ($col === 'dhss_project_number') { $label = 'Project Number'; }
+                      else { $label = bt_display_label(ucwords(str_replace('_',' ',$col))); }
 
                       // Render a custom UI for some specific columns
                       if ($col === 'reason') {
@@ -964,7 +981,7 @@ portal_start(__DIR__, [
                   <div style="font-size:18px;font-weight:700;color:#0f172a;">Add new Project</div>
                 </div>
                 <div>
-                  <label class="bt-label">DHSS Project Number</label>
+                  <label class="bt-label">Project Number</label>
                   <input type="text" id="dhssProjectNumber" name="dhss_project_number" class="bt-field-2" />
                 </div>
                 <div>
@@ -1057,7 +1074,7 @@ portal_start(__DIR__, [
                   </select>
                 </div>
                 <div class="bt-row-2">
-                  <label class="bt-box">DHSS Project#</label>
+                  <label class="bt-box">Project Number</label>
                   <select id="printYear" class="bt-field-5"></select>
                 </div>
                 <div class="bt-row-2">

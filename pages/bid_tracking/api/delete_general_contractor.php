@@ -24,7 +24,11 @@ try {
   }
   $stmt->bind_param('i', $id);
   if ($stmt->execute()) {
-    echo json_encode(['success'=>true,'affected'=>$stmt->affected_rows]);
+    $affected = $stmt->affected_rows;
+    // A bid's client_winner must not point at a GC that no longer exists.
+    $cw = $conn->prepare('UPDATE bids SET client_winner = NULL WHERE client_winner = ?');
+    if ($cw) { $idText = (string)$id; $cw->bind_param('s', $idText); $cw->execute(); $cw->close(); }
+    echo json_encode(['success'=>true,'affected'=>$affected]);
   } else {
     http_response_code(500);
     echo json_encode(['success'=>false,'message'=>'Delete failed','db_error'=>$stmt->error ?? '']);

@@ -1,0 +1,63 @@
+/*
+ * Bid Tracking: compact layout (spacing only, same colours and fonts).
+ *
+ * Everything here overrides style.css. To go back to the previous layout,
+ * remove 'layout-compact.css' from the 'css' list in view.php (or delete
+ * this file); git tag bid-tracking-layout-before marks that version.
+ *
+ * Selectors start with `html` so they win over style.css, which loads later.
+ */
+
+/* 1. Headings stick flush to the top of the scrolling area. The area's 8px
+      top padding left a strip where rows showed through above them. */
+html #tableContainer { padding-top: 0 !important; padding-left: 0 !important; }
+html #filterIndicator { margin-top: 8px; }
+
+/* 2. Shorter rows and a thinner gap between bids (the separator line stays). */
+html #bidsTable tbody td { padding: 7px 12px; }
+html #bidsTable tbody tr.gc-detail-row td { padding: 5px 12px !important; }
+html #bidsTable tbody tr.group-spacer td {
+  padding: 2px 0 !important;
+  height: 7px;
+}
+
+/* 3. Headings wrap onto two lines instead of setting wide columns. */
+html #bidsTable thead th {
+  padding: 10px 12px !important;
+  white-space: normal;
+  line-height: 1.25;
+  vertical-align: bottom;
+  min-width: 70px;
+  max-width: 150px;
+}
+html #floatingHeader th { padding: 10px 12px !important; }
+html #bidsTable thead th .th-label { white-space: normal; }
+
+/* 4. The Status and DHSS Project # headings repeated the toolbar's Status and
+      year filters as dropdowns (the toolbar ones drive the same filters).
+      Hide the copies and show a plain "Status" heading. */
+html #bidsTable thead th .multi-select { display: none; }
+html #bidsTable thead th.col-status::before { content: 'Status'; }
+
+/* Lighter headings on a faint grey band. Fully opaque, so rows scrolling
+   underneath don't show through the pinned first columns. */
+html #bidsTable thead th,
+html #bidsTable thead th[style*="position: sticky"] {
+  background: #f8fafc !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+html #bidsTable thead th .th-label { font-weight: 600; letter-spacing: 0; }
+
+/* Softer grey on the bid rows: same banding, less heavy. */
+html #bidsTable tbody tr.primary-row,
+html #bidsTable tbody tr.primary-row td { background: #f1f5f9 !important; }
+
+/* A thin divider on the right edge of the four pinned columns, so columns
+   scrolling underneath meet a clear edge. */
+html #bidsTable thead th:nth-child(4) { box-shadow: inset -1px 0 0 #cbd5e1 !important; }
+html #bidsTable tbody tr[data-bid] > td:nth-child(4),
+html #bidsTable tbody tr.gc-detail-row > td:nth-child(4) { box-shadow: inset -1px 0 0 #cbd5e1; }

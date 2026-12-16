@@ -26,6 +26,19 @@ if ($bidId <= 0) {
     exit();
 }
 
+// The bid's project number, so its GCs can go with it.
+$projectNumber = '';
+$pn = $conn->prepare('SELECT TRIM(IFNULL(dhss_project_number, \'\')) FROM bids WHERE bid_id = ? LIMIT 1');
+if ($pn) {
+    $pn->bind_param('i', $bidId);
+    $pn->execute();
+    $pnRow = $pn->get_result()->fetch_row();
+    $projectNumber = $pnRow ? (string)$pnRow[0] : '';
+    $pn->close();
+}
+
+$conn->begin_transaction();
+
 // Delete the bid
 $stmt = $conn->prepare('DELETE FROM bids WHERE bid_id = ? LIMIT 1');
 if (!$stmt) {
@@ -37,12 +50,14 @@ $stmt->bind_param('i', $bidId);
 try {
     $ok = $stmt->execute();
 } catch (mysqli_sql_exception $e) {
+    try { $conn->rollback(); } catch (Throwable $__) {}
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Execute failed: ' . $e->getMessage()]);
     exit();
 }
 
 if ($ok === false) {
+    try { $conn->rollback(); } catch (Throwable $__) {}
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Delete failed: ' . $stmt->error]);
     exit();
@@ -50,5 +65,32 @@ if ($ok === false) {
 
 $stmt->close();
 
-echo json_encode(['success' => true]);
+// Remove the bid's GCs, unless another bid still uses the same project number
+// (a few project numbers are shared by two bids; those GCs belong to both).
+$gcsDeleted = 0;
+try {
+    if ($projectNumber !== '') {
+        $other = $conn->prepare('SELECT COUNT(*) FROM bids WHERE TRIM(dhss_project_number) = ?');
+        $other->bind_param('s', $projectNumber);
+        $other->execute();
+        $stillUsed = (int)$other->get_result()->fetch_row()[0];
+        $other->close();
+        if ($stillUsed === 0) {
+            $del = $conn->prepare('DELETE FROM general_contractor WHERE TRIM(dhss_project_number) = ?');
+            $del->bind_param('s', $projectNumber);
+            $del->execute();
+            $gcsDeleted = $del->affected_rows;
+            $del->close();
+        }
+    }
+    $conn->commit();
+} catch (Throwable $e) {
+    try { $conn->rollback(); } catch (Throwable $__) {}
+    error_log('delete_bid: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Delete failed. Nothing was removed.']);
+    exit();
+}
+
+echo json_encode(['success' => true, 'gcs_deleted' => $gcsDeleted]);
 exit();

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/bid_gc.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -16,7 +17,9 @@ $num = isset($_POST['general_contractor_number']) ? trim($_POST['general_contrac
 $email = isset($_POST['general_contractor_email']) ? trim($_POST['general_contractor_email']) : null;
 $addr = isset($_POST['general_contractor_address']) ? trim($_POST['general_contractor_address']) : null;
 $is_union = isset($_POST['is_union']) ? intval($_POST['is_union']) : null;
-$winner = isset($_POST['winner']) ? ($_POST['winner'] ? 1 : 0) : 0;
+// Not sent = keep the saved value. (It used to reset to 0, which cleared the
+// winner every time the edit modal saved its GC rows.)
+$winner = isset($_POST['winner']) ? ($_POST['winner'] ? 1 : 0) : null;
 
 if (!$id) {
   http_response_code(400);
@@ -39,21 +42,39 @@ if ($existingStmt) {
 }
 
 try {
-  $client_win_price = isset($_POST['client_win_price']) ? trim($_POST['client_win_price']) : null;
-  if ($client_win_price !== null && $client_win_price !== '') {
-    $tmp = str_replace([',', '$', ' '], '', (string)$client_win_price);
-    if (preg_match('/^[+-]?\d+(?:\.\d+)?$/', $tmp)) $client_win_price = $tmp;
+  // Price: not sent = keep, blank = clear, otherwise must be a number.
+  $priceSent = array_key_exists('client_win_price', $_POST);
+  [$client_win_price, $priceError] = bid_gc_price_in($priceSent ? $_POST['client_win_price'] : null);
+  if ($priceError) {
+    http_response_code(400);
+    echo json_encode(['success'=>false,'message'=>$priceError]);
+    exit;
   }
-  $sql = 'UPDATE general_contractor SET dhss_project_number = ?, general_contractor = ?, general_contractor_name = ?, general_contractor_number = ?, general_contractor_email = ?, general_contractor_address = ?, is_union = ?, winner = ?, client_win_price = ? WHERE id = ?';
+  if ($client_win_price === '') $client_win_price = null;
+  $priceSql = $priceSent ? 'client_win_price = ?' : 'client_win_price = client_win_price';
+  $sql = 'UPDATE general_contractor SET dhss_project_number = ?, general_contractor = ?, general_contractor_name = ?, general_contractor_number = ?, general_contractor_email = ?, general_contractor_address = ?, is_union = COALESCE(?, is_union), winner = winner, ' . $priceSql . ' WHERE id = ?';
   $stmt = $conn->prepare($sql);
   if (!$stmt) {
     http_response_code(500);
     echo json_encode(['success'=>false,'message'=>'DB prepare failed','db_error' => $conn->error ?? '']);
     exit;
   }
-  $iu = ($is_union === null) ? 0 : intval($is_union);
-  $stmt->bind_param('ssssssiisi', $dhss, $gc, $name, $num, $email, $addr, $iu, $winner, $client_win_price, $id);
+  $iu = ($is_union === null) ? null : intval($is_union);
+  if ($priceSent) {
+    $stmt->bind_param('ssssssisi', $dhss, $gc, $name, $num, $email, $addr, $iu, $client_win_price, $id);
+  } else {
+    $stmt->bind_param('ssssssii', $dhss, $gc, $name, $num, $email, $addr, $iu, $id);
+  }
   if ($stmt->execute()) {
+    // Winner changes go through one place so the project keeps a single winner.
+    if ($winner === 1) {
+      bid_gc_make_winner($conn, $id);
+    } elseif ($winner === 0) {
+      $w0 = $conn->prepare('UPDATE general_contractor SET winner = 0 WHERE id = ?');
+      $w0->bind_param('i', $id); $w0->execute(); $w0->close();
+      $cw = $conn->prepare('UPDATE bids SET client_winner = NULL WHERE client_winner = ?');
+      $idText = (string)$id; $cw->bind_param('s', $idText); $cw->execute(); $cw->close();
+    }
     $clientUpdated = 0;
     $lookupName = $existingName !== '' ? $existingName : (string)$name;
     $currentName = (string)$name;

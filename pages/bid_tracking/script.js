@@ -7,6 +7,14 @@
  * place of PHP-interpolated <script> variables and a PHP conditional that
  * wrapped the row-click-to-edit handler.
  */
+// Labels shown on screen: "Project Number" for the DHSS project number and
+// "GC" for General Contractor. Column names in the database don't change.
+function btDisplayLabel(s) {
+  s = String(s == null ? '' : s);
+  if (/^dhss[ _]project[ _]?(#|number)?$/i.test(s.trim())) return 'Project Number';
+  return s.replace(/^general[ _]contractor\b/i, 'GC');
+}
+
 var PAGE_DATA = (function(){
   var el = document.getElementById('page-data');
   return el ? JSON.parse(el.textContent || '{}') : {};
@@ -623,9 +631,13 @@ var PAGE_DATA = (function(){
           var container = document.getElementById('gcTableList');
           if (!container) return;
           container.innerHTML = '<div style="padding:12px;color:#6b7280">Loading contractors&hellip;</div>';
-          var qs = projectKey ? '?dhss_project_number=' + encodeURIComponent(projectKey) : '';
-          fetch('api/get_general_contractors.php' + qs, { credentials: 'same-origin' })
-            .then(function(r){ return r.json(); })
+          // No project number = no GCs. (Asking the API without one returns every
+          // GC in the table, which filled this list and the Client Winner dropdown
+          // with other projects' contractors.)
+          var gcLoad = projectKey
+            ? fetch('api/get_general_contractors.php?dhss_project_number=' + encodeURIComponent(projectKey), { credentials: 'same-origin' }).then(function(r){ return r.json(); })
+            : Promise.resolve({ success: true, contractors: [] });
+          gcLoad
             .then(function(j){
               try {
                 var items = (j && j.contractors) ? j.contractors : [];
@@ -677,7 +689,9 @@ var PAGE_DATA = (function(){
                         var optById = clientSel.querySelector('option[value="' + prevSelId + '"]');
                         if (optById) { clientSel.value = optById.value; selectedSet = true; }
                       }
-                      if (!selectedSet && prevSelText) {
+                      // (only when something was chosen: the "--" placeholder's text must not
+                      // count, or the flagged winner below is never selected)
+                      if (!selectedSet && prevSelId && prevSelText) {
                         Array.from(clientSel.options).forEach(function(o){ if (!selectedSet && o.textContent && o.textContent.toString().toLowerCase() === prevSelText.toString().toLowerCase()) { clientSel.value = o.value; selectedSet = true; } });
                       }
                       if (!selectedSet) {
@@ -701,7 +715,7 @@ var PAGE_DATA = (function(){
                 table.style.gap = '8px';
                 table.style.alignItems = 'center';
                 // header row
-                var hdrs = ['General Contractor','Name','Number','Email','Address','Client Win Price','Union'];
+                var hdrs = ['GC','Name','Number','Email','Address','Client Win Price','Union'];
                 hdrs.forEach(function(h){ var e = document.createElement('div'); e.style.fontWeight = '600'; e.style.padding = '6px 8px'; e.style.color = '#374151'; e.textContent = h; e.style.position = 'sticky'; e.style.top = '0'; e.style.background = '#ffffff'; e.style.zIndex = '4'; e.style.borderBottom = '1px solid #e6edf0'; e.style.textAlign = 'left'; table.appendChild(e); });
                 // Add actions header (empty but keeps layout consistent)
                 var actHdr = document.createElement('div'); actHdr.style.padding = '6px 8px'; actHdr.style.position = 'sticky'; actHdr.style.top = '0'; actHdr.style.background = '#ffffff'; actHdr.style.zIndex = '4'; actHdr.style.borderBottom = '1px solid #e6edf0'; actHdr.style.textAlign = 'left'; actHdr.textContent = '';
@@ -783,7 +797,7 @@ var PAGE_DATA = (function(){
                   }
 
                   var winnerColor = isWinner ? '#10b981' : null;
-                  table.appendChild(makeCellInput(gc, 'general_contractor', 'General contractor', winnerColor));
+                  table.appendChild(makeCellInput(gc, 'general_contractor', 'GC', winnerColor));
                   table.appendChild(makeCellInput(name, 'general_contractor_name', 'Name', winnerColor));
                   table.appendChild(makeCellInput(num, 'general_contractor_number', 'Number', winnerColor));
                   table.appendChild(makeCellInput(mail, 'general_contractor_email', 'Email', winnerColor));
@@ -870,6 +884,7 @@ var PAGE_DATA = (function(){
           if (v === "didnt bid" || v === "didntbid" || v === "didn'tbid" || v === "didnt") v = "didn't bid";
           if (!v) v = "pending";
           st.value = v;
+          st.setAttribute('data-opened-as', v); // to tell "just marked Won" from "already Won"
           setStatusColor(v);
         }
 
@@ -1058,6 +1073,26 @@ var PAGE_DATA = (function(){
           // Handle GC clone creation before submitting the normal update
           editForm.addEventListener('submit', function(e){
             e.preventDefault();
+
+            // Just marked Won but no Client Winner picked: ask first. The winning GC
+            // goes into the win email, the Project Checklist and Scheduling.
+            try {
+              var stSel = document.getElementById('editStatus');
+              var cwSel = document.getElementById('editClientWinner');
+              var justWon = stSel && stSel.value === 'won' && stSel.getAttribute('data-opened-as') !== 'won';
+              var gcChoices = cwSel ? Array.prototype.filter.call(cwSel.options, function(o){ return o.value; }).length : 0;
+              if (justWon && cwSel && !cwSel.value && !editForm._winnerAsked) {
+                var askMsg = gcChoices > 0
+                  ? 'Which GC won? Pick one under "Client Winner" so the win email and Project Checklist show it. Save without a winner?'
+                  : 'This bid has no GCs yet, so no winner can be picked. Add the winning GC below and choose it under "Client Winner" (it appears there after saving). Save without a winner for now?';
+                showStatusConfirm(askMsg).then(function(ok){
+                  if (ok) { editForm._winnerAsked = true; editForm.requestSubmit ? editForm.requestSubmit() : editForm.dispatchEvent(new Event('submit', { cancelable: true })); }
+                  else { try { cwSel.scrollIntoView({ block: 'center' }); cwSel.focus(); } catch(_e){} }
+                });
+                return;
+              }
+              editForm._winnerAsked = false;
+            } catch(_e) {}
 
             var fd = new FormData(editForm);
 
@@ -1770,10 +1805,12 @@ var PAGE_DATA = (function(){
             var headCells = thead ? Array.from(thead.querySelectorAll('th')) : [];
             table.querySelectorAll('th, td').forEach(function(cell){ cell.style.position = ''; cell.style.left = ''; cell.style.zIndex = ''; cell.style.background = ''; cell.style.boxShadow = ''; });
 
-            var cumulative = 0;
+            // Pin each column at its exact position. (Rounding widths up left
+            // sub-pixel gaps that scrolled columns showed through.)
+            var originLeft = headCells.length ? headCells[0].getBoundingClientRect().left : 0;
             for (var i=0;i<count && i < headCells.length;i++) {
               var th = headCells[i];
-              var w = Math.ceil(th.getBoundingClientRect().width);
+              var cumulative = th.getBoundingClientRect().left - originLeft;
               th.style.position = 'sticky'; th.style.left = cumulative + 'px'; th.style.top = '0'; th.style.zIndex = 60; th.style.background = '#fff';
               table.querySelectorAll('tbody tr').forEach(function(row){
                 var cells = row.querySelectorAll('td');
@@ -1781,7 +1818,6 @@ var PAGE_DATA = (function(){
                   var td = cells[i]; td.style.position = 'sticky'; td.style.left = cumulative + 'px'; td.style.zIndex = 50; td.style.background = '#fff';
                 }
               });
-              cumulative += w;
             }
           }
           window.setupStickyColumns = setupStickyColumns; // expose for later calls
@@ -2672,6 +2708,12 @@ function populateClientWinners(projectKey, selectedValue) {
               });
               // attempt to select by provided selectedValue which may be an id or a name
               try {
+                // No Client Winner saved on the bid: show the GC already flagged as winner,
+                // so saving the modal keeps it instead of clearing it.
+                if (!selectedValue) {
+                  var flagged = j.contractors.filter(function(c){ return c && (c.winner == 1 || c.winner === true); })[0];
+                  if (flagged && clientSel.querySelector('option[value="' + String(flagged.id) + '"]')) clientSel.value = String(flagged.id);
+                }
                 if (selectedValue) {
                   // try match id
                   var matched = false;
@@ -2782,7 +2824,7 @@ function applyGcWinnerHighlight(projectKey, selectedGc) {
               try {
                 var ths = Array.from(document.querySelectorAll('#bidsTable thead th')) || [];
                 for (var hi = 0; hi < ths.length; hi++) {
-                  try { var thtxt = (ths[hi].textContent || '').toString().trim().toLowerCase(); if (thtxt === 'general contractor') { headerIndex = hi; break; } } catch(e){}
+                  try { var thtxt = (ths[hi].textContent || '').toString().trim().toLowerCase(); if (thtxt === 'gc' || thtxt === 'general contractor') { headerIndex = hi; break; } } catch(e){}
                 }
               } catch(e) { headerIndex = null; }
               if (headerIndex !== null) {
@@ -3109,7 +3151,7 @@ function syncGcDisplayForProjects() {
               if (!container) return;
               var row = document.createElement('div'); row.className = 'new-gc-row';
               row.style.display = 'flex'; row.style.gap = '8px'; row.style.alignItems = 'center';
-              row.innerHTML = '<input name="new_gc_general" autocomplete="off" placeholder="general contractor" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />'
+              row.innerHTML = '<input name="new_gc_general" autocomplete="off" placeholder="GC" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />'
                 + '<input name="new_gc_name" autocomplete="off" placeholder="gc name" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />'
                 + '<input name="new_gc_number" autocomplete="off" placeholder="gc number" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />'
                 + '<input name="new_gc_email" autocomplete="off" placeholder="email" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />'
@@ -3243,7 +3285,7 @@ function syncGcDisplayForProjects() {
                 var wrap = document.createElement('label');
                 wrap.style.display = 'flex'; wrap.style.alignItems = 'center'; wrap.style.gap = '8px';
                 var chk = document.createElement('input'); chk.type = 'checkbox'; chk.id = id; chk.value = col; chk.checked = true; chk.style.width='16px'; chk.style.height='16px';
-                var span = document.createElement('span'); span.textContent = (col === 'dhss_project_number') ? 'DHSS Project #' : (col === 'gc_name' || col === 'general_contractor_name') ? 'General Contractor Name' : col.replace(/_/g,' ');
+                var span = document.createElement('span'); span.textContent = btDisplayLabel((col === 'dhss_project_number') ? 'Project Number' : (col === 'gc_name' || col === 'general_contractor_name') ? 'GC Name' : col.replace(/_/g,' '));
                 span.style.fontWeight = '600'; span.style.color = '#0f172a';
                 wrap.appendChild(chk); wrap.appendChild(span);
                 printColumnsList.appendChild(wrap);
@@ -3358,7 +3400,7 @@ function syncGcDisplayForProjects() {
               var htr = document.createElement('tr');
               selectedCols.forEach(function(c){
                 var th = document.createElement('th');
-                var label = (function(k){ if (!k) return ''; if (k === 'dhss_project_number') return 'DHSS Project #'; if (k === 'gc_name' || k === 'general_contractor_name') return 'General Contractor Name'; if (k === 'gc_number' || k === 'general_contractor_number') return 'General Contractor Number'; if (k === 'bid_date') return 'Bid Date'; return k.replace(/_/g,' '); })(c);
+                var label = (function(k){ if (!k) return ''; if (k === 'dhss_project_number') return 'Project Number'; if (k === 'gc_name' || k === 'general_contractor_name') return 'GC Name'; if (k === 'gc_number' || k === 'general_contractor_number') return 'GC Number'; if (k === 'bid_date') return 'Bid Date'; return btDisplayLabel(k.replace(/_/g,' ')); })(c);
                 // split header words onto separate lines to reduce column width
                 var parts = String(label).split(/\s+/).filter(function(p){ return p.length>0; });
                 th.innerHTML = parts.join('<br>');
@@ -3511,7 +3553,7 @@ function syncGcDisplayForProjects() {
                   for (var ci=0; ci<selectedCols.length; ci++){ colsHtml += '<col style="width:' + colWidth + '%">'; }
                   var headerHtml = '';
                   for (var hi=0; hi<selectedCols.length; hi++){
-                    var k = selectedCols[hi]; var label = (function(k2){ if (!k2) return ''; if (k2 === 'dhss_project_number') return 'DHSS Project #'; if (k2 === 'gc_name' || k2 === 'general_contractor_name') return 'General Contractor Name'; if (k2 === 'gc_number' || k2 === 'general_contractor_number') return 'General Contractor Number'; if (k2 === 'bid_date') return 'Bid Date'; return k2.replace(/_/g,' '); })(k);
+                    var k = selectedCols[hi]; var label = (function(k2){ if (!k2) return ''; if (k2 === 'dhss_project_number') return 'Project Number'; if (k2 === 'gc_name' || k2 === 'general_contractor_name') return 'GC Name'; if (k2 === 'gc_number' || k2 === 'general_contractor_number') return 'GC Number'; if (k2 === 'bid_date') return 'Bid Date'; return btDisplayLabel(k2.replace(/_/g,' ')); })(k);
                     var parts = String(label).split(/\s+/).filter(function(p){return p.length>0;}); headerHtml += '<th>' + parts.join('<br>') + '</th>';
                   }
                   var rowsHtml = '';
@@ -3653,12 +3695,12 @@ function syncGcDisplayForProjects() {
               var displayLabel = (function(k){
                 if (!k) return '';
                 var map = {
-                  'dhss_project_number': 'DHSS Project #',
-                  'gc_name': 'General Contractor Name',
-                  'general_contractor_name': 'General Contractor Name',
-                  'gc_number': 'General Contractor Number',
-                  'general_contractor_number': 'General Contractor Number',
-                  'general_contractor': 'General Contractor',
+                  'dhss_project_number': 'Project Number',
+                  'gc_name': 'GC Name',
+                  'general_contractor_name': 'GC Name',
+                  'gc_number': 'GC Number',
+                  'general_contractor_number': 'GC Number',
+                  'general_contractor': 'GC',
                   'client_winner': 'Client Winner',
                   'client_win_price': 'Client Win Price',
                   'stabilizer_bid_win_price': 'Stabilizer Bid Win Price',
@@ -3675,16 +3717,16 @@ function syncGcDisplayForProjects() {
                   'project_tons': 'Project Tons',
                   'estimator': 'Estimator',
                   'notes': 'Notes',
-                  'general_contractor_email': 'General Contractor Email',
-                  'general_contractor_address': 'General Contractor Address',
-                  'gc_email': 'General Contractor Email',
-                  'gc_address': 'General Contractor Address',
+                  'general_contractor_email': 'GC Email',
+                  'general_contractor_address': 'GC Address',
+                  'gc_email': 'GC Email',
+                  'gc_address': 'GC Address',
                   'winner': 'Winner',
                   'is_union': 'Is Union',
                   'status': 'Status'
                 };
                 if (map[k]) return map[k];
-                return k.replace(/_/g,' ').replace(/\b\w/g, function(ch){ return ch.toUpperCase(); });
+                return btDisplayLabel(k.replace(/_/g,' ').replace(/\b\w/g, function(ch){ return ch.toUpperCase(); }));
               })(item.name);
               lbl.textContent = displayLabel;
               lbl.style.color = '#0f172a'; lbl.style.fontWeight = '700'; lbl.style.fontSize = '13px';

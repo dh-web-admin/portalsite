@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/bid_gc.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -49,7 +50,7 @@ try {
           }
         }
         $stmt->close();
-        echo json_encode(['success' => true, 'contractors' => $items]);
+        echo json_encode(['success' => true, 'contractors' => bid_gc_rows_out($items)]);
         exit;
       } else {
         // log detailed stmt error for debugging
@@ -64,7 +65,7 @@ try {
           if ($res) {
             while ($row = $res->fetch_assoc()) $items[] = $row;
           }
-          echo json_encode(['success' => true, 'contractors' => $items]);
+          echo json_encode(['success' => true, 'contractors' => bid_gc_rows_out($items)]);
           exit;
         } catch (Throwable $ex) {
           error_log('get_general_contractors fallback: ' . $ex->getMessage());
@@ -83,7 +84,7 @@ try {
     // log fallback query error
     error_log('get_general_contractors query: ' . ($conn->error ?? ''));
   }
-  echo json_encode(['success' => true, 'contractors' => $items]);
+  echo json_encode(['success' => true, 'contractors' => bid_gc_rows_out($items)]);
 } catch (Throwable $ex) {
   error_log('get_general_contractors exception: ' . $ex->getMessage());
   http_response_code(500);
