@@ -64,3 +64,19 @@ require_once __DIR__ . '/icons.php';        // portal_icon()
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/page.php';   // function definitions only; emits nothing
+require_once __DIR__ . '/theme.php';  // Original / Laminar
+
+/*
+ * Laminar page versions. When this request is a page's view.php and that page
+ * has a laminar/view.php the person should see (their theme, the release
+ * switch, no ?view=classic), serve that instead and stop. Done here, at file
+ * scope, so the Laminar view sees $conn like any page. See src/theme.php.
+ */
+if (isset($conn) && $conn instanceof mysqli) {
+    $__laminarView = theme_laminar_page_for_request($conn);
+    if ($__laminarView !== null) {
+        require $__laminarView;
+        exit;
+    }
+    unset($__laminarView);
+}

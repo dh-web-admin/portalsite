@@ -21,17 +21,6 @@
 }
 
 /*----------------------------------*
- * Laminar view: soft gray background so the white page list, search box and
- * notification panel stand out. Set on the scrolling area so it fills the screen.
- *---------------------------------*/
-.content-area.dash-view-laminar {
-  background-color: #eef0f7 !important;
-  /* The dashboard sets its own top spacing; on narrower screens the page
-     layout adds 30px more, which would leave a gap above the search box */
-  padding-top: 0 !important;
-}
-
-/*----------------------------------*
  * Original view: the earlier dashboard, three tiles per row on the wallpaper,
  * looking as it did before Laminar.
  *---------------------------------*/

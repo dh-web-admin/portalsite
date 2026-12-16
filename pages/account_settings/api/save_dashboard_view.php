@@ -1,9 +1,10 @@
 <?php
 /**
- * Saves which dashboard the signed-in person sees (Laminar or Original).
+ * Saves the signed-in person's theme (Laminar or Original). The file and the
+ * dashboard_view field keep their old names; see src/theme.php.
  */
 require_once __DIR__ . '/../../../src/bootstrap.php';
-require_once PORTAL_ROOT . '/src/dashboard_view.php';
+require_once PORTAL_ROOT . '/src/theme.php';
 
 header('Content-Type: application/json');
 
@@ -22,7 +23,7 @@ if ($user === null) {
 
 $view = (string)($_POST['dashboard_view'] ?? '');
 try {
-    if (!dashboard_view_save(db(), (int)$user['id'], $view)) {
+    if (!theme_save(db(), (int)$user['id'], $view)) {
         http_response_code(400);
         echo json_encode(['success' => false, 'error' => 'Unknown dashboard view']);
         exit;

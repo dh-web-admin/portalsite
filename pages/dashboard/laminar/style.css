@@ -1,0 +1,32 @@
+/* Dashboard, Laminar version. The tiles and notification panel are styled in
+   assets/css/dashboard.css, which is loaded on every page. */
+
+/* Shown after opening a page the user has no access to */
+.access-denied {
+  max-width: 1220px;
+  margin: 20px auto 0;
+  padding: 12px 16px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+/* Both views: let the page background show through the layout wrappers */
+.admin-container,
+.admin-layout,
+.main-content {
+  background-color: transparent !important;
+}
+
+/*----------------------------------*
+ * Laminar view: soft gray background so the white page list, search box and
+ * notification panel stand out. Set on the scrolling area so it fills the screen.
+ *---------------------------------*/
+.content-area.dash-view-laminar {
+  background-color: #eef0f7 !important;
+  /* The dashboard sets its own top spacing; on narrower screens the page
+     layout adds 30px more, which would leave a gap above the search box */
+  padding-top: 0 !important;
+}

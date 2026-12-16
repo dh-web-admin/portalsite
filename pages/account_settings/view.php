@@ -89,9 +89,9 @@ if (!$initials) {
 
 $hasPhoto = !empty($profileImage);
 
-// Which dashboard this person sees (Laminar or Original).
-require_once PORTAL_ROOT . '/src/dashboard_view.php';
-$dashboardView = dashboard_view_current(db());
+// Which theme this person uses (Laminar or Original).
+require_once PORTAL_ROOT . '/src/theme.php';
+$dashboardView = theme_current(db());
 
 // style.css is auto-linked and cache-busted by portal_start() from this
 // page's own directory; no need for a hand-rolled filemtime version here.
@@ -228,7 +228,7 @@ portal_start(__DIR__, [
                                         'laminar'  => 'A searchable page list with live notifications.',
                                     ];
                                     ?>
-                                    <?php foreach (DASHBOARD_VIEWS as $value => $label): ?>
+                                    <?php foreach (THEMES as $value => $label): ?>
                                     <label class="ac-view-option">
                                         <input type="radio" name="dashboard_view" value="<?= htmlspecialchars($value, ENT_QUOTES, 'UTF-8') ?>" data-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"<?= $dashboardView === $value ? ' checked' : '' ?>>
                                         <span class="ac-view-card">
