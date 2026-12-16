@@ -29,7 +29,7 @@ $stmt->close();
 
 $requesterName = $requester['name'] ?? $requesterEmail;
 
-// Build grant link (admin/dev will click this)
+// Link to the request checklist (a developer adds them on GitHub and Railway by hand)
 $params = http_build_query([
     'requester_email' => $requesterEmail,
     'requester_name' => $requesterName,
@@ -54,7 +54,7 @@ if ($dstmt) {
 $subject = 'Access request: ' . htmlspecialchars($requesterName);
 $body = "<p><strong>" . htmlspecialchars($requesterName) . "</strong> (" . htmlspecialchars($requesterEmail) . ") has requested access to the GitHub repository and Railway deployment.</p>";
 $body .= "<p>GitHub username: " . htmlspecialchars($github) . "<br>Railway email: " . htmlspecialchars($railway) . "</p>";
-$body .= "<p><a href=\"" . htmlspecialchars($grantUrl) . "\" style=\"display:inline-block;padding:10px 16px;background:#1d4ed8;color:#fff;border-radius:6px;text-decoration:none;\">Grant access</a></p>";
+$body .= "<p><a href=\"" . htmlspecialchars($grantUrl) . "\" style=\"display:inline-block;padding:10px 16px;background:#1d4ed8;color:#fff;border-radius:6px;text-decoration:none;\">Review request</a></p>";
 // Prefer existing mail helpers (Mailjet/PHPMailer) if available
 require_once __DIR__ . '/../../src/mail.php';
 
