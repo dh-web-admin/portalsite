@@ -174,6 +174,43 @@ foreach ($bidColumns as $c) {
   if (!in_array($c, $allTableColumns, true)) $allTableColumns[] = $c;
 }
 
+/** The SELECT api/get_general_contractors.php uses; keep the two in step. */
+function bt_gc_api_select(): string
+{
+  return 'SELECT id, dhss_project_number, general_contractor, general_contractor_name, general_contractor_number, general_contractor_email, general_contractor_address, client_win_price, is_union, winner, created_at FROM general_contractor';
+}
+
+// All contractors, loaded once (two small queries) instead of one query per
+// bid. $allGcRows drives the rows rendered below; $gcCacheSeed hands the
+// script exactly what api/get_general_contractors.php would return for each
+// bid's project, so it doesn't request every visible project again on load.
+$allGcRows = [];
+$gcCacheSeed = [];
+if ($bidTableExists && !empty($gcBlock)) {
+  try {
+    $res = $conn->query("SELECT * FROM general_contractor ORDER BY IFNULL(winner,0) DESC, id ASC");
+    if ($res) $allGcRows = $res->fetch_all(MYSQLI_ASSOC);
+
+    $byExactKey = [];
+    $stmt = $conn->prepare(bt_gc_api_select() . ' ORDER BY general_contractor ASC, id ASC');
+    $stmt->execute();
+    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $g) {
+      if ($g['dhss_project_number'] === null) continue;
+      // Matches the API's `dhss_project_number = ?`: case-insensitive, trailing spaces ignored.
+      $byExactKey[strtolower(rtrim((string)$g['dhss_project_number']))][] = $g;
+    }
+    $stmt->close();
+    foreach ($bidRows as $br) {
+      $pk = trim((string)($br['dhss_project_number'] ?? ''));
+      if ($pk === '' || isset($gcCacheSeed[$pk])) continue;
+      $gcCacheSeed[$pk] = ['success' => true, 'contractors' => $byExactKey[strtolower($pk)] ?? []];
+    }
+  } catch (Throwable $e) {
+    error_log('bid tracking contractors: ' . $e->getMessage());
+    $gcCacheSeed = []; // the script falls back to requesting them
+  }
+}
+
 portal_start(__DIR__, [
     'title' => 'Bid tracking',
     // dashboard.css is auto-linked globally and style.css/script.js are
@@ -184,6 +221,7 @@ portal_start(__DIR__, [
         'allTableColumns'     => $allTableColumns,
         'gcColumns'           => array_values($gcBlock),
         'canEditBidTracking'  => !empty($canEditBidTracking),
+        'gcCache'             => (object)$gcCacheSeed,
     ],
 ]);
 ?>
@@ -276,59 +314,6 @@ portal_start(__DIR__, [
                     }
                   } catch (Throwable $e) { /* ignore lookup failures */ }
                 }
-                // Also prefetch contractors grouped by project so we can render contractor details under each bid row
-                $gcByProject = [];
-                $projKeys = [];
-                foreach ($bidRows as $br) {
-                  $pk = isset($br['dhss_project_number']) ? trim((string)$br['dhss_project_number']) : '';
-                  if ($pk !== '') {
-                    $projKeys[] = $pk;
-                    $pkTrim = ltrim($pk, '0');
-                    if ($pkTrim === '') $pkTrim = '0';
-                    $projKeys[] = $pkTrim;
-                  }
-                }
-                $projKeys = array_values(array_unique($projKeys));
-                if (!empty($projKeys)) {
-                  // Build a safe IN list
-                  $inList = implode(',', array_map(function($v){ return "'".addslashes($v)."'"; }, $projKeys));
-                  try {
-                    // Fetch all columns from general_contractor table (including dynamic columns like client_win_price, is_union, etc.)
-                    // Normalize dhss_project_number to avoid whitespace mismatches
-                    $gres2 = $conn->query("SELECT * FROM general_contractor WHERE TRIM(dhss_project_number) IN (" . $inList . ") OR TRIM(LEADING '0' FROM dhss_project_number) IN (" . $inList . ") ORDER BY IFNULL(winner,0) DESC, id ASC");
-                    if ($gres2) {
-                      // keep per-project seen set to dedupe contractors by id or normalized name+number
-                      $seenPerProject = [];
-                      while ($g = $gres2->fetch_assoc()) {
-                        $key = isset($g['dhss_project_number']) ? trim((string)$g['dhss_project_number']) : '';
-                        if ($key === '') continue;
-                        $keyTrim = ltrim($key, '0');
-                        if ($keyTrim === '') $keyTrim = '0';
-                        if (!isset($gcByProject[$key])) $gcByProject[$key] = [];
-                        if (!isset($gcByProject[$keyTrim])) $gcByProject[$keyTrim] = [];
-                        if (!isset($seenPerProject[$key])) $seenPerProject[$key] = [];
-                        if (!isset($seenPerProject[$keyTrim])) $seenPerProject[$keyTrim] = [];
-
-                        // create a dedupe key: prefer id when present, otherwise normalized name|number
-                        $duKey = '';
-                        if (!empty($g['id'])) {
-                          $duKey = 'id:' . (string)$g['id'];
-                        } else {
-                          $nm = strtolower(trim((string)($g['general_contractor_name'] ?? $g['general_contractor'] ?? '')));
-                          $nn = strtolower(trim((string)($g['general_contractor_number'] ?? '')));
-                          $duKey = 'nm:' . $nm . '|num:' . $nn;
-                        }
-                        if (in_array($duKey, $seenPerProject[$key], true)) continue;
-                        $seenPerProject[$key][] = $duKey;
-                        $gcByProject[$key][] = $g;
-                        if (!in_array($duKey, $seenPerProject[$keyTrim], true)) {
-                          $seenPerProject[$keyTrim][] = $duKey;
-                          $gcByProject[$keyTrim][] = $g;
-                        }
-                      }
-                    }
-                  } catch (Throwable $e) { /* ignore */ }
-                }
                 // Decide which column should show GC info (prefer explicit general_contractor column or gc_name)
                 $gcDisplayCol = null;
                 foreach ($bidColumns as $c) {
@@ -339,33 +324,41 @@ portal_start(__DIR__, [
               ?>
               <?php
                 if (!function_exists('fetch_gcs_for_project')) {
+                  /**
+                   * Contractors for a bid's project, from the rows loaded once above.
+                   * Matches what the old per-bid query returned:
+                   *   TRIM(d) = k OR TRIM(LEADING '0' FROM d) = k OR d = k
+                   *   OR CAST(d AS UNSIGNED) = k   (when k is all digits)
+                   * compared case-insensitively with trailing spaces ignored, winner
+                   * first then by id, de-duplicated by id.
+                   */
                   function fetch_gcs_for_project($conn, $projKey) {
+                    global $allGcRows;
+                    static $index = null;
+                    if ($index === null) {
+                      $index = [];
+                      $norm = fn($s) => strtolower(rtrim($s, ' '));
+                      foreach ($allGcRows as $i => $g) {
+                        $d = null;
+                        foreach ($g as $col => $v) { if (strtolower($col) === 'dhss_project_number') { $d = $v; break; } }
+                        if ($d === null) continue;
+                        $d = (string)$d;
+                        $index[] = [$i, [$norm(trim($d, ' ')), $norm(ltrim($d, '0')), $norm($d)],
+                                    preg_match('/^\s*\+?(\d+)/', $d, $m) ? (int)$m[1] : 0];
+                      }
+                    }
                     $projKey = trim((string)$projKey);
                     if ($projKey === '') return [];
-                    $projKeyEsc = $conn->real_escape_string($projKey);
-                    $projKeyNum = ctype_digit($projKey) ? (int)$projKey : null;
-                    $sql = "SELECT * FROM general_contractor WHERE TRIM(dhss_project_number) = '" . $projKeyEsc . "' OR TRIM(LEADING '0' FROM dhss_project_number) = '" . $projKeyEsc . "' OR dhss_project_number = '" . $projKeyEsc . "'";
-                    if ($projKeyNum !== null) {
-                      $sql .= " OR CAST(dhss_project_number AS UNSIGNED) = " . $projKeyNum;
-                    }
-                    $sql .= " ORDER BY IFNULL(winner,0) DESC, id ASC";
-
-                    $res = $conn->query($sql);
-                    if (!$res) return [];
-
+                    $k = strtolower(rtrim($projKey, ' '));
+                    $num = ctype_digit($projKey) ? (int)$projKey : null;
                     $list = [];
                     $seen = [];
-                    while ($g = $res->fetch_assoc()) {
-                      $duKey = '';
-                      if (!empty($g['id'])) {
-                        $duKey = 'id:' . (string)$g['id'];
-                      } else {
-                        $nm = strtolower(trim((string)($g['general_contractor_name'] ?? $g['general_contractor'] ?? '')));
-                        $nn = strtolower(trim((string)($g['general_contractor_number'] ?? '')));
-                        $duKey = 'nm:' . $nm . '|num:' . $nn;
-                      }
-                      if (in_array($duKey, $seen, true)) continue;
-                      $seen[] = $duKey;
+                    foreach ($index as [$i, $keys, $asNumber]) {
+                      if (!in_array($k, $keys, true) && !($num !== null && $asNumber === $num)) continue;
+                      $g = $allGcRows[$i];
+                      $duKey = !empty($g['id']) ? 'id:' . $g['id'] : 'row:' . $i;
+                      if (isset($seen[$duKey])) continue;
+                      $seen[$duKey] = true;
                       $list[] = $g;
                     }
                     return $list;
@@ -465,14 +458,7 @@ portal_start(__DIR__, [
                       <?php
                         // Determine project key and contractors for this bid
                         $projKey = isset($r['dhss_project_number']) ? trim((string)$r['dhss_project_number']) : '';
-                        $projKeyTrim = ltrim($projKey, '0');
-                        if ($projKeyTrim === '') $projKeyTrim = '0';
-                        $gcs = [];
-                        if ($projKey !== '' && isset($gcByProject[$projKey])) $gcs = $gcByProject[$projKey];
-                        else if ($projKeyTrim !== '' && isset($gcByProject[$projKeyTrim])) $gcs = $gcByProject[$projKeyTrim];
-                        if (empty($gcs)) {
-                          $gcs = fetch_gcs_for_project($conn, $projKey);
-                        }
+                        $gcs = fetch_gcs_for_project($conn, $projKey);
                         // pick the primary contractor per rules: winner if present, otherwise the first-added contractor (if any)
                         $primaryGc = null;
                         if (!empty($gcs)) {
@@ -604,14 +590,7 @@ portal_start(__DIR__, [
                       <?php
                         // Render a contractor details row directly beneath the bid row.
                         $projKey = isset($r['dhss_project_number']) ? trim((string)$r['dhss_project_number']) : '';
-                        $projKeyTrim = ltrim($projKey, '0');
-                        if ($projKeyTrim === '') $projKeyTrim = '0';
-                        $gcs = [];
-                        if ($projKey !== '' && isset($gcByProject[$projKey])) $gcs = $gcByProject[$projKey];
-                        else if ($projKeyTrim !== '' && isset($gcByProject[$projKeyTrim])) $gcs = $gcByProject[$projKeyTrim];
-                        if (empty($gcs)) {
-                          $gcs = fetch_gcs_for_project($conn, $projKey);
-                        }
+                        $gcs = fetch_gcs_for_project($conn, $projKey);
                         // Fallback: if no contractors found via project lookup, attempt to build details from the bid row itself
                         if (empty($gcs)) {
                           $fallback = [];

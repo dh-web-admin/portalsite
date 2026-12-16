@@ -331,6 +331,9 @@ var PAGE_DATA = (function(){
       function applyDollarPrefixToTableCells() {
         try {
           moneyCols.forEach(function(col){
+            // Contractor cells are redrawn from contractor data without a $
+            // (syncGcDisplayForProjects), so Client Win Price never kept one.
+            if (col === 'client_win_price') return;
             var tds = Array.from(document.querySelectorAll('#bidsTable td[data-col="' + col + '"]'));
             tds.forEach(function(td){
               try {
@@ -1836,7 +1839,10 @@ var PAGE_DATA = (function(){
           var totalPages = 1;
           var refreshMultiSelectById = function(){};
           var searchRefreshTimer = null;
-          var gcProjectCache = {};
+          // Contractors per project, as api/get_general_contractors.php returns them.
+          // The page provides them up front, so loading the table needs no requests;
+          // a project is fetched again only after its entry is cleared (after edits).
+          var gcProjectCache = (typeof PAGE_DATA !== 'undefined' && PAGE_DATA.gcCache && typeof PAGE_DATA.gcCache === 'object') ? PAGE_DATA.gcCache : {};
           var gcProjectInFlight = {};
 
           // Build last 5 years dropdown (auto updates each year)
