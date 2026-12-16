@@ -108,7 +108,7 @@ portal_start(__DIR__, [
 ]);
 ?>
 				<div class="panel-wrapper">
-					<div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left" style="text-align:left;">
+					<div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left parts-box">
 						<a id="backBtn" href="../view.php" class="equipment-back-btn"><span>Back ← </span></a>
 					</div>
 				</div>
@@ -163,7 +163,7 @@ portal_start(__DIR__, [
 							<table class="makes-table">
 								<thead>
 									<tr class="makes-table-header">
-										<th class="makes-table-cell make-col" style="text-align:left;">Make</th>
+										<th class="makes-table-cell make-col parts-box">Make</th>
 										<th class="makes-table-cell part-col">Part Number</th>
 									</tr>
 								</thead>
@@ -207,13 +207,13 @@ portal_start(__DIR__, [
 			<input type="hidden" id="partEditMode" value="0" />
 			<input type="hidden" id="originalPartName" value="" />
 			<div style="display:flex;gap:12px;flex-wrap:wrap;">
-				<div style="flex:1;min-width:220px;">
-					<label style="display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:6px;">Part Name *</label>
-					<input type="text" id="partNumber" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+				<div class="parts-box-2">
+					<label class="parts-label-2">Part Name *</label>
+					<input type="text" id="partNumber" required class="parts-field-2" />
 				</div>
-				<div style="flex:1;min-width:220px;">
-					<label style="display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:6px;">NSN Number</label>
-					<input type="text" id="partNsn" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+				<div class="parts-box-2">
+					<label class="parts-label-2">NSN Number</label>
+					<input type="text" id="partNsn" class="parts-field-2" />
 				</div>
 			</div>
 			
@@ -224,22 +224,22 @@ portal_start(__DIR__, [
 						<button type="button" class="remove-make-btn" aria-label="Remove make" style="background:transparent;color:#ef4444;border:none;padding:0;font-size:16px;cursor:pointer;line-height:1;">&times;</button>
 					</div>
 					<div style="display:flex;gap:10px;">
-						<div style="flex:1;">
-							<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Make *</label>
-							<input type="text" class="make-input" required style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+						<div class="parts-box-3">
+							<label class="parts-label">Make *</label>
+							<input type="text" class="make-input parts-field" required />
 						</div>
-						<div style="flex:1;">
-							<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Part Number for this Make *</label>
-							<input type="text" class="make-part-number" required style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+						<div class="parts-box-3">
+							<label class="parts-label">Part Number for this Make *</label>
+							<input type="text" class="make-part-number parts-field" required />
 						</div>
 					</div>
-					<div style="margin-top:10px;">
-						<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Other Numbers</label>
-						<input type="text" class="make-other-numbers" placeholder="12345, 45657, 76876876" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+					<div class="parts-box-4">
+						<label class="parts-label">Other Numbers</label>
+						<input type="text" class="make-other-numbers parts-field" placeholder="12345, 45657, 76876876" />
 					</div>
-					<div style="margin-top:10px;">
-						<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Lnk</label>
-						<input type="text" class="make-lnk" placeholder="https://..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+					<div class="parts-box-4">
+						<label class="parts-label">Lnk</label>
+						<input type="text" class="make-lnk parts-field" placeholder="https://..." />
 					</div>
 					<div style="margin-top:10px;padding-top:10px;border-top:1px solid #cbd5e1;">
 						<div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:8px;" class="supplier-details-toggle">
@@ -249,39 +249,39 @@ portal_start(__DIR__, [
 						<div style="display:none;" class="supplier-details-content">
 							<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Supplier</label>
-									<input type="text" class="make-supplier" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Supplier</label>
+									<input type="text" class="make-supplier parts-field" />
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Price</label>
+									<label class="parts-label">Price</label>
 									<div style="display:flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:6px;padding:4px 8px;background:#fff;">
 										<span style="color:#374151;font-weight:700;margin-right:4px;flex:0 0 auto;">$</span>
 										<input type="text" class="make-supplier-price" placeholder="0.00" style="border:0;padding:6px 0;margin:0;background:transparent;flex:1 1 auto;font-size:14px;" />
 									</div>
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Name</label>
-									<input type="text" class="make-supplier-name" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Name</label>
+									<input type="text" class="make-supplier-name parts-field" />
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Number</label>
-									<input type="text" class="make-supplier-number" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Number</label>
+									<input type="text" class="make-supplier-number parts-field" />
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Email</label>
-									<input type="text" class="make-supplier-email" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Email</label>
+									<input type="text" class="make-supplier-email parts-field" />
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Address</label>
-									<input type="text" class="make-supplier-address" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Address</label>
+									<input type="text" class="make-supplier-address parts-field" />
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Supplier Part Number</label>
-									<input type="text" class="make-supplier-part-number" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Supplier Part Number</label>
+									<input type="text" class="make-supplier-part-number parts-field" />
 								</div>
 								<div>
-									<label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Lnk</label>
-									<input type="text" class="make-supplier-lnk" placeholder="https://..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+									<label class="parts-label">Lnk</label>
+									<input type="text" class="make-supplier-lnk parts-field" placeholder="https://..." />
 								</div>
 							</div>
 						</div>
@@ -293,7 +293,7 @@ portal_start(__DIR__, [
 				<button type="button" id="addAnotherMakeBtn" style="padding:8px 16px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;color:#374151;font-weight:600;cursor:pointer;font-size:13px;transition:background 0.2s ease;">+ Add Another Make</button>
 			</div>
 			<div>
-				<label for="partNotes" style="display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:6px;">Notes</label>
+				<label for="partNotes" class="parts-label-2">Notes</label>
 				<textarea id="partNotes" rows="3" placeholder="Add optional notes" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;resize:vertical;"></textarea>
 			</div>
 			

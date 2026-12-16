@@ -705,3 +705,48 @@ a.equipment-ribbon__item:active {
     flex-direction: column;
   }
 }
+
+/* Shared styles that were repeated inline in view.php */
+.equip-text {
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.equip-box {
+  padding-top: 8px;
+}
+
+.equip-box-2 {
+  height: 28px;
+  vertical-align: middle;
+}
+
+.equip-box-3 {
+  grid-column: 1/-1;
+  margin: 18px 0 8px 0;
+  border: 0;
+  border-top: 1.5px solid #e5e7eb;
+  background: none;
+}
+
+.equip-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  grid-column: 1/-1;
+  margin-bottom: 8px;
+}
+
+.equip-btn {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -244,7 +244,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                 'red' => 'redengine.svg'
                             ];
                             if ($val !== '' && isset($svgMap[$val])) {
-                                echo '<img src="../assets/images/' . htmlspecialchars($svgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' engine" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/' . htmlspecialchars($svgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' engine" class="equipment-box" />';
                             } else {
                                 echo '<span class="equipment-pill equipment-pill--neutral">__</span>';
                             }
@@ -258,7 +258,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                             $filterVal = trim((string)($equipment['air_filters'] ?? ''));
                             if ($filterVal === '') {
                                 echo '<div class="equipment-filter-placeholder" data-equipment-id="' . $equipmentId . '">';
-                                echo '<img src="../assets/images/nofilter.svg" alt="__" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/nofilter.svg" alt="__" class="equipment-box" />';
                                 echo '<button class="equipment-add-filter-btn" onclick="window.location.href=\'airfilters.php?id=' . $equipmentId . '\'" style="display:none;">Add Filter</button>';
                                 echo '</div>';
                             } else {
@@ -269,7 +269,7 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                     'red' => 'redfilter.svg'
                                 ];
                                 if (isset($filterSvgMap[$fv])) {
-                                    echo '<img src="../assets/images/' . htmlspecialchars($filterSvgMap[$fv]) . '" alt="' . htmlspecialchars($filterVal) . '" style="height:28px;vertical-align:middle;" />';
+                                    echo '<img src="../assets/images/' . htmlspecialchars($filterSvgMap[$fv]) . '" alt="' . htmlspecialchars($filterVal) . '" class="equipment-box" />';
                                 } else {
                                     echo htmlspecialchars($filterVal);
                                 }
@@ -288,10 +288,10 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                 'red' => 'redoil.svg'
                             ];
                             if ($val !== '' && isset($oilSvgMap[$val])) {
-                                echo '<img src="../assets/images/' . htmlspecialchars($oilSvgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' oil" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/' . htmlspecialchars($oilSvgMap[$val]) . '" alt="' . htmlspecialchars($val) . ' oil" class="equipment-box" />';
                             } else {
                                 echo '<div class="equipment-oil-placeholder" data-equipment-id="' . $equipmentId . '">';
-                                echo '<img src="../assets/images/nooil.svg" alt="__" style="height:28px;vertical-align:middle;" />';
+                                echo '<img src="../assets/images/nooil.svg" alt="__" class="equipment-box" />';
                                 echo '<button class="equipment-add-oil-btn" onclick="window.location.href=\'oil_status.php?id=' . $equipmentId . '\'" style="display:none;">Add Oil</button>';
                                 echo '</div>';
                             }
@@ -349,9 +349,9 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                                 <!-- JS will populate with user names -->
                                             </datalist>
                                         </div>
-                                        <div class="equipment-form__field" style="grid-column: span 2;">
+                                        <div class="equipment-form__field equipment-box-2">
                                             <label for="issue_reported_issues">Reported Issues</label>
-                                            <textarea id="issue_reported_issues" name="reported_issues" rows="3" style="width:100%;resize:vertical;" required></textarea>
+                                            <textarea id="issue_reported_issues" name="reported_issues" rows="3" class="equipment-field" required></textarea>
                                         </div>
                                         <div class="equipment-form__field">
                                             <label for="issue_equipment_location">Equipment Location</label>
@@ -410,11 +410,11 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                             </select>
                                         </div>
 
-                                        <div class="equipment-form__field" style="grid-column: span 3;">
+                                        <div class="equipment-form__field equipment-box-3">
                                             <label for="edit_reported_issues">Reported Issues</label>
-                                            <textarea id="edit_reported_issues" name="reported_issues" rows="3" style="width:100%;resize:vertical;" required readonly></textarea>
+                                            <textarea id="edit_reported_issues" name="reported_issues" rows="3" class="equipment-field" required readonly></textarea>
                                         </div>
-                                        <div class="equipment-form__field" style="grid-column: span 3;">
+                                        <div class="equipment-form__field equipment-box-3">
                                             <label for="edit_equipment_location">Equipment Location</label>
                                             <input id="edit_equipment_location" name="equipment_location" type="text" required readonly />
                                         </div>
@@ -437,9 +437,9 @@ $isRedStatus = ($equipment['operating_condition'] ?? '') === 'red' || ($equipmen
                                             <label for="edit_equipment_hours">Equipment Hours</label>
                                             <input id="edit_equipment_hours" name="equipment_hours_at_repair" type="number" step="1" min="0" />
                                         </div>
-                                        <div class="equipment-form__field" style="grid-column: span 2;">
+                                        <div class="equipment-form__field equipment-box-2">
                                             <label for="edit_mechanic_diagnosis">Mechanic Diagnosis</label>
-                                            <textarea id="edit_mechanic_diagnosis" name="mechanic_diagnosis" rows="2" style="width:100%;resize:vertical;"></textarea>
+                                            <textarea id="edit_mechanic_diagnosis" name="mechanic_diagnosis" rows="2" class="equipment-field"></textarea>
                                         </div>
                                         <div class="equipment-form__field">
                                             <label for="edit_repair_mechanic">Repair Mechanic</label>

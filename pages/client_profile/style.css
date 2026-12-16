@@ -56,3 +56,177 @@
 		#clientToast.warn { background: #fef3c7; color: #92400e; border-color: rgba(146,64,14,0.12); }
 		#clientToast .msg { flex: 1; font-weight: 700; }
 		#clientToast .close { background: transparent; border: 0; color: rgba(15,23,42,0.7); cursor: pointer; font-weight: 700; padding: 6px; border-radius: 6px; }
+
+/* Shared styles that were repeated inline in view.php */
+.cp-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.cp-field {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.cp-box {
+  margin-bottom: 16px;
+}
+
+.cp-label-2 {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.cp-note {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.cp-cell {
+  padding: 12px 14px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cp-cell-2 {
+  padding: 12px 14px;
+  color: #0f172a;
+}
+
+.cp-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cp-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.cp-field-2 {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  resize: vertical;
+  min-height: 100px;
+}
+
+.cp-box-2 {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 2px solid #e2e8f0;
+}
+
+.cp-title-2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 16px 0;
+}
+
+.cp-field-3 {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+}
+
+.cp-note-2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.cp-title-3 {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.cp-btn {
+  padding: 8px 14px;
+  background: #fff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cp-btn-2 {
+  padding: 8px 14px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cp-box-3 {
+  background: #e2e8f0;
+  width: 1px;
+  height: 100%;
+}
+
+.cp-grid-2 {
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 24px;
+}
+
+.cp-box-4 {
+  display: contents;
+}
+
+.cp-grid-3 {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+}
+
+.cp-box-5 {
+  margin-top: 16px;
+}
+
+.cp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cp-btn-3 {
+  align-self: flex-start;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}

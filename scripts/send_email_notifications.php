@@ -6,6 +6,8 @@ if (PHP_SAPI !== 'cli') {
 }
 
 // scripts/send_email_notifications.php
+// In use: a Railway cron job runs this to send the daily update emails.
+// Nothing in the portal calls it, so don't remove it as unused.
 
 require_once __DIR__ . '/../config/config.php'; // $conn (mysqli)
 

@@ -122,3 +122,62 @@
     min-width: 400px;
     max-width: 96vw;
 }
+
+/* Shared styles that were repeated inline in all_filters.php */
+.all-filters-label {
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.all-filters-field {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 15px;
+}
+
+.all-filters-box {
+  margin-bottom: 12px;
+}
+
+.all-filters-box-2 {
+  margin-bottom: 18px;
+}
+
+.all-filters-row {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
+.all-filters-btn {
+  background: #e5e7eb;
+  color: #374151;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.all-filters-btn-2 {
+  background: #43b77a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.all-filters-box-3 {
+  margin-right: 7px;
+  vertical-align: middle;
+}

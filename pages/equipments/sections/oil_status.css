@@ -88,3 +88,131 @@
 				margin:20px 0;
 				box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 18px rgba(2,6,23,0.03);
 			}
+
+/* Shared styles that were repeated inline in oil_status.php */
+.oil-status-field {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+  min-width: 140px;
+}
+
+.oil-status-field-2 {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+  min-width: 120px;
+}
+
+.oil-status-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.oil-status-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b5563;
+  margin-bottom: 4px;
+}
+
+.oil-status-box {
+  flex: 1 1 200px;
+}
+
+.oil-status-box-2 {
+  text-align: left;
+}
+
+.oil-status-dialog {
+  background: #fff;
+  padding: 18px;
+  border-radius: 10px;
+  min-width: 520px;
+  max-width: 95%;
+  box-shadow: 0 16px 48px rgba(2,6,23,0.3);
+}
+
+.oil-status-title {
+  margin: 0 0 8px 0;
+}
+
+.oil-status-row-2 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.oil-status-field-3 {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.oil-status-row-3 {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.oil-status-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.oil-status-cell {
+  color: #64748b;
+}
+
+.oil-status-row-4 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.oil-status-field-4 {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+}
+
+.oil-status-field-5 {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+  min-width: 220px;
+}
+
+.oil-status-field-6 {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+  min-width: 160px;
+}
+
+.oil-status-row-5 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.oil-status-btn-2 {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.oil-status-field-7 {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+}

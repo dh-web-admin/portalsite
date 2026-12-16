@@ -213,42 +213,42 @@ portal_start(__DIR__, [
                         </div>
                         <div id="selectedInfo" class="selected-info outside-info" aria-live="polite"></div>
                         <div id="addFilterModal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1200;">
-                            <div style="background:#fff;padding:18px;border-radius:10px;min-width:520px;max-width:95%;box-shadow:0 16px 48px rgba(2,6,23,0.3);">
-                                <h3 style="margin:0 0 8px 0;">Add Filter</h3>
-                                <div style="display:flex;flex-direction:column;gap:8px;">
-                                    <input list="existingFiltersList" id="filterNameInput" name="filter_name" placeholder="Filter name" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;">
+                            <div class="airfilters-dialog">
+                                <h3 class="airfilters-title">Add Filter</h3>
+                                <div class="airfilters-row-2">
+                                    <input list="existingFiltersList" id="filterNameInput" name="filter_name" placeholder="Filter name" class="airfilters-field-3">
                                     <datalist id="existingFiltersList"></datalist>
-                                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                        <input id="makeInput1" name="make_1" placeholder="Make-1" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="partNumberInput1" name="part_number_1" placeholder="Part Number -1" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="makeInput2" name="make_2" placeholder="Make-2" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="partNumberInput2" name="part_number_2" placeholder="Part Number -2" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="filterLifeInput" name="filter_life" placeholder="Filter Life (hours)" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
+                                    <div class="airfilters-row-3">
+                                        <input id="makeInput1" name="make_1" placeholder="Make-1" class="airfilters-field">
+                                        <input id="partNumberInput1" name="part_number_1" placeholder="Part Number -1" class="airfilters-field">
+                                        <input id="makeInput2" name="make_2" placeholder="Make-2" class="airfilters-field">
+                                        <input id="partNumberInput2" name="part_number_2" placeholder="Part Number -2" class="airfilters-field">
+                                        <input id="filterLifeInput" name="filter_life" placeholder="Filter Life (hours)" class="airfilters-field">
                                     </div>
-                                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+                                    <div class="airfilters-row-4">
                                         <button id="submitAddFilter" type="button" class="btn" style="padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;border:none;">Save</button>
-                                        <button id="cancelAddFilter" type="button" class="btn btn-ghost" style="padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;">Cancel</button>
+                                        <button id="cancelAddFilter" type="button" class="btn btn-ghost airfilters-btn">Cancel</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div id="editFilterModal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1200;">
-                            <div style="background:#fff;padding:18px;border-radius:10px;min-width:520px;max-width:95%;box-shadow:0 16px 48px rgba(2,6,23,0.3);">
-                                <h3 style="margin:0 0 8px 0;">Edit Filter</h3>
+                            <div class="airfilters-dialog">
+                                <h3 class="airfilters-title">Edit Filter</h3>
                                 <input type="hidden" id="editFilterId">
-                                <div style="display:flex;flex-direction:column;gap:8px;">
-                                    <input id="editFilterName" placeholder="Filter name" list="existingFiltersList" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;">
-                                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                        <input id="editMake1" placeholder="Make-1" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="editPartNumber1" placeholder="Part Number -1" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="editMake2" placeholder="Make-2" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="editPartNumber2" placeholder="Part Number -2" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
-                                        <input id="editFilterLife" placeholder="Filter Life (hours)" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
+                                <div class="airfilters-row-2">
+                                    <input id="editFilterName" placeholder="Filter name" list="existingFiltersList" class="airfilters-field-3">
+                                        <div class="airfilters-row-3">
+                                        <input id="editMake1" placeholder="Make-1" class="airfilters-field">
+                                        <input id="editPartNumber1" placeholder="Part Number -1" class="airfilters-field">
+                                        <input id="editMake2" placeholder="Make-2" class="airfilters-field">
+                                        <input id="editPartNumber2" placeholder="Part Number -2" class="airfilters-field">
+                                        <input id="editFilterLife" placeholder="Filter Life (hours)" class="airfilters-field">
                                     </div>
-                                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+                                    <div class="airfilters-row-4">
                                         <button id="submitEditFilter" type="button" class="btn" style="padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;border:none;">Save</button>
                                         <button id="deleteFilterBtn" type="button" class="parts-delete-btn" style="background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:8px;">Delete</button>
-                                        <button id="cancelEditFilter" type="button" class="btn btn-ghost" style="padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;">Cancel</button>
+                                        <button id="cancelEditFilter" type="button" class="btn btn-ghost airfilters-btn">Cancel</button>
                                     </div>
                                 </div>
                             </div>
@@ -256,40 +256,40 @@ portal_start(__DIR__, [
 
                         <!-- Change Air Filter Modal -->
                         <div id="changeFilterModal" class="admin-only" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1300;">
-                            <div style="background:#fff;padding:18px;border-radius:10px;min-width:520px;max-width:95%;box-shadow:0 16px 48px rgba(2,6,23,0.3);">
-                                <h3 id="changeFilterTitle" style="margin:0 0 8px 0;">Change Air Filter</h3>
+                            <div class="airfilters-dialog">
+                                <h3 id="changeFilterTitle" class="airfilters-title">Change Air Filter</h3>
                                 <div style="margin-bottom:10px;font-size:13px;color:#4b5563;">
                                     Equipment #: <span id="changeFilterEquipmentLabel" style="font-weight:700;color:#0f172a;"></span>
                                 </div>
                                 <div style="display:flex;flex-direction:column;gap:10px;">
-                                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                        <div style="flex:1 1 200px;">
-                                            <label for="changeFilterSelect" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Filter</label>
+                                    <div class="airfilters-row">
+                                        <div class="airfilters-box">
+                                            <label for="changeFilterSelect" class="airfilters-label">Filter</label>
                                             <select id="changeFilterSelect" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#f9fafb;"></select>
                                         </div>
-                                        <div style="flex:1 1 200px;">
-                                            <label for="changeFilterMakeInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Make</label>
-                                            <input id="changeFilterMakeInput" type="text" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
+                                        <div class="airfilters-box">
+                                            <label for="changeFilterMakeInput" class="airfilters-label">Make</label>
+                                            <input id="changeFilterMakeInput" type="text" class="airfilters-field-2" />
                                         </div>
-                                        <div style="flex:1 1 200px;">
-                                            <label for="changeFilterPartInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Part Number</label>
-                                            <input id="changeFilterPartInput" type="text" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
-                                        </div>
-                                    </div>
-                                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                        <div style="flex:1 1 200px;">
-                                            <label for="changeFilterDateInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Change Date</label>
-                                            <input id="changeFilterDateInput" type="date" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
-                                        </div>
-                                        <div style="flex:1 1 200px;">
-                                            <label for="changeFilterHoursInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Equipment hour</label>
-                                            <input id="changeFilterHoursInput" type="number" step="0.1" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
+                                        <div class="airfilters-box">
+                                            <label for="changeFilterPartInput" class="airfilters-label">Part Number</label>
+                                            <input id="changeFilterPartInput" type="text" class="airfilters-field-2" />
                                         </div>
                                     </div>
-                                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                    <div class="airfilters-row">
+                                        <div class="airfilters-box">
+                                            <label for="changeFilterDateInput" class="airfilters-label">Change Date</label>
+                                            <input id="changeFilterDateInput" type="date" class="airfilters-field-2" />
+                                        </div>
+                                        <div class="airfilters-box">
+                                            <label for="changeFilterHoursInput" class="airfilters-label">Equipment hour</label>
+                                            <input id="changeFilterHoursInput" type="number" step="0.1" class="airfilters-field-2" />
+                                        </div>
+                                    </div>
+                                    <div class="airfilters-row">
                                         <div style="flex:1 1 260px;">
-                                            <label for="changeFilterByInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Changed by</label>
-                                            <input id="changeFilterByInput" type="text" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
+                                            <label for="changeFilterByInput" class="airfilters-label">Changed by</label>
+                                            <input id="changeFilterByInput" type="text" class="airfilters-field-2" />
                                         </div>
                                     </div>
                                     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">

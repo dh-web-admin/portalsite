@@ -134,14 +134,14 @@ portal_start(__DIR__, [
             <table class="hc-list-table hc-inv-table">
               <colgroup>
                 <col style="width: 170px">
-                <col style="width: 180px">
+                <col class="inv-box">
                 <col style="width: 214px">
                 <col style="width: 118px">
                 <col style="width: 82px">
-                <col style="width: 180px">
-                <col style="width: 104px">
+                <col class="inv-box">
+                <col class="inv-box-2">
                 <col style="width: 44px">
-                <col style="width: 104px">
+                <col class="inv-box-2">
                 <col style="width: 60px">
               </colgroup>
               <thead>

@@ -195,8 +195,8 @@ portal_start(__DIR__, [
               <button id="manageColumnsBtn" class="btn" style="padding:8px 12px;border:1px solid #e6edf0;border-radius:8px;font-weight:700;">Manage Columns</button>
               <!-- Compact top filters placed inline in toolbar between Manage Columns and Email Notifications (visible to all roles) -->
               <div id="compactFilters" style="display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;background:#f3f4f6;border:1px solid rgba(15,23,42,0.06);margin-left:8px;flex:1 1 auto;">
-                <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;border-right:1px solid rgba(15,23,42,0.06);">
-                  <label for="statusFilterTop" style="font-weight:700;color:#0f172a;margin-right:6px;font-size:13px;">Status</label>
+                <div class="bt-row-3">
+                  <label for="statusFilterTop" class="bt-label-2">Status</label>
                   <select id="statusFilterTop" multiple size="6" style="font-weight:700;color:#334155;padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#fff;font-size:13px;min-width:110px;"> 
                     <option value="all">All</option>
                     <option value="won">Won</option>
@@ -207,8 +207,8 @@ portal_start(__DIR__, [
                     <option value="didntbid">Didn't Bid</option>
                   </select> 
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;border-right:1px solid rgba(15,23,42,0.06);">
-                  <label for="yearFilterTop" style="font-weight:700;color:#0f172a;margin-right:6px;font-size:13px;">DHSS Project#</label>
+                <div class="bt-row-3">
+                  <label for="yearFilterTop" class="bt-label-2">DHSS Project#</label>
                   <select id="yearFilterTop" multiple size="6" style="font-weight:700;color:#334155;padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#fff;font-size:13px;min-width:120px;"></select>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;flex:1 1 240px;position:relative;min-width:180px;max-width:400px;">
@@ -216,7 +216,7 @@ portal_start(__DIR__, [
                   <div id="globalProjectSearchSuggestions" style="position:absolute;top:38px;left:0;width:100%;z-index:3000;"></div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;padding:4px 8px;margin-left:auto;">
-                  <label for="orderBySelect" style="font-weight:700;color:#0f172a;margin-right:6px;font-size:13px;">order by:</label>
+                  <label for="orderBySelect" class="bt-label-2">order by:</label>
                   <select id="orderBySelect" style="font-weight:700;color:#334155;padding:6px 10px;border-radius:8px;border:1px solid rgba(15,23,42,0.08);background:#fff;appearance:none;height:34px;font-size:13px;min-width:140px;">
                     <option value="grouped">Default</option>
                     <option value="date_asc">Bid Date: Low → High</option>
@@ -720,9 +720,9 @@ portal_start(__DIR__, [
           <!-- Manage Columns Modal -->
           <div id="manageColumnsModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.35);align-items:center;justify-content:center;z-index:5000;padding:20px;">
             <div style="background:#fff;border-radius:12px;padding:16px;max-width:640px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.12);max-height:80vh;overflow:auto;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <div style="font-weight:800;color:#0f172a;font-size:16px;">Manage Columns</div>
-                <button id="closeManageColumns" style="background:transparent;border:0;font-weight:700;cursor:pointer;">✕</button>
+              <div class="bt-row-4">
+                <div class="bt-box-2">Manage Columns</div>
+                <button id="closeManageColumns" class="bt-btn">✕</button>
               </div>
               
               <div style="border:1px solid #e6edf0;border-radius:8px;padding:12px;background:#fbfdfe;">
@@ -757,17 +757,17 @@ portal_start(__DIR__, [
 
 
                 <div class="modal-top" style="grid-template-columns:1fr 2fr 1fr;">
-                  <div style="display:flex;flex-direction:column;">
-                    <label style="font-weight:600;color:#475569;margin-bottom:6px;">DHSS Project #</label>
-                    <input type="text" id="editDhssProjectNumber" name="dhss_project_number" data-col="dhss_project_number" style="padding:10px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <div class="bt-row">
+                    <label class="bt-label-3">DHSS Project #</label>
+                    <input type="text" id="editDhssProjectNumber" name="dhss_project_number" data-col="dhss_project_number" class="bt-field-3" />
                   </div>
-                  <div style="display:flex;flex-direction:column;">
-                    <label style="font-weight:600;color:#475569;margin-bottom:6px;">Project Name</label>
-                    <input type="text" id="editProjectName" name="project_name" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <div class="bt-row">
+                    <label class="bt-label-3">Project Name</label>
+                    <input type="text" id="editProjectName" name="project_name" class="bt-field-2" />
                   </div>
-                  <div style="display:flex;flex-direction:column;">
-                    <label style="font-weight:600;color:#475569;margin-bottom:6px;">Bid Date</label>
-                    <input type="date" id="editBidDate" name="bid_date" data-col="bid_date" style="padding:10px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <div class="bt-row">
+                    <label class="bt-label-3">Bid Date</label>
+                    <input type="date" id="editBidDate" name="bid_date" data-col="bid_date" class="bt-field-3" />
                   </div>
                 </div>
 
@@ -817,7 +817,7 @@ portal_start(__DIR__, [
                 <div class="modal-section collapsed" id="section-location">
                   <div class="header" role="button" aria-expanded="false">
                     <h4>Project Location</h4>
-                    <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="bt-row-5">
                       <div class="toggle"><span class="chev">▾</span><span>collapse</span></div>
                     </div>
                   </div>
@@ -851,7 +851,7 @@ portal_start(__DIR__, [
                 <div class="modal-section collapsed" id="section-gc">
                   <div class="header" role="button" aria-expanded="false">
                     <h4>General Contractor</h4>
-                    <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="bt-row-5">
                       <button type="button" id="editGcToggleBtn" class="add-gc-btn" style="background:#fff;border:1px solid #cbd5e1;">Edit contractor info</button>
                       <button type="button" id="addGcBtn" class="add-gc-btn">+ Add contractor</button>
                       <div class="toggle"><span class="chev">▾</span><span>collapse</span></div>
@@ -860,7 +860,7 @@ portal_start(__DIR__, [
                   <div class="section-content">
                     <!-- existing contractor selector removed per request -->
                     <div style="margin-bottom:8px;">
-                      <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Client Winner</label>
+                      <label class="bt-label">Client Winner</label>
                       <select id="editClientWinner" data-col="client_winner" name="client_winner" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;width:100%;max-width:360px;">
                         <option value="">--</option>
                       </select>
@@ -961,14 +961,14 @@ portal_start(__DIR__, [
 
                 <?php if (in_array('notes', $bidColumns, true)) { ?>
                   <div style="margin-top:12px;">
-                    <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Notes</label>
+                    <label class="bt-label">Notes</label>
                     <textarea id="editNotes" name="notes" data-col="notes" style="width:100%;min-height:120px;padding:10px;border:1px solid #cbd5e1;border-radius:6px;"></textarea>
                   </div>
                 <?php } ?>
 
 
 
-                <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+                <div class="bt-row-6">
                   <button type="button" id="closeEditBid" style="background:#fff;border:1px solid #e6edf0;color:#0f172a;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer;">Close</button>
                   <button type="button" id="deleteBidBtn" style="background:#fee2e2;border:1px solid rgba(239,68,68,0.12);color:#7f1d1d;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Delete</button>
                   <button type="submit" id="saveEditBid" style="background:#10b981;border:none;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Save</button>
@@ -985,41 +985,41 @@ portal_start(__DIR__, [
                   <div style="font-size:18px;font-weight:700;color:#0f172a;">Add new Project</div>
                 </div>
                 <div>
-                  <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">DHSS Project Number</label>
-                  <input type="text" id="dhssProjectNumber" name="dhss_project_number" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <label class="bt-label">DHSS Project Number</label>
+                  <input type="text" id="dhssProjectNumber" name="dhss_project_number" class="bt-field-2" />
                 </div>
                 <div>
-                  <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Project Name</label>
-                  <input type="text" id="projectName" name="project_name" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <label class="bt-label">Project Name</label>
+                  <input type="text" id="projectName" name="project_name" required class="bt-field-2" />
                 </div>
                 <div>
-                  <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Bid Date</label>
-                  <input type="date" id="bidDate" name="bid_date" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <label class="bt-label">Bid Date</label>
+                  <input type="date" id="bidDate" name="bid_date" class="bt-field-2" />
                 </div>
                 <hr />
                 <?php if (!empty($hasProjectAddress)) { ?>
                 <div>
-                  <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Project Address</label>
-                  <input type="text" id="projectAddress" name="project_address" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <label class="bt-label">Project Address</label>
+                  <input type="text" id="projectAddress" name="project_address" class="bt-field" />
                 </div>
                 <?php } ?>
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;">
                   <div>
-                    <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Project City</label>
-                    <input type="text" id="projectCity" name="project_city" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+                    <label class="bt-label">Project City</label>
+                    <input type="text" id="projectCity" name="project_city" class="bt-field" />
                   </div>
                   <div>
-                    <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Project County</label>
-                    <input type="text" id="projectCounty" name="project_county" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+                    <label class="bt-label">Project County</label>
+                    <input type="text" id="projectCounty" name="project_county" class="bt-field" />
                   </div>
                   <div>
-                    <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Project State</label>
-                    <input type="text" id="projectState" name="project_state" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+                    <label class="bt-label">Project State</label>
+                    <input type="text" id="projectState" name="project_state" class="bt-field" />
                   </div>
                 </div>
                 <div style="margin-top:10px;">
-                  <label style="font-weight:600;color:#475569;display:block;margin-bottom:6px;">Project Coordinates</label>
-                  <input type="text" id="projectCoordinates" name="project_coordinates" placeholder="e.g. 41.0998,-80.6495" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;" />
+                  <label class="bt-label">Project Coordinates</label>
+                  <input type="text" id="projectCoordinates" name="project_coordinates" placeholder="e.g. 41.0998,-80.6495" class="bt-field" />
                 </div>
                 <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
                   <button type="button" id="cancelAddProject" class="btn">Cancel</button>
@@ -1032,28 +1032,28 @@ portal_start(__DIR__, [
           <!-- Email Settings Modal -->
           <div id="emailSettingsModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.35);align-items:center;justify-content:center;z-index:4600;padding:20px;">
             <div style="background:#fff;border-radius:12px;padding:16px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.12);max-height:90vh;overflow-y:auto;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <div style="font-weight:800;color:#0f172a;font-size:16px;">Email Notifications</div>
-                <button id="closeEmailSettings" style="background:transparent;border:0;font-weight:700;cursor:pointer;">✕</button>
+              <div class="bt-row-4">
+                <div class="bt-box-2">Email Notifications</div>
+                <button id="closeEmailSettings" class="bt-btn">✕</button>
               </div>
               <div id="emailToggleRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:8px 10px;border:1px solid #e6edf0;border-radius:8px;background:#f8fafc;">
-                <div id="emailToggleText" style="font-weight:700;color:#0f172a;">Turn on</div>
+                <div id="emailToggleText" class="bt-box">Turn on</div>
                 <button type="button" id="emailToggleBtn" style="background:#10b981;border:none;color:#fff;padding:6px 12px;border-radius:999px;font-weight:700;cursor:pointer;">Turn On</button>
               </div>
               <div id="emailSettingsContent" style="padding:8px;border:1px solid #e6edf0;border-radius:8px;background:#fbfdfe;">
                 <p style="margin:0 0 8px 0;color:#475569;">Enable daily bid updates: receive a compact 6-day summary email every day.</p>
                 <div style="display:flex;flex-direction:column;gap:10px;padding-top:6px;">
-                  <label style="display:flex;align-items:center;gap:8px;color:#0f172a;">
-                    <input id="dailyNotificationCheckbox" type="checkbox" checked style="width:16px;height:16px;" />
-                    <span style="font-weight:400;color:#0f172a;">Enable daily bid updates and reminders</span>
+                  <label class="bt-label-4">
+                    <input id="dailyNotificationCheckbox" type="checkbox" checked class="bt-field-4" />
+                    <span class="bt-text">Enable daily bid updates and reminders</span>
                   </label>
-                  <label style="display:flex;align-items:center;gap:8px;color:#0f172a;">
-                    <input id="winNotificationCheckbox" type="checkbox" checked style="width:16px;height:16px;" />
-                    <span style="font-weight:400;color:#0f172a;">Enable project win notification (send when a bid is marked won)</span>
+                  <label class="bt-label-4">
+                    <input id="winNotificationCheckbox" type="checkbox" checked class="bt-field-4" />
+                    <span class="bt-text">Enable project win notification (send when a bid is marked won)</span>
                   </label>
                 </div>
               </div>
-              <div id="emailSettingsActions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+              <div id="emailSettingsActions" class="bt-row-6" style="display:flex;">
                 <button type="button" id="cancelEmailSettings" style="background:#fff;border:1px solid #e6edf0;color:#0f172a;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;">Cancel</button>
                 <button type="button" id="saveEmailSettings" style="background:#10b981;border:none;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;">Save</button>
               </div>
@@ -1065,9 +1065,9 @@ portal_start(__DIR__, [
             <div style="position:fixed;inset:0;background:#fff;border-radius:0;padding:12px;box-shadow:none;overflow:hidden;display:flex;gap:12px;font-size:70%;box-sizing:border-box;width:100vw;height:100vh;">
               <div style="flex:0 0 320px;overflow:auto;padding:16px;max-width:360px;">
                 <div style="font-weight:800;color:#0f172a;font-size:16px;margin-bottom:8px;">Print Options</div>
-                <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
-                  <label style="font-weight:700;color:#0f172a;">Status</label>
-                  <select id="printStatus" style="padding:6px;border-radius:8px;border:1px solid #e6edf0;">
+                <div class="bt-row-2">
+                  <label class="bt-box">Status</label>
+                  <select id="printStatus" class="bt-field-5">
                     <option value="all">All</option>
                     <option value="won">Won</option>
                     <option value="lost">Lost</option>
@@ -1077,12 +1077,12 @@ portal_start(__DIR__, [
                     <option value="didntbid">Didn't Bid</option>
                   </select>
                 </div>
-                <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
-                  <label style="font-weight:700;color:#0f172a;">DHSS Project#</label>
-                  <select id="printYear" style="padding:6px;border-radius:8px;border:1px solid #e6edf0;"></select>
+                <div class="bt-row-2">
+                  <label class="bt-box">DHSS Project#</label>
+                  <select id="printYear" class="bt-field-5"></select>
                 </div>
-                <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
-                  <label style="font-weight:700;color:#0f172a;">Order By</label>
+                <div class="bt-row-2">
+                  <label class="bt-box">Order By</label>
                   <select id="printOrder" style="padding:6px;border-radius:8px;border:1px solid #e6edf0;min-width:160px;">
                     <option value="grouped">Default</option>
                     <option value="date_asc">Bid Date: Low → High</option>

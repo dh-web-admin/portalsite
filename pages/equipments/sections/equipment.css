@@ -648,3 +648,22 @@
     .equipment-chip { padding:10px 14px; border-radius:999px; border:1px solid rgba(226,232,240,0.9); background:#f8fafc; cursor:pointer; font-size:14px; box-shadow:0 6px 18px rgba(2,6,23,0.05); color:#0f172a; transition:all .15s ease; }
     .equipment-chip:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(2,6,23,0.08); }
     .equipment-chip.is-selected { background:#2563eb; color:#fff; border-color:#1e40af; transform:translateY(-6px); box-shadow:0 14px 34px rgba(37,99,235,0.22); }
+
+/* Shared styles that were repeated inline in equipment.php */
+.equipment-box {
+  height: 28px;
+  vertical-align: middle;
+}
+
+.equipment-field {
+  width: 100%;
+  resize: vertical;
+}
+
+.equipment-box-2 {
+  grid-column: span 2;
+}
+
+.equipment-box-3 {
+  grid-column: span 3;
+}

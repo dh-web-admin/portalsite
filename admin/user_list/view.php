@@ -80,9 +80,9 @@ portal_start(__DIR__, [
                         <button id="modalCloseBtn" style="position:absolute; right:12px; top:12px; background:none;border:none;font-size:18px;cursor:pointer;">✕</button>
                         <h2 id="modalTitle">Edit User</h2>
                         <div style="display:flex; gap:18px;">
-                            <div style="flex:1;">
-                                <div style="margin-bottom:10px;"><strong>Name</strong><div id="modalName">&nbsp;</div></div>
-                                <div style="margin-bottom:10px;">
+                            <div class="ul-box-2">
+                                <div class="ul-box"><strong>Name</strong><div id="modalName">&nbsp;</div></div>
+                                <div class="ul-box">
                                     <strong>Email</strong>
                                     <div id="modalEmail">&nbsp;</div>
                                     <div id="modalEmailActions" style="margin-top:6px;">
@@ -91,7 +91,7 @@ portal_start(__DIR__, [
                                         <button id="modalAddEmailBtn" class="nav-btn" style="display:none; padding:8px 12px; border-radius:6px; background:#3b82f6; color:#fff; border:none; font-weight:700;">Add Email</button>
                                     </div>
                                 </div>
-                                <div style="margin-bottom:10px;"><strong>Role</strong>
+                                <div class="ul-box"><strong>Role</strong>
                                     <select id="modalRole" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ddd;">
                                     <?php
                                         $roles = ['admin','projectmanager','estimator','accounting','superintendent','foreman','mechanic','operator','laborer','developer','data_entry'];
@@ -102,8 +102,8 @@ portal_start(__DIR__, [
                                     </select>
                                 </div>
                             </div>
-                            <div style="flex:1;">
-                                <div style="margin-bottom:10px;">
+                            <div class="ul-box-2">
+                                <div class="ul-box">
                                     <button id="modalShowResetBtn" type="button" class="nav-btn" style="background:#e5e7eb;color:#111;padding:8px 12px;border-radius:6px;font-weight:700;">Reset Password</button>
                                     <div id="modalPasswordSection" style="display:none;margin-top:10px;">
                                         <input id="modalNewPassword" type="password" placeholder="New password" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ddd; margin-top:6px;">

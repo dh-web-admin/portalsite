@@ -481,7 +481,7 @@ portal_start(__DIR__, [
 														<td class="tires-cell">
 															<?php $tiresHref = 'sections/tires.php?id=' . (int)$eq['equipment_id']; ?>
 															<a href="<?php echo htmlspecialchars($tiresHref, ENT_QUOTES); ?>" title="View tires" style="display:inline-block;">
-																<img src="assets/images/tires.svg" alt="Tires" style="height:28px;vertical-align:middle;" />
+																<img src="assets/images/tires.svg" alt="Tires" class="equip-box-2" />
 															</a>
 														</td>
 														<td class="warranty-col">
@@ -500,7 +500,7 @@ portal_start(__DIR__, [
 																<span class="warranty-display">
 																	<?php if ($warrantyFiles > 0): ?>
 																		<a href="sections/warranty.php?id=<?php echo (int)$eq['equipment_id']; ?>" title="View warranty" style="display:inline-block;">
-																			<img src="assets/images/warranty.svg" alt="Warranty" style="height:28px;vertical-align:middle;" />
+																			<img src="assets/images/warranty.svg" alt="Warranty" class="equip-box-2" />
 																		</a>
 																	<?php else: ?>
 																		<img src="assets/images/no_warranty.svg" alt="No warranty" title="No warranty uploaded" style="height:28px;vertical-align:middle;opacity:0.7;" />
@@ -595,9 +595,9 @@ portal_start(__DIR__, [
 						<input id="eq_warranty" name="warranty" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" />
 					</div>
 					<!-- DHCST and DHSS Equipment # moved to Additional Details -->
-					<hr style="grid-column:1/-1;margin:18px 0 8px 0;border:0;border-top:1.5px solid #e5e7eb;background:none;">
-					<div style="display:flex;justify-content:flex-end;align-items:center;grid-column:1/-1;margin-bottom:8px;">
-						<button type="button" id="showAdditionalDetailsBtn" style="height:38px;display:flex;align-items:center;gap:4px;padding:0 14px;border-radius:8px;border:1px solid #e5e7eb;background:#f3f4f6;font-weight:600;cursor:pointer;">
+					<hr class="equip-box-3">
+					<div class="equip-row">
+						<button type="button" id="showAdditionalDetailsBtn" class="equip-btn" style="display:flex;">
 							<span>Additional Details</span>
 							<span id="additionalDetailsIcon" style="font-size:18px;transition:transform 0.2s;">▼</span>
 						</button>
@@ -724,9 +724,9 @@ portal_start(__DIR__, [
 				   	   	   <div class="equipment-upload-preview" data-field="warranty"></div>
 				   	   </div>
 					   <!-- DHCST and DHSS Equipment # moved to Additional Details -->
-					   <hr style="grid-column:1/-1;margin:18px 0 8px 0;border:0;border-top:1.5px solid #e5e7eb;background:none;">
-					   <div style="display:flex;justify-content:flex-end;align-items:center;grid-column:1/-1;margin-bottom:8px;">
-						   <button type="button" id="showEditAdditionalDetailsBtn" style="height:38px;display:flex;align-items:center;gap:4px;padding:0 14px;border-radius:8px;border:1px solid #e5e7eb;background:#f3f4f6;font-weight:600;cursor:pointer;">
+					   <hr class="equip-box-3">
+					   <div class="equip-row">
+						   <button type="button" id="showEditAdditionalDetailsBtn" class="equip-btn" style="display:flex;">
 							   <span>Additional Details</span>
 							   <span id="editAdditionalDetailsIcon" style="font-size:18px;transition:transform 0.2s;">▼</span>
 						   </button>
@@ -808,11 +808,11 @@ portal_start(__DIR__, [
 				<input type="hidden" id="hours_equipment_id" name="equipment_id" />
 				<div class="hours-modal__grid">
 					<label class="equipment-form__field">
-						<span style="font-weight:700;color:#374151;margin-bottom:6px;">Current Hours</span>
+						<span class="equip-text">Current Hours</span>
 						<input id="hours_value" name="current_hours" type="number" step="0.1" min="0" required />
 					</label>
 				</div>
-				<div class="equipment-form__actions" style="padding-top:8px;">
+				<div class="equipment-form__actions equip-box">
 					<button id="cancelHoursEdit" class="equipment-btn equipment-btn--secondary" type="button">Cancel</button>
 					<button id="saveHoursBtn" class="equipment-btn" type="submit">Save</button>
 				</div>
@@ -832,11 +832,11 @@ portal_start(__DIR__, [
 				<input type="hidden" id="type_equipment_id" name="equipment_id" />
 				<div class="inline-modal__grid">
 					<label class="equipment-form__field">
-						<span style="font-weight:700;color:#374151;margin-bottom:6px;">Type</span>
+						<span class="equip-text">Type</span>
 						<input id="type_value" name="type" type="text" required />
 					</label>
 				</div>
-				<div class="equipment-form__actions" style="padding-top:8px;">
+				<div class="equipment-form__actions equip-box">
 					<button id="cancelTypeEdit" class="equipment-btn equipment-btn--secondary" type="button">Cancel</button>
 					<button id="saveTypeBtn" class="equipment-btn" type="submit">Save</button>
 				</div>
@@ -856,11 +856,11 @@ portal_start(__DIR__, [
 				<input type="hidden" id="location_equipment_id" name="equipment_id" />
 				<div class="inline-modal__grid">
 					<label class="equipment-form__field">
-						<span style="font-weight:700;color:#374151;margin-bottom:6px;">Location</span>
+						<span class="equip-text">Location</span>
 						<input id="location_value" name="location" type="text" required />
 					</label>
 				</div>
-				<div class="equipment-form__actions" style="padding-top:8px;">
+				<div class="equipment-form__actions equip-box">
 					<button id="cancelLocationEdit" class="equipment-btn equipment-btn--secondary" type="button">Cancel</button>
 					<button id="saveLocationBtn" class="equipment-btn" type="submit">Save</button>
 				</div>

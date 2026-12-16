@@ -37,7 +37,7 @@ HTML,
             </div>
             
             <!-- Supplier Count -->
-            <div style="position:relative;">
+            <div class="map-wrap">
               <div id="supplierCount" style="display:flex; align-items:center; padding:6px 12px; border:1px solid #e2e8f0; border-radius:6px; background:#667eea; color:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.05); font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer;">
                 <span id="supplierCountNumber">0</span>
                 <span style="margin-left:4px;">Suppliers</span>
@@ -51,8 +51,8 @@ HTML,
             <!-- Filters Bar -->
             <div id="filtersBar" style="display:flex; align-items:center; gap:8px; padding:6px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
               <span style="font-size:11px; color:#64748b; font-weight:600;">Filter:</span>
-              <input id="filterName" type="text" placeholder="Supplier Name" style="width:120px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; color:#334155;" />
-              <input id="filterMaterial" type="text" placeholder="Material" style="width:120px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; color:#334155;" />
+              <input id="filterName" type="text" placeholder="Supplier Name" class="map-field-2" />
+              <input id="filterMaterial" type="text" placeholder="Material" class="map-field-2" />
               <input id="filterCity" type="text" placeholder="City" style="width:110px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; color:#334155;" />
               <input id="filterState" type="text" placeholder="State" style="width:80px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-size:11px; color:#334155;" />
               <div style="display:flex; flex-direction:column; gap:4px; min-width:260px; padding:4px 8px; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc;">
@@ -94,7 +94,7 @@ HTML,
   
   <!-- Add Supplier Modal -->
   <div id="addSupplierModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.35);backdrop-filter: blur(6px);-webkit-backdrop-filter: blur(6px);align-items:center;justify-content:center;z-index:4000;padding:20px;overflow-y:auto;">
-    <div style="background:#fff;border-radius:12px;padding:24px;max-width:600px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.2);max-height:90vh;overflow-y:auto;">
+    <div class="map-dialog">
       <div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 20px 0;">
         <div style="font-size:20px;color:#1e293b;font-weight:700;">Add New Supplier</div>
         <div style="display:flex;align-items:center;gap:12px;">
@@ -103,9 +103,9 @@ HTML,
             Linked: <span id="addLinkedClientName"></span>
             <button id="clearAddLinked" type="button" style="margin-left:10px;background:transparent;border:none;color:#2563eb;cursor:pointer;font-weight:700;">×</button>
           </div>
-          <div style="display:flex;align-items:center;gap:8px; position:relative;">
-            <button type="button" id="addSupplierColorBtn" title="Set color for all suppliers with this name" style="width:34px;height:34px;border-radius:8px;border:1px solid #e6edf0;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;">
-              <span id="addSupplierColorSwatch" style="display:block;width:18px;height:18px;border-radius:6px;background:#3b82f6;border:1px solid rgba(0,0,0,0.06);cursor:pointer;"></span>
+          <div class="map-row-2">
+            <button type="button" id="addSupplierColorBtn" title="Set color for all suppliers with this name" class="map-btn-2" style="display:inline-flex;">
+              <span id="addSupplierColorSwatch" class="map-swatch" style="display:block;"></span>
             </button>
             <input type="color" id="addSupplierColorInput" style="display:none;" />
             <!-- Modern color popover (Add) -->
@@ -125,101 +125,101 @@ HTML,
           </div>
         </div>
       </div>
-      <form id="addSupplierForm" style="display:grid;gap:16px;">
-        <div style="position:relative;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div style="position:relative;">
-              <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Name *</label>
-              <input type="text" name="name" id="addSupplierName" required autocomplete="off" class="autocomplete-input" data-field="name" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+      <form id="addSupplierForm" class="map-grid-2" style="display:grid;">
+        <div class="map-wrap">
+          <div class="map-grid">
+            <div class="map-wrap">
+              <label class="map-label">Name *</label>
+              <input type="text" name="name" id="addSupplierName" required autocomplete="off" class="autocomplete-input map-field" data-field="name" />
               <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
             </div>
-            <div style="position:relative;">
-              <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Location Name</label>
-              <input type="text" name="location_name" id="addSupplierLocationName" autocomplete="off" class="autocomplete-input" data-field="location_name" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+            <div class="map-wrap">
+              <label class="map-label">Location Name</label>
+              <input type="text" name="location_name" id="addSupplierLocationName" autocomplete="off" class="autocomplete-input map-field" data-field="location_name" />
               <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
             </div>
           </div>
           <input type="hidden" name="color" id="addSupplierColor" />
           <input type="hidden" name="linked_client_id" id="addLinkedClientId" />
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Material</label>
-            <input type="text" name="material" autocomplete="off" class="autocomplete-input" data-field="material" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Material</label>
+            <input type="text" name="material" autocomplete="off" class="autocomplete-input map-field" data-field="material" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Location Type</label>
-            <input type="text" name="location_type" autocomplete="off" class="autocomplete-input" data-field="location_type" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Location Type</label>
+            <input type="text" name="location_type" autocomplete="off" class="autocomplete-input map-field" data-field="location_type" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
         <!-- Third row: Supply Method + Location Phone Number -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Supply Method</label>
-            <input type="text" name="supply_method" autocomplete="off" class="autocomplete-input" data-field="supply_method" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Supply Method</label>
+            <input type="text" name="supply_method" autocomplete="off" class="autocomplete-input map-field" data-field="supply_method" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Location Phone Number</label>
-            <input type="tel" name="location_phone" autocomplete="off" class="autocomplete-input" data-field="location_phone" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Location Phone Number</label>
+            <input type="tel" name="location_phone" autocomplete="off" class="autocomplete-input map-field" data-field="location_phone" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
 
         <!-- Fourth row: Sales Contact Name (full width) -->
-        <div style="position:relative;">
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Sales Contact Name</label>
-          <input type="text" name="sales_contact" autocomplete="off" class="autocomplete-input" data-field="sales_contact" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-wrap">
+          <label class="map-label">Sales Contact Name</label>
+          <input type="text" name="sales_contact" autocomplete="off" class="autocomplete-input map-field" data-field="sales_contact" />
           <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
         </div>
 
         <!-- Next row: Sales Contact Number + Email -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Sales Contact Number</label>
-            <input type="tel" name="contact_number" autocomplete="off" class="autocomplete-input" data-field="contact_number" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Sales Contact Number</label>
+            <input type="tel" name="contact_number" autocomplete="off" class="autocomplete-input map-field" data-field="contact_number" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Email</label>
-            <input type="email" name="email" autocomplete="off" class="autocomplete-input" data-field="email" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Email</label>
+            <input type="email" name="email" autocomplete="off" class="autocomplete-input map-field" data-field="email" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
-        <div style="position:relative;">
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Address</label>
-          <input type="text" name="address" autocomplete="off" class="autocomplete-input" data-field="address" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-wrap">
+          <label class="map-label">Address</label>
+          <input type="text" name="address" autocomplete="off" class="autocomplete-input map-field" data-field="address" />
           <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
         </div>
         <div>
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Coordinates * <span style="font-weight:400;font-size:12px;color:#94a3b8">(format: lat, lng)</span></label>
-          <input type="text" id="addSupplierCoordinates" placeholder="e.g. 41.0998, -80.6495" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <label class="map-label">Coordinates * <span class="map-text">(format: lat, lng)</span></label>
+          <input type="text" id="addSupplierCoordinates" placeholder="e.g. 41.0998, -80.6495" class="map-field" />
           <div id="addSupplierCoordError" class="coord-error" aria-live="polite" style="display:none;margin-top:6px;color:#ef4444;font-size:12px;"></div>
           <!-- Hidden fields populated from combined coordinates before submit -->
           <input type="hidden" name="latitude" id="addSupplierLatitude" />
           <input type="hidden" name="longitude" id="addSupplierLongitude" />
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">City</label>
-            <input type="text" name="city" autocomplete="off" class="autocomplete-input" data-field="city" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">City</label>
+            <input type="text" name="city" autocomplete="off" class="autocomplete-input map-field" data-field="city" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">State</label>
-            <input type="text" name="state" autocomplete="off" class="autocomplete-input" data-field="state" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">State</label>
+            <input type="text" name="state" autocomplete="off" class="autocomplete-input map-field" data-field="state" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
         <div>
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Notes</label>
-          <textarea name="notes" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;resize:vertical;"></textarea>
+          <label class="map-label">Notes</label>
+          <textarea name="notes" rows="3" class="map-field-3"></textarea>
         </div>
-        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
-          <button type="button" id="cancelSupplierBtn" class="btn" style="padding:10px 20px;">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="padding:10px 20px;">Add Supplier</button>
+        <div class="map-row">
+          <button type="button" id="cancelSupplierBtn" class="btn map-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary map-btn">Add Supplier</button>
         </div>
       </form>
     </div>
@@ -227,13 +227,13 @@ HTML,
   
   <!-- Edit Supplier Modal -->
   <div id="editSupplierModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.35);backdrop-filter: blur(6px);-webkit-backdrop-filter: blur(6px);align-items:center;justify-content:center;z-index:4000;padding:20px;overflow-y:auto;">
-    <div style="background:#fff;border-radius:12px;padding:24px;max-width:600px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.2);max-height:90vh;overflow-y:auto;">
+    <div class="map-dialog">
       <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 20px 0;">
         <h3 style="margin:0;font-size:20px;color:#1e293b;">Edit Supplier</h3>
-        <div style="display:flex;align-items:center;gap:8px; position:relative;">
+        <div class="map-row-2">
           <!-- Color picker icon: clicking the swatch will open the native color picker -->
-          <button type="button" id="editSupplierColorBtn" title="Set color for all suppliers with this name" style="width:34px;height:34px;border-radius:8px;border:1px solid #e6edf0;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;">
-            <span id="editSupplierColorSwatch" style="display:block;width:18px;height:18px;border-radius:6px;background:#3b82f6;border:1px solid rgba(0,0,0,0.06);cursor:pointer;"></span>
+          <button type="button" id="editSupplierColorBtn" title="Set color for all suppliers with this name" class="map-btn-2" style="display:inline-flex;">
+            <span id="editSupplierColorSwatch" class="map-swatch" style="display:block;"></span>
           </button>
           <input type="color" id="editSupplierColorInput" style="display:none;" />
           <!-- Modern color popover (Edit) -->
@@ -252,99 +252,99 @@ HTML,
           </div>
         </div>
       </div>
-      <form id="editSupplierForm" style="display:grid;gap:16px;">
+      <form id="editSupplierForm" class="map-grid-2" style="display:grid;">
         <input type="hidden" name="id" id="editSupplierId" />
         <input type="hidden" name="color" id="editSupplierColor" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Name *</label>
-            <input type="text" name="name" id="editSupplierName" required autocomplete="off" class="autocomplete-input" data-field="name" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Name *</label>
+            <input type="text" name="name" id="editSupplierName" required autocomplete="off" class="autocomplete-input map-field" data-field="name" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Location Name</label>
-            <input type="text" name="location_name" id="editSupplierLocationName" autocomplete="off" class="autocomplete-input" data-field="location_name" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Location Name</label>
+            <input type="text" name="location_name" id="editSupplierLocationName" autocomplete="off" class="autocomplete-input map-field" data-field="location_name" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Material</label>
-            <input type="text" name="material" id="editSupplierMaterial" autocomplete="off" class="autocomplete-input" data-field="material" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Material</label>
+            <input type="text" name="material" id="editSupplierMaterial" autocomplete="off" class="autocomplete-input map-field" data-field="material" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Location Type</label>
-            <input type="text" name="location_type" id="editSupplierLocationType" autocomplete="off" class="autocomplete-input" data-field="location_type" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Location Type</label>
+            <input type="text" name="location_type" id="editSupplierLocationType" autocomplete="off" class="autocomplete-input map-field" data-field="location_type" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
         <!-- Third row: Supply Method + Location Phone Number -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Supply Method</label>
-            <input type="text" name="supply_method" id="editSupplierSupplyMethod" autocomplete="off" class="autocomplete-input" data-field="supply_method" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Supply Method</label>
+            <input type="text" name="supply_method" id="editSupplierSupplyMethod" autocomplete="off" class="autocomplete-input map-field" data-field="supply_method" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Location Phone Number</label>
-            <input type="tel" name="location_phone" id="editSupplierLocationPhone" autocomplete="off" class="autocomplete-input" data-field="location_phone" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Location Phone Number</label>
+            <input type="tel" name="location_phone" id="editSupplierLocationPhone" autocomplete="off" class="autocomplete-input map-field" data-field="location_phone" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
 
         <!-- Fourth row: Sales Contact Name (full width) -->
-        <div style="position:relative;">
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Sales Contact Name</label>
-          <input type="text" name="sales_contact" id="editSupplierSalesContact" autocomplete="off" class="autocomplete-input" data-field="sales_contact" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-wrap">
+          <label class="map-label">Sales Contact Name</label>
+          <input type="text" name="sales_contact" id="editSupplierSalesContact" autocomplete="off" class="autocomplete-input map-field" data-field="sales_contact" />
           <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
         </div>
 
         <!-- Next row: Sales Contact Number + Email -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Sales Contact Number</label>
-            <input type="tel" name="contact_number" id="editSupplierContactNumber" autocomplete="off" class="autocomplete-input" data-field="contact_number" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">Sales Contact Number</label>
+            <input type="tel" name="contact_number" id="editSupplierContactNumber" autocomplete="off" class="autocomplete-input map-field" data-field="contact_number" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Email</label>
-            <input type="email" name="email" id="editSupplierEmail" autocomplete="off" class="autocomplete-input" data-field="email" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">Email</label>
+            <input type="email" name="email" id="editSupplierEmail" autocomplete="off" class="autocomplete-input map-field" data-field="email" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
-        <div style="position:relative;">
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Address</label>
-          <input type="text" name="address" id="editSupplierAddress" autocomplete="off" class="autocomplete-input" data-field="address" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-wrap">
+          <label class="map-label">Address</label>
+          <input type="text" name="address" id="editSupplierAddress" autocomplete="off" class="autocomplete-input map-field" data-field="address" />
           <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
         </div>
         <div>
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Coordinates * <span style="font-weight:400;font-size:12px;color:#94a3b8">(format: lat, lng)</span></label>
-          <input type="text" id="editSupplierCoordinates" placeholder="e.g. 41.0998, -80.6495" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <label class="map-label">Coordinates * <span class="map-text">(format: lat, lng)</span></label>
+          <input type="text" id="editSupplierCoordinates" placeholder="e.g. 41.0998, -80.6495" class="map-field" />
           <div id="editSupplierCoordError" class="coord-error" aria-live="polite" style="display:none;margin-top:6px;color:#ef4444;font-size:12px;"></div>
           <input type="hidden" name="latitude" id="editSupplierLatitude" />
           <input type="hidden" name="longitude" id="editSupplierLongitude" />
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">City</label>
-            <input type="text" name="city" id="editSupplierCity" autocomplete="off" class="autocomplete-input" data-field="city" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+        <div class="map-grid">
+          <div class="map-wrap">
+            <label class="map-label">City</label>
+            <input type="text" name="city" id="editSupplierCity" autocomplete="off" class="autocomplete-input map-field" data-field="city" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
-          <div style="position:relative;">
-            <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">State</label>
-            <input type="text" name="state" id="editSupplierState" autocomplete="off" class="autocomplete-input" data-field="state" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <div class="map-wrap">
+            <label class="map-label">State</label>
+            <input type="text" name="state" id="editSupplierState" autocomplete="off" class="autocomplete-input map-field" data-field="state" />
             <div class="autocomplete-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 6px 6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:1000;"></div>
           </div>
         </div>
         <input type="hidden" name="service" id="editSupplierService" />
         <div>
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Notes</label>
-          <textarea name="notes" id="editSupplierNotes" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;resize:vertical;"></textarea>
+          <label class="map-label">Notes</label>
+          <textarea name="notes" id="editSupplierNotes" rows="3" class="map-field-3"></textarea>
         </div>
-        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
-          <button type="button" id="cancelEditBtn" class="btn" style="padding:10px 20px;">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="padding:10px 20px;">Save Changes</button>
+        <div class="map-row">
+          <button type="button" id="cancelEditBtn" class="btn map-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary map-btn">Save Changes</button>
         </div>
       </form>
     </div>
@@ -352,16 +352,16 @@ HTML,
 
   <!-- Add Service Modal -->
   <div id="addServiceModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.35);backdrop-filter: blur(6px);-webkit-backdrop-filter: blur(6px);align-items:center;justify-content:center;z-index:4000;padding:20px;overflow-y:auto;">
-    <div style="background:#fff;border-radius:12px;padding:24px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.2);max-height:90vh;overflow-y:auto;">
-      <h3 style="margin:0 0 16px 0;font-size:20px;color:#1e293b;">Add Service</h3>
-      <form id="addServiceForm" style="display:grid;gap:14px;">
+    <div class="map-dialog-2">
+      <h3 class="map-title">Add Service</h3>
+      <form id="addServiceForm" class="map-grid-3" style="display:grid;">
         <div>
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Service Name *</label>
-          <input type="text" id="addServiceName" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <label class="map-label">Service Name *</label>
+          <input type="text" id="addServiceName" required class="map-field" />
         </div>
-        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
-          <button type="button" id="cancelAddServiceBtn" class="btn" style="padding:10px 20px;">Cancel</button>
-          <button type="submit" id="confirmAddServiceBtn" class="btn btn-primary" style="padding:10px 20px;">Add</button>
+        <div class="map-row">
+          <button type="button" id="cancelAddServiceBtn" class="btn map-btn">Cancel</button>
+          <button type="submit" id="confirmAddServiceBtn" class="btn btn-primary map-btn">Add</button>
         </div>
       </form>
     </div>
@@ -369,18 +369,18 @@ HTML,
 
   <!-- Edit Service Modal -->
   <div id="editServiceModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.35);backdrop-filter: blur(6px);-webkit-backdrop-filter: blur(6px);align-items:center;justify-content:center;z-index:4000;padding:20px;overflow-y:auto;">
-    <div style="background:#fff;border-radius:12px;padding:24px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(2,6,23,0.2);max-height:90vh;overflow-y:auto;">
-      <h3 style="margin:0 0 16px 0;font-size:20px;color:#1e293b;">Edit Service</h3>
-      <form id="editServiceForm" style="display:grid;gap:14px;">
+    <div class="map-dialog-2">
+      <h3 class="map-title">Edit Service</h3>
+      <form id="editServiceForm" class="map-grid-3" style="display:grid;">
         <input type="hidden" id="editServiceOldName" />
         <div>
-          <label style="display:block;font-size:13px;margin-bottom:6px;color:#475569;font-weight:600;">Service Name *</label>
-          <input type="text" id="editServiceNewName" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;" />
+          <label class="map-label">Service Name *</label>
+          <input type="text" id="editServiceNewName" required class="map-field" />
         </div>
-        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+        <div class="map-row">
           <button type="button" id="deleteServiceBtn" class="btn btn-danger" style="padding:10px 20px;background:#ef4444;border-color:#ef4444;color:#fff;">Delete</button>
-          <button type="button" id="cancelEditServiceBtn" class="btn" style="padding:10px 20px;">Cancel</button>
-          <button type="submit" id="confirmEditServiceBtn" class="btn btn-primary" style="padding:10px 20px;">Save</button>
+          <button type="button" id="cancelEditServiceBtn" class="btn map-btn">Cancel</button>
+          <button type="submit" id="confirmEditServiceBtn" class="btn btn-primary map-btn">Save</button>
         </div>
       </form>
     </div>

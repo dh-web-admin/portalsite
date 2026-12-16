@@ -7,6 +7,9 @@
  *
  * Response: JSON { success: true, user: { id, email, name } } or
  * { success: false, message: '...' }
+ *
+ * In use: the Shop site calls this to sign portal users in automatically.
+ * Nothing in the portal itself calls it, so don't remove it as unused.
  */
 
 require_once __DIR__ . '/../config/config.php';

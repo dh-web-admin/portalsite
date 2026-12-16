@@ -6,6 +6,8 @@ if (PHP_SAPI !== 'cli') {
 }
 
 // CLI script: update bids from 'bidding' to 'pending' when bid_date has passed
+// In use: a Railway cron job runs this overnight (its cron may be switched
+// off at times, but keep the script). Nothing in the portal calls it.
 require_once __DIR__ . '/../config/config.php';
 
 try {

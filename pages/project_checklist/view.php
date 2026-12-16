@@ -70,7 +70,7 @@ portal_start(__DIR__, [
               <!-- Inline styles removed; consolidated into style.css -->
 
               <!-- Top horizontal scrollbar synced with table -->
-              <div id="topScrollbar" style="height:20px;overflow-x:scroll;overflow-y:hidden;"><div></div></div>
+              <div id="topScrollbar" class="pc-box"><div></div></div>
 
               <div class="table-container" role="region" aria-label="Project checklist table">
                 <table class="project-table" role="table" aria-label="Projects checklist" data-has-status="<?php echo !empty($has_status) ? '1' : '0'; ?>">
@@ -201,7 +201,7 @@ portal_start(__DIR__, [
                 </table>
               </div>
               <!-- Persistent, larger horizontal scrollbar proxy for cross-browser consistency -->
-              <div id="tableScrollProxy" style="height:20px;overflow-x:scroll;overflow-y:hidden;">
+              <div id="tableScrollProxy" class="pc-box">
                 <div id="tableScrollProxyInner" style="height:1px"></div>
               </div>
             </div>

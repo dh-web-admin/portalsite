@@ -163,8 +163,8 @@ portal_start(__DIR__, [
                                                 <input type="hidden" name="edit_id" value="<?php echo (int)$row['id']; ?>">
                                                 <textarea name="edit_text" class="inline-edit-textarea" rows="3"><?php echo htmlspecialchars($row['item_text']); ?></textarea>
                                                 <div class="inline-edit-actions">
-                                                    <button type="submit" class="btn-save" style="padding:7px 16px;font-size:13px;">Save</button>
-                                                    <button type="button" class="btn-cancel btn-edit-cancel" style="padding:7px 16px;font-size:13px;">Cancel</button>
+                                                    <button type="submit" class="btn-save wishlist-btn">Save</button>
+                                                    <button type="button" class="btn-cancel btn-edit-cancel wishlist-btn">Cancel</button>
                                                 </div>
                                             </form>
                                         </div>

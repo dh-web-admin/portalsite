@@ -188,3 +188,9 @@
     .edit-dimension-modal-content{ min-width:0; width:98vw; padding:18px 6vw; }
     .edit-dimension-modal-grid{ flex-direction:column; gap:12px; }
 }
+
+/* Shared styles that were repeated inline in all_dimensions.php */
+.all-dimensions-cell {
+  color: #888;
+  font-style: italic;
+}

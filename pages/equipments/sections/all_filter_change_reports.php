@@ -44,13 +44,13 @@ $eqStmt->close();
                         <div style="flex:1 1 auto;">
                             <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
                                 <div style="display:flex; gap:12px;">
-                                    <button id="downloadCsvBtn" class="download-print-btn" style="margin-right: 0;">
+                                    <button id="downloadCsvBtn" class="download-print-btn all-filter-change-reports-btn">
                                         <span class="icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
                                         </span>
                                         <span style="font-size:14px;">Download CSV</span>
                                     </button>
-                                    <button id="printTableBtn" class="download-print-btn" style="margin-right: 0;">
+                                    <button id="printTableBtn" class="download-print-btn all-filter-change-reports-btn">
                                         <span class="icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
                                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="7" rx="2"/><path d="M6 17v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2"/><polyline points="6 9 6 4 18 4 18 9"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
                                         </span>

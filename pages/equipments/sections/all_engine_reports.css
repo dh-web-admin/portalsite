@@ -55,3 +55,8 @@
     .history-table-scroll-x::-webkit-scrollbar { height: 12px; }
     .history-table-scroll-x::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
     .history-table-scroll-x::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 8px; }
+
+/* Shared styles that were repeated inline in all_engine_reports.php */
+.all-engine-reports-btn {
+  margin-right: 0;
+}

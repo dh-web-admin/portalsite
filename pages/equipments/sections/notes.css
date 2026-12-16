@@ -477,3 +477,13 @@
                 font-size: 14px;
             }
         }
+
+/* Shared styles that were repeated inline in notes.php */
+.notes-box {
+  display: inline;
+}
+
+.notes-btn {
+  padding: 7px 16px;
+  font-size: 13px;
+}

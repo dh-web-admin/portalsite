@@ -42,3 +42,53 @@
 		.supplier-suggest .row { padding:8px 10px; cursor:pointer; font-size:13px; color:#0f172a; }
 		.supplier-suggest .row:hover { background:#f8fafc; }
 		.supplier-profile-link { display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:#0f5a8a; text-decoration:underline; }
+
+/* Shared styles that were repeated inline in parts.php */
+.parts-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.parts-field {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.parts-label-2 {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.parts-box {
+  text-align: left;
+}
+
+.parts-box-2 {
+  flex: 1;
+  min-width: 220px;
+}
+
+.parts-field-2 {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.parts-box-3 {
+  flex: 1;
+}
+
+.parts-box-4 {
+  margin-top: 10px;
+}

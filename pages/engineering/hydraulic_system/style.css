@@ -817,3 +817,12 @@ button.hc-supplier-confirm-btn:hover { background: #f0fdf6; }
   .hc-layout { flex-direction: column; }
   .hc-detail { flex-basis: auto; width: 100%; position: static; }
 }
+
+/* Shared styles that were repeated inline in inventory.php */
+.inv-box {
+  width: 180px;
+}
+
+.inv-box-2 {
+  width: 104px;
+}

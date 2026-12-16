@@ -1281,3 +1281,10 @@ body {
       top: 44px; /* height of assignments row */
       z-index: 20;
     }
+
+/* Shared styles that were repeated inline in view.php */
+.pc-box {
+  height: 20px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+}

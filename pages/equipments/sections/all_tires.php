@@ -19,29 +19,29 @@ portal_start(__DIR__, [
                             <form id="editTireForm">
                                 <input type="hidden" name="tire_id" id="edit_tire_id">
                                 <input type="hidden" name="equipment_id" id="edit_equipment_id">
-                                <div style="margin-bottom:12px;">
-                                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Steer Tire Make</label>
-                                    <input type="text" name="steer_tire_make" id="edit_steer_tire_make" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                <div class="all-tires-box">
+                                    <label class="all-tires-label">Steer Tire Make</label>
+                                    <input type="text" name="steer_tire_make" id="edit_steer_tire_make" class="all-tires-field">
                                 </div>
-                                <div style="margin-bottom:12px;">
-                                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Steer Tire Model</label>
-                                    <input type="text" name="steer_tire_model" id="edit_steer_tire_model" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                <div class="all-tires-box">
+                                    <label class="all-tires-label">Steer Tire Model</label>
+                                    <input type="text" name="steer_tire_model" id="edit_steer_tire_model" class="all-tires-field">
                                 </div>
-                                <div style="margin-bottom:12px;">
-                                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Steer Tire Size</label>
-                                    <input type="text" name="steer_tire_size" id="edit_steer_tire_size" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                <div class="all-tires-box">
+                                    <label class="all-tires-label">Steer Tire Size</label>
+                                    <input type="text" name="steer_tire_size" id="edit_steer_tire_size" class="all-tires-field">
                                 </div>
-                                <div style="margin-bottom:12px;">
-                                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Drive Tire Make</label>
-                                    <input type="text" name="drive_tire_make" id="edit_drive_tire_make" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                <div class="all-tires-box">
+                                    <label class="all-tires-label">Drive Tire Make</label>
+                                    <input type="text" name="drive_tire_make" id="edit_drive_tire_make" class="all-tires-field">
                                 </div>
-                                <div style="margin-bottom:12px;">
-                                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Drive Tire Model</label>
-                                    <input type="text" name="drive_tire_model" id="edit_drive_tire_model" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                <div class="all-tires-box">
+                                    <label class="all-tires-label">Drive Tire Model</label>
+                                    <input type="text" name="drive_tire_model" id="edit_drive_tire_model" class="all-tires-field">
                                 </div>
                                 <div style="margin-bottom:18px;">
-                                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Drive Tire Size</label>
-                                    <input type="text" name="drive_tire_size" id="edit_drive_tire_size" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                    <label class="all-tires-label">Drive Tire Size</label>
+                                    <input type="text" name="drive_tire_size" id="edit_drive_tire_size" class="all-tires-field">
                                 </div>
                                 <div style="display:flex;gap:16px;justify-content:flex-end;">
                                     <button type="button" id="cancelEditTireBtn" style="background:#e5e7eb;color:#374151;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Cancel</button>

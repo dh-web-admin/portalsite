@@ -266,3 +266,133 @@
     .color-popover .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
     .color-popover .btn { padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; cursor:pointer; font-size:12px; }
     .color-popover .btn.primary { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+
+/* Shared styles that were repeated inline in view.php */
+.map-label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.map-field {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.map-wrap {
+  position: relative;
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.map-btn {
+  padding: 10px 20px;
+}
+
+.map-row {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.map-field-2 {
+  width: 120px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #334155;
+}
+
+.map-dialog {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.2);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.map-row-2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.map-btn-2 {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #e6edf0;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.map-swatch {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: #3b82f6;
+  border: 1px solid rgba(0,0,0,0.06);
+  cursor: pointer;
+}
+
+.map-grid-2 {
+  display: grid;
+  gap: 16px;
+}
+
+.map-text {
+  font-weight: 400;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.map-field-3 {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.map-dialog-2 {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.2);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.map-title {
+  margin: 0 0 16px 0;
+  font-size: 20px;
+  color: #1e293b;
+}
+
+.map-grid-3 {
+  display: grid;
+  gap: 14px;
+}

@@ -148,3 +148,18 @@ stroke: #3b4cca !important;
     }
     .edit-engine-btn:hover { background: #6b7280; transform: translateY(-1px); }
     .engine-table tbody tr:hover .edit-engine-btn { display: inline-block; }
+
+/* Shared styles that were repeated inline in all_engine.php */
+.all-engine-label {
+  font-weight: 600;
+  color: #374151;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.all-engine-field {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}

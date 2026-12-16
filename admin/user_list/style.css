@@ -9,3 +9,12 @@
 .status-active { background: #e8f5ee; color: #14804a; }
 .status-locked { background: #fdecea; color: #b42318; }
 .user-actions { display: flex; gap: 8px; align-items: center; }
+
+/* Shared styles that were repeated inline in view.php */
+.ul-box {
+  margin-bottom: 10px;
+}
+
+.ul-box-2 {
+  flex: 1;
+}

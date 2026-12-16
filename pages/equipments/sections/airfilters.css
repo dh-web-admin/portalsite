@@ -40,3 +40,82 @@
         #filterAlerts .filter-alert { padding:10px 14px; border-radius:8px; margin-bottom:8px; font-weight:600; }
         #filterAlerts .filter-alert.warn { background:linear-gradient(90deg,#fff7ed,#fffaf0); color:#92400e; border:1px solid #fcd34d; }
         #filterAlerts .filter-alert.urgent { background:linear-gradient(90deg,#fff1f2,#fff5f6); color:#7f1d1d; border:1px solid #f87171; }
+
+/* Shared styles that were repeated inline in airfilters.php */
+.airfilters-field {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+  min-width: 160px;
+}
+
+.airfilters-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b5563;
+  margin-bottom: 4px;
+}
+
+.airfilters-box {
+  flex: 1 1 200px;
+}
+
+.airfilters-field-2 {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.airfilters-dialog {
+  background: #fff;
+  padding: 18px;
+  border-radius: 10px;
+  min-width: 520px;
+  max-width: 95%;
+  box-shadow: 0 16px 48px rgba(2,6,23,0.3);
+}
+
+.airfilters-title {
+  margin: 0 0 8px 0;
+}
+
+.airfilters-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.airfilters-row-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.airfilters-field-3 {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #e6eef6;
+}
+
+.airfilters-row-3 {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.airfilters-row-4 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.airfilters-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}

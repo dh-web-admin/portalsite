@@ -109,36 +109,36 @@ portal_start(__DIR__, [
                 <input type="hidden" name="equipment_id" id="edit_engine_equipment_id">
                 <div style="display:grid;grid-template-columns:1fr;gap:10px;">
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Engine</label>
-                        <input type="text" id="edit_engine_engine" name="engine" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Engine</label>
+                        <input type="text" id="edit_engine_engine" name="engine" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Engine Serial #</label>
-                        <input type="text" id="edit_engine_serial" name="engine_serial_number" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Engine Serial #</label>
+                        <input type="text" id="edit_engine_serial" name="engine_serial_number" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Transmission</label>
-                        <input type="text" id="edit_transmission" name="transmission" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Transmission</label>
+                        <input type="text" id="edit_transmission" name="transmission" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Trans Serial #</label>
-                        <input type="text" id="edit_trans_serial" name="trans_serial_number" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Trans Serial #</label>
+                        <input type="text" id="edit_trans_serial" name="trans_serial_number" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Transfer Case Serial</label>
-                        <input type="text" id="edit_transfer_case" name="transfer_case_serial" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Transfer Case Serial</label>
+                        <input type="text" id="edit_transfer_case" name="transfer_case_serial" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Front Differential Serial</label>
-                        <input type="text" id="edit_front_diff" name="front_differential_serial" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Front Differential Serial</label>
+                        <input type="text" id="edit_front_diff" name="front_differential_serial" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Middle Differential Serial</label>
-                        <input type="text" id="edit_middle_diff" name="middle_differential_serial" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Middle Differential Serial</label>
+                        <input type="text" id="edit_middle_diff" name="middle_differential_serial" class="all-engine-field">
                     </div>
                     <div>
-                        <label style="font-weight:600;color:#374151;display:block;margin-bottom:4px;">Rear Differential Serial</label>
-                        <input type="text" id="edit_rear_diff" name="rear_differential_serial" style="width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;">
+                        <label class="all-engine-label">Rear Differential Serial</label>
+                        <input type="text" id="edit_rear_diff" name="rear_differential_serial" class="all-engine-field">
                     </div>
                 </div>
                 <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:12px;">

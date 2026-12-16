@@ -220,7 +220,6 @@
                     setTimeout(function(){ window.location.reload(); }, 700);
                 } else {
                     toasts(json && json.error ? json.error : 'Remove failed', true);
-                    console.log('Remove response:', json);
                 }
             }).catch(function(e){ console.error(e); toasts('Remove failed', true); });
         });

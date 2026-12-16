@@ -98,7 +98,7 @@ portal_start(__DIR__, [
                                     $dimId = (int)($row['dimension_id'] ?? 0);
 
                                     if ($eid <= 0) {
-                                        echo '<tr class="disabled-row"><td colspan="11" style="color:#888;font-style:italic;">Invalid equipment row</td></tr>';
+                                        echo '<tr class="disabled-row"><td colspan="11" class="all-dimensions-cell">Invalid equipment row</td></tr>';
                                         continue;
                                     }
 
@@ -133,7 +133,7 @@ portal_start(__DIR__, [
                                     echo '</tr>';
                                 }
                             } else {
-                                echo '<tr><td colspan="11" style="color:#888;font-style:italic;">No dimension data found.</td></tr>';
+                                echo '<tr><td colspan="11" class="all-dimensions-cell">No dimension data found.</td></tr>';
                             }
                             ?>
                             </tbody>

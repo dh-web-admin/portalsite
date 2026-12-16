@@ -456,3 +456,125 @@
                   .gc-suggest { position:absolute; background:#ffffff; border:1px solid #e6edf0; border-radius:8px; box-shadow:0 10px 24px rgba(2,6,23,0.12); z-index:20050; max-height:180px; overflow:auto; }
                   .gc-suggest-item { padding:6px 10px; cursor:pointer; font-size:12px; color:#0f172a; }
                   .gc-suggest-item:hover { background:#f8fafc; }
+
+/* Shared styles that were repeated inline in view.php */
+.bt-label {
+  font-weight: 600;
+  color: #475569;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.bt-field {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.bt-field-2 {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.bt-box {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.bt-label-2 {
+  font-weight: 700;
+  color: #0f172a;
+  margin-right: 6px;
+  font-size: 13px;
+}
+
+.bt-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.bt-label-3 {
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.bt-row-2 {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.bt-row-3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-right: 1px solid rgba(15,23,42,0.06);
+}
+
+.bt-row-4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.bt-box-2 {
+  font-weight: 800;
+  color: #0f172a;
+  font-size: 16px;
+}
+
+.bt-btn {
+  background: transparent;
+  border: 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bt-field-3 {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.bt-row-5 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bt-row-6 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.bt-label-4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+}
+
+.bt-field-4 {
+  width: 16px;
+  height: 16px;
+}
+
+.bt-text {
+  font-weight: 400;
+  color: #0f172a;
+}
+
+.bt-field-5 {
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #e6edf0;
+}

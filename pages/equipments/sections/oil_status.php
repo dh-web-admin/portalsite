@@ -48,7 +48,7 @@ portal_start(__DIR__, [
 ]);
 ?>
 					<div class="panel-wrapper">
-						<div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left" style="text-align:left;">
+						<div class="equipment-back-btn-wrapper equipment-back-btn-wrapper--top-left oil-status-box-2">
 							<a id="backBtn" href="../view.php" class="equipment-back-btn">
 								<span>Back ← </span>
 							</a>
@@ -61,14 +61,14 @@ portal_start(__DIR__, [
 							<div class="panel-wrapper">
 								<div class="oil-status-panel" id="oilStatusPanel">
 									<div id="partsContainer">
-										<div style="display:flex;justify-content:flex-end;align-items:center;margin-bottom:8px;">
+										<div class="oil-status-row-3">
 											<div>
-												<button id="showAddPartBtn" type="button" class="btn admin-only" style="padding:8px 12px;border-radius:8px;">+ Add Part</button>
+												<button id="showAddPartBtn" type="button" class="btn admin-only oil-status-btn">+ Add Part</button>
 											</div>
 										</div>
 										<table id="partsTable">
 								<thead>
-									<tr style="text-align:left;">
+									<tr class="oil-status-box-2">
 										<th>Part</th>
 										<th>Approx Capacity</th>
 										<th>Fluid Type</th>
@@ -83,7 +83,7 @@ portal_start(__DIR__, [
 									</tr>
 								</thead>
 								<tbody id="partsTbody">
-									<tr><td colspan="11" style="color:#64748b">Select an equipment below to view parts.</td></tr>
+									<tr><td colspan="11" class="oil-status-cell">Select an equipment below to view parts.</td></tr>
 								</tbody>
 								</table>
 					
@@ -99,13 +99,13 @@ portal_start(__DIR__, [
 									<!-- Alerts for low/urgent fluid conditions -->
 									<div id="fluidsAlerts" style="margin-bottom:10px;"></div>
 									<div class="oil-status-panel" id="fluidsPanel">
-										<div style="display:flex;justify-content:flex-end;align-items:center;margin-bottom:8px;">
-											<button id="changeFluidBtn" type="button" class="btn admin-only" style="padding:8px 12px;border-radius:8px;">Change Fluid</button>
+										<div class="oil-status-row-3">
+											<button id="changeFluidBtn" type="button" class="btn admin-only oil-status-btn">Change Fluid</button>
 										</div>
 										<table id="fluidsTable" style="width:100%;">
 										<thead>
 										<tr>
-												<th style="text-align:left;">Part</th>
+												<th class="oil-status-box-2">Part</th>
 												<th>Fluid Type</th>
 											<th>Current Hours</th>
 												<th>Last Changed</th>
@@ -115,7 +115,7 @@ portal_start(__DIR__, [
 										</tr>
 										</thead>
 										<tbody id="fluidsTbody">
-											<tr><td colspan="7" style="color:#64748b">Select an equipment below to view fluid status.</td></tr>
+											<tr><td colspan="7" class="oil-status-cell">Select an equipment below to view fluid status.</td></tr>
 										</tbody>
 										</table>
 									</div>
@@ -123,30 +123,30 @@ portal_start(__DIR__, [
 
 								<!-- Add Part Modal -->
 								<div id="addModal" class="admin-only" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1200;">
-									<div style="background:#fff;padding:18px;border-radius:10px;min-width:520px;max-width:95%;box-shadow:0 16px 48px rgba(2,6,23,0.3);">
-										<h3 style="margin:0 0 8px 0;">Add Part</h3>
-										<div style="display:flex;flex-direction:column;gap:8px;">
-											<input list="existingPartsList" id="partInput" name="part" placeholder="Part name" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;">
+									<div class="oil-status-dialog">
+										<h3 class="oil-status-title">Add Part</h3>
+										<div class="oil-status-row-4">
+											<input list="existingPartsList" id="partInput" name="part" placeholder="Part name" class="oil-status-field-4">
 											<datalist id="existingPartsList"></datalist>
-											<div style="display:flex;gap:8px;flex-wrap:wrap;">
-												<input id="approxCapacityInput" name="approx_capacity" placeholder="Approx Capacity" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="fluidTypeInput" name="fluid_type" placeholder="Fluid Type" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="weightInput" name="weight" placeholder="Weight" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
+											<div class="oil-status-row">
+												<input id="approxCapacityInput" name="approx_capacity" placeholder="Approx Capacity" class="oil-status-field">
+												<input id="fluidTypeInput" name="fluid_type" placeholder="Fluid Type" class="oil-status-field">
+												<input id="weightInput" name="weight" placeholder="Weight" class="oil-status-field-2">
 											</div>
-											<div style="display:flex;gap:8px;flex-wrap:wrap;">
-												<input id="mfgInput" name="mfg" placeholder="Mfg" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="supplierInput" name="supplier" placeholder="Supplier" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="unitCostInput" name="unit_cost" placeholder="Unit Cost" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
+											<div class="oil-status-row">
+												<input id="mfgInput" name="mfg" placeholder="Mfg" class="oil-status-field">
+												<input id="supplierInput" name="supplier" placeholder="Supplier" class="oil-status-field">
+												<input id="unitCostInput" name="unit_cost" placeholder="Unit Cost" class="oil-status-field-2">
 											</div>
-											<div style="display:flex;gap:8px;flex-wrap:wrap;">
-												<input id="unitInput" name="unit" placeholder="Unit" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
-												<input id="totalInput" name="total" placeholder="Total" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
-												<input id="notesInput" name="notes" placeholder="Notes" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:220px;">
-												<input id="oilLifeInput" name="oil_life" placeholder="Fluid life (hours)" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
+											<div class="oil-status-row">
+												<input id="unitInput" name="unit" placeholder="Unit" class="oil-status-field-2">
+												<input id="totalInput" name="total" placeholder="Total" class="oil-status-field-2">
+												<input id="notesInput" name="notes" placeholder="Notes" class="oil-status-field-5">
+												<input id="oilLifeInput" name="oil_life" placeholder="Fluid life (hours)" class="oil-status-field-6">
 											</div>
-											<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+											<div class="oil-status-row-5">
 												<button id="submitAddPart" type="button" class="btn admin-only" style="padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;border:none;">Save</button>
-												<button id="cancelAddPart" type="button" class="btn btn-ghost" style="padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;">Cancel</button>
+												<button id="cancelAddPart" type="button" class="btn btn-ghost oil-status-btn-2">Cancel</button>
 											</div>
 										</div>
 									</div>
@@ -154,31 +154,31 @@ portal_start(__DIR__, [
 
 								<!-- Edit Part Modal -->
 								<div id="editModal" class="admin-only" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1200;">
-									<div style="background:#fff;padding:18px;border-radius:10px;min-width:520px;max-width:95%;box-shadow:0 16px 48px rgba(2,6,23,0.3);">
-										<h3 style="margin:0 0 8px 0;">Edit Part</h3>
+									<div class="oil-status-dialog">
+										<h3 class="oil-status-title">Edit Part</h3>
 										<input type="hidden" id="editPartId">
-										<div style="display:flex;flex-direction:column;gap:8px;">
-											<input id="editPartName" placeholder="Part name" list="existingPartsList" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;">
-											<div style="display:flex;gap:8px;flex-wrap:wrap;">
-												<input id="editApproxCapacity" placeholder="Approx Capacity" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="editFluidType" placeholder="Fluid Type" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="editWeight" placeholder="Weight" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
+										<div class="oil-status-row-4">
+											<input id="editPartName" placeholder="Part name" list="existingPartsList" class="oil-status-field-4">
+											<div class="oil-status-row">
+												<input id="editApproxCapacity" placeholder="Approx Capacity" class="oil-status-field">
+												<input id="editFluidType" placeholder="Fluid Type" class="oil-status-field">
+												<input id="editWeight" placeholder="Weight" class="oil-status-field-2">
 											</div>
-											<div style="display:flex;gap:8px;flex-wrap:wrap;">
-												<input id="editMfg" placeholder="Mfg" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="editSupplier" placeholder="Supplier" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:140px;">
-												<input id="editUnitCost" placeholder="Unit Cost" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
+											<div class="oil-status-row">
+												<input id="editMfg" placeholder="Mfg" class="oil-status-field">
+												<input id="editSupplier" placeholder="Supplier" class="oil-status-field">
+												<input id="editUnitCost" placeholder="Unit Cost" class="oil-status-field-2">
 											</div>
-											<div style="display:flex;gap:8px;flex-wrap:wrap;">
-												<input id="editUnit" placeholder="Unit" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
-												<input id="editTotal" placeholder="Total" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:120px;">
-													<input id="editNotes" placeholder="Notes" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:220px;">
-													<input id="editOilLife" placeholder="Fluid life (hours)" style="padding:8px;border-radius:6px;border:1px solid #e6eef6;min-width:160px;">
+											<div class="oil-status-row">
+												<input id="editUnit" placeholder="Unit" class="oil-status-field-2">
+												<input id="editTotal" placeholder="Total" class="oil-status-field-2">
+													<input id="editNotes" placeholder="Notes" class="oil-status-field-5">
+													<input id="editOilLife" placeholder="Fluid life (hours)" class="oil-status-field-6">
 											</div>
-											<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+											<div class="oil-status-row-5">
 												<button id="submitEditPartBtn" type="button" class="btn admin-only" style="padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;border:none;">Save</button>
 												<button id="deleteEditPartBtn" type="button" class="parts-delete-btn admin-only" style="padding:8px 12px;border-radius:8px;border:none;background:#ef4444;color:#fff;">Delete</button>
-												<button id="cancelEditPartBtn" type="button" class="btn btn-ghost" style="padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;">Cancel</button>
+												<button id="cancelEditPartBtn" type="button" class="btn btn-ghost oil-status-btn-2">Cancel</button>
 											</div>
 										</div>
 									</div>
@@ -186,36 +186,36 @@ portal_start(__DIR__, [
 
 								<!-- Change Fluid Modal -->
 								<div id="changeFluidModal" class="admin-only" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1300;">
-									<div style="background:#fff;padding:18px;border-radius:10px;min-width:520px;max-width:95%;box-shadow:0 16px 48px rgba(2,6,23,0.3);">
-										<h3 id="changeFluidTitle" style="margin:0 0 8px 0;">Change Fluid</h3>
+									<div class="oil-status-dialog">
+										<h3 id="changeFluidTitle" class="oil-status-title">Change Fluid</h3>
 										<div style="margin-bottom:10px;font-size:13px;color:#4b5563;">
 											Equipment #: <span id="changeFluidEquipmentLabel" style="font-weight:700;color:#0f172a;"></span>
 										</div>
 										<div style="display:flex;flex-direction:column;gap:10px;">
-											<div style="display:flex;gap:10px;flex-wrap:wrap;">
-												<div style="flex:1 1 200px;">
-													<label for="changePartSelect" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Part</label>
-													<select id="changePartSelect" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#f9fafb;"></select>
+											<div class="oil-status-row-2">
+												<div class="oil-status-box">
+													<label for="changePartSelect" class="oil-status-label">Part</label>
+													<select id="changePartSelect" class="oil-status-field-7"></select>
 												</div>
-												<div style="flex:1 1 200px;">
-													<label for="changeFluidTypeSelect" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Fluid Type</label>
-													<select id="changeFluidTypeSelect" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#f9fafb;"></select>
-												</div>
-											</div>
-											<div style="display:flex;gap:10px;flex-wrap:wrap;">
-												<div style="flex:1 1 200px;">
-													<label for="changeDateInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Fluid change date</label>
-													<input id="changeDateInput" type="date" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
-												</div>
-												<div style="flex:1 1 200px;">
-													<label for="changeHoursInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Equipment hours</label>
-													<input id="changeHoursInput" type="number" step="0.1" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
+												<div class="oil-status-box">
+													<label for="changeFluidTypeSelect" class="oil-status-label">Fluid Type</label>
+													<select id="changeFluidTypeSelect" class="oil-status-field-7"></select>
 												</div>
 											</div>
-											<div style="display:flex;gap:10px;flex-wrap:wrap;">
+											<div class="oil-status-row-2">
+												<div class="oil-status-box">
+													<label for="changeDateInput" class="oil-status-label">Fluid change date</label>
+													<input id="changeDateInput" type="date" class="oil-status-field-3" />
+												</div>
+												<div class="oil-status-box">
+													<label for="changeHoursInput" class="oil-status-label">Equipment hours</label>
+													<input id="changeHoursInput" type="number" step="0.1" class="oil-status-field-3" />
+												</div>
+											</div>
+											<div class="oil-status-row-2">
 												<div style="flex:1 1 260px;">
-													<label for="changeByInput" style="display:block;font-size:12px;font-weight:700;color:#4b5563;margin-bottom:4px;">Changed by</label>
-													<input id="changeByInput" type="text" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;" />
+													<label for="changeByInput" class="oil-status-label">Changed by</label>
+													<input id="changeByInput" type="text" class="oil-status-field-3" />
 												</div>
 											</div>
 											<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">

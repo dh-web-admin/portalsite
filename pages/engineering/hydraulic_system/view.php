@@ -3,7 +3,7 @@
  * Engineering section page — Hydraulic Systems.
  *
  * Single unified diagram — no tab sub-navigation. _hc_diagram.php renders
- * every layer in images/hydraulic components.svg at once.
+ * every layer in images/hydraulic-components.svg at once.
  *
  * This page needs two extra action buttons ("View all components" / "View
  * Inventory") in its topbar, so — unlike the other engineering sub-pages —

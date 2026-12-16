@@ -53,28 +53,28 @@ portal_start(__DIR__, [
             <form id="editFilterForm">
                 <input type="hidden" name="filter_id" id="edit_filter_id">
                 <div id="filterNameEditDiv" style="display:none;margin-bottom:12px;">
-                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Name</label>
-                    <input type="text" name="filter_name" id="edit_filter_name" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                    <label class="all-filters-label">Filter Name</label>
+                    <input type="text" name="filter_name" id="edit_filter_name" class="all-filters-field">
                 </div>
-                <div style="margin-bottom:12px;">
-                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Date</label>
-                    <input type="date" name="filter_date" id="edit_filter_date" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                <div class="all-filters-box">
+                    <label class="all-filters-label">Filter Date</label>
+                    <input type="date" name="filter_date" id="edit_filter_date" class="all-filters-field">
                 </div>
-                <div style="margin-bottom:12px;">
-                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Hours</label>
-                    <input type="number" step="0.1" name="hours" id="edit_hours" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                <div class="all-filters-box">
+                    <label class="all-filters-label">Filter Hours</label>
+                    <input type="number" step="0.1" name="hours" id="edit_hours" class="all-filters-field">
                 </div>
-                <div style="margin-bottom:12px;">
-                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Part Number</label>
-                    <input type="text" name="part_number_1" id="edit_part_number" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                <div class="all-filters-box">
+                    <label class="all-filters-label">Filter Part Number</label>
+                    <input type="text" name="part_number_1" id="edit_part_number" class="all-filters-field">
                 </div>
-                <div style="margin-bottom:18px;">
-                    <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Make</label>
-                    <input type="text" name="make_1" id="edit_make" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                <div class="all-filters-box-2">
+                    <label class="all-filters-label">Filter Make</label>
+                    <input type="text" name="make_1" id="edit_make" class="all-filters-field">
                 </div>
-                <div style="display:flex;gap:16px;justify-content:flex-end;">
-                    <button type="button" id="cancelEditFilterBtn" style="background:#e5e7eb;color:#374151;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Cancel</button>
-                    <button type="submit" style="background:#43b77a;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Save</button>
+                <div class="all-filters-row">
+                    <button type="button" id="cancelEditFilterBtn" class="all-filters-btn">Cancel</button>
+                    <button type="submit" class="all-filters-btn-2">Save</button>
                 </div>
             </form>
         </div>
@@ -119,11 +119,11 @@ portal_start(__DIR__, [
                             <h2 style="font-size: 1.3rem; font-weight: 700; color: #374151;">All Filters Cheat-Sheet</h2>
                             <div>
                                 <button id="downloadCsvBtn" class="download-print-btn" style="margin-right:10px;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" style="margin-right:7px;vertical-align:middle;"><path stroke="#fff" stroke-width="2" d="M12 4v12m0 0l-4-4m4 4l4-4"/><rect width="20" height="14" x="2" y="6" stroke="#fff" stroke-width="2" rx="2"/></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" class="all-filters-box-3"><path stroke="#fff" stroke-width="2" d="M12 4v12m0 0l-4-4m4 4l4-4"/><rect width="20" height="14" x="2" y="6" stroke="#fff" stroke-width="2" rx="2"/></svg>
                                     Download CSV
                                 </button>
                                 <button id="printTableBtn" class="download-print-btn">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" style="margin-right:7px;vertical-align:middle;" stroke="currentColor"><rect width="18" height="14" x="3" y="7" stroke="currentColor" stroke-width="2" rx="2"/><path stroke="currentColor" stroke-width="2" d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" class="all-filters-box-3" stroke="currentColor"><rect width="18" height="14" x="3" y="7" stroke="currentColor" stroke-width="2" rx="2"/><path stroke="currentColor" stroke-width="2" d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
                                     Print Table
                                 </button>
                                 <button id="addFilterBtn" style="background: #6c7ae0; color: #fff; border: none; border-radius: 6px; padding: 8px 22px; font-size: 16px; font-weight: 600; cursor: pointer; margin-left:10px;">Add Filter</button>
@@ -133,29 +133,29 @@ portal_start(__DIR__, [
                             <div style="background:#fff; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.2); padding:32px 28px; min-width:400px; max-width:96vw;">
                                 <h3 style="margin-bottom:18px; font-size:1.18rem; font-weight:700; color:#374151;">Add Filter</h3>
                                 <form id="addFilterForm">
-                                    <div style="margin-bottom:12px;">
-                                        <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Name</label>
-                                        <input type="text" name="filter_name" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                    <div class="all-filters-box">
+                                        <label class="all-filters-label">Filter Name</label>
+                                        <input type="text" name="filter_name" class="all-filters-field">
                                     </div>
-                                    <div style="margin-bottom:12px;">
-                                        <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Date</label>
-                                        <input type="date" name="filter_date" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                    <div class="all-filters-box">
+                                        <label class="all-filters-label">Filter Date</label>
+                                        <input type="date" name="filter_date" class="all-filters-field">
                                     </div>
-                                    <div style="margin-bottom:12px;">
-                                        <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Hours</label>
-                                        <input type="number" step="0.1" name="hours" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                    <div class="all-filters-box">
+                                        <label class="all-filters-label">Filter Hours</label>
+                                        <input type="number" step="0.1" name="hours" class="all-filters-field">
                                     </div>
-                                    <div style="margin-bottom:12px;">
-                                        <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Part Number</label>
-                                        <input type="text" name="part_number_1" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                    <div class="all-filters-box">
+                                        <label class="all-filters-label">Filter Part Number</label>
+                                        <input type="text" name="part_number_1" class="all-filters-field">
                                     </div>
-                                    <div style="margin-bottom:18px;">
-                                        <label style="font-weight:600;color:#374151;margin-bottom:4px;display:block;">Filter Make</label>
-                                        <input type="text" name="make_1" style="width:100%;padding:10px 12px;border-radius:6px;border:1px solid #d1d5db;font-size:15px;">
+                                    <div class="all-filters-box-2">
+                                        <label class="all-filters-label">Filter Make</label>
+                                        <input type="text" name="make_1" class="all-filters-field">
                                     </div>
-                                    <div style="display:flex;gap:16px;justify-content:flex-end;">
-                                        <button type="button" id="cancelAddFilterBtn" style="background:#e5e7eb;color:#374151;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Cancel</button>
-                                        <button type="submit" style="background:#43b77a;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.15s;">Save</button>
+                                    <div class="all-filters-row">
+                                        <button type="button" id="cancelAddFilterBtn" class="all-filters-btn">Cancel</button>
+                                        <button type="submit" class="all-filters-btn-2">Save</button>
                                     </div>
                                 </form>
                             </div>

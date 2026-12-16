@@ -37,7 +37,6 @@ var PAGE_DATA = (function(){
 
 // Add Part Modal Logic
 document.addEventListener('DOMContentLoaded', function(){
-	console.log('Modal script loaded');
 	var modal = document.getElementById('addPartModal');
 	var openBtn = document.getElementById('addPartBtn');
 	var closeBtn = document.getElementById('closeModalBtn');
@@ -55,13 +54,8 @@ document.addEventListener('DOMContentLoaded', function(){
 	var supplierDirectoryCache = null;
 	var supplierDirectoryPromise = null;
 	
-	console.log('Modal:', modal);
-	console.log('Open button:', openBtn);
-	
 	if (openBtn && modal) {
-		console.log('Adding click listener to button');
 		openBtn.addEventListener('click', function(){
-			console.log('Button clicked!');
 			// Open in ADD mode
 			isEditMode = false;
 			originalPartName = '';
@@ -73,8 +67,6 @@ document.addEventListener('DOMContentLoaded', function(){
 			if (form) form.reset();
 			modal.style.display = 'flex';
 		});
-	} else {
-		console.log('Missing elements - openBtn:', !!openBtn, 'modal:', !!modal);
 	}
 	
 	function closeModal(){

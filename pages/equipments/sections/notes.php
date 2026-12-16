@@ -239,7 +239,7 @@ portal_start(__DIR__, [
                             ?>
                                 <div class="notes-item">
                                     <button type="button" class="btn-edit-pencil" title="Edit note" data-id="<?php echo (int)$row['id']; ?>">✏</button>
-                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this note?');">
+                                    <form method="POST" class="notes-box" onsubmit="return confirm('Are you sure you want to delete this note?');">
                                         <input type="hidden" name="delete_id" value="<?php echo (int)$row['id']; ?>">
                                         <button type="submit" class="btn-delete-x" title="Delete note">×</button>
                                     </form>
@@ -251,8 +251,8 @@ portal_start(__DIR__, [
                                                 <input type="hidden" name="edit_id" value="<?php echo (int)$row['id']; ?>">
                                                 <textarea name="edit_text" class="inline-edit-textarea" rows="3"><?php echo htmlspecialchars($row['item_text']); ?></textarea>
                                                 <div class="inline-edit-actions">
-                                                    <button type="submit" class="btn-save" style="padding:7px 16px;font-size:13px;">Save</button>
-                                                    <button type="button" class="btn-cancel btn-edit-cancel" style="padding:7px 16px;font-size:13px;">Cancel</button>
+                                                    <button type="submit" class="btn-save notes-btn">Save</button>
+                                                    <button type="button" class="btn-cancel btn-edit-cancel notes-btn">Cancel</button>
                                                 </div>
                                             </form>
                                             <?php if (!empty($noteAtts)) { ?>
@@ -268,7 +268,7 @@ portal_start(__DIR__, [
                                                         <span class="att-icon"><?php echo $icon; ?></span>
                                                         <span class="att-name"><?php echo htmlspecialchars($att['original_name']); ?></span>
                                                     </a>
-                                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this attachment?');">
+                                                    <form method="POST" class="notes-box" onsubmit="return confirm('Delete this attachment?');">
                                                         <input type="hidden" name="delete_attachment_id" value="<?php echo (int)$att['id']; ?>">
                                                         <button type="submit" class="btn-delete-att" title="Remove attachment">×</button>
                                                     </form>

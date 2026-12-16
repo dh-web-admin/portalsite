@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../../session_init.php'; // login check if this file is opened directly
 /**
  * Interactive hydraulic diagram — single unified view of every layer in
- * assets/images/hydraulic components.svg (no more per-tab layer switching).
+ * assets/images/hydraulic-components.svg (no more per-tab layer switching).
  *
  * Source structure, per top-level <g inkscape:groupmode="layer">:
  *   Each direct child of a layer is a per-component WRAPPER group, itself
@@ -29,7 +29,7 @@ require_once __DIR__ . '/../../../session_init.php'; // login check if this file
  *     number opens in the side panel, until you click blank space.
  */
 
-$hcSvgFile = __DIR__ . '/assets/images/hydraulic components.svg';
+$hcSvgFile = __DIR__ . '/assets/images/hydraulic-components.svg';
 $hcInline = '';
 
 if (!function_exists('hc_force_visible')) {
