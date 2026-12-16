@@ -195,7 +195,7 @@
 }
 
 .tiles--list .tile:hover h2 {
-  transform: none;
+  transform: translateX(6px);
   color: var(--acc, #1e40af);
 }
 
@@ -267,6 +267,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tiles--list .tile:hover,
+  .tiles--list .tile:hover h2,
   .tiles--list .tile:hover .tile-arrow {
     transform: none;
   }
