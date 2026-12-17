@@ -346,31 +346,117 @@
       });
   }
 
+  // ---------- upload: one file at a time, in pieces, with progress ----------
+  // Pieces keep every request far under Cloudflare's 100 MB limit
+  // (assets/js/chunked-upload.js, src/upload_chunks.php).
+  var progressEl = document.getElementById('docsProgress');
+  var queue = [];
+  var running = false;
+  var cancelCtl = null;
+  var hideTimer = null;
+  var fmt = function (n) { return window.ChunkedUpload ? ChunkedUpload.formatBytes(n) : sizeText(n); };
+
+  function renderProgress() {
+    if (!progressEl) return;
+    clearTimeout(hideTimer);
+    var total = 0, sent = 0, done = 0, failed = 0;
+    queue.forEach(function (q) {
+      total += q.file.size;
+      sent += q.state === 'waiting' ? 0 : (q.state === 'sending' ? q.sent : q.file.size);
+      if (q.state === 'done') done++;
+      if (q.state === 'error' || q.state === 'cancelled') failed++;
+    });
+    var finished = !running;
+    var pct = total ? Math.floor(sent / total * 100) : 0;
+    var head = finished
+      ? (failed ? done + ' of ' + queue.length + ' added · ' + failed + ' not added' : (queue.length === 1 ? 'Upload complete' : 'All ' + queue.length + ' files added'))
+      : 'Uploading ' + Math.min(done + failed + 1, queue.length) + ' of ' + queue.length + ' · ' + pct + '%';
+    progressEl.hidden = false;
+    progressEl.className = 'docs-progress' + (finished ? (failed ? ' is-warn' : ' is-done') : '');
+    progressEl.innerHTML =
+      '<div class="docs-progress-head"><span class="docs-progress-title" role="status">' + esc(head) + '</span>' +
+      '<button type="button" class="docs-progress-btn" data-upload-' + (finished ? 'close' : 'cancel') + '>' + (finished ? 'Close' : 'Cancel') + '</button></div>' +
+      (queue.length > 1 ? '<div class="docs-bar docs-bar--total"><span style="width:' + pct + '%"></span></div>' : '') +
+      '<ul class="docs-up-list">' + queue.map(function (q) {
+        var p = q.file.size ? Math.floor((q.state === 'sending' ? q.sent : (q.state === 'waiting' ? 0 : q.file.size)) / q.file.size * 100) : 0;
+        var text = q.state === 'waiting' ? 'Waiting · ' + fmt(q.file.size)
+          : q.state === 'sending' ? (q.sent >= q.file.size ? 'Saving…' : p + '% · ' + fmt(q.sent) + ' of ' + fmt(q.file.size))
+          : q.note;
+        return '<li class="docs-up is-' + q.state + '"><span class="docs-up-name" title="' + esc(q.file.name) + '">' + esc(q.file.name) + '</span>' +
+          '<span class="docs-up-state">' + esc(text) + '</span>' +
+          '<span class="docs-bar"><span style="width:' + (q.state === 'error' || q.state === 'cancelled' ? 100 : p) + '%"></span></span></li>';
+      }).join('') + '</ul>';
+    if (finished && !failed) hideTimer = setTimeout(closeProgress, 5000);
+  }
+  function closeProgress() {
+    if (running || !progressEl) return;
+    queue = [];
+    progressEl.hidden = true;
+    progressEl.innerHTML = '';
+  }
+  if (progressEl) {
+    progressEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-upload-cancel]') && cancelCtl) cancelCtl.abort();
+      if (e.target.closest('[data-upload-close]')) closeProgress();
+    });
+  }
+  window.addEventListener('beforeunload', function (e) {
+    if (running) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  // What the server did with one finished file.
+  function outcome(q, res) {
+    var errors = (res && res.errors) || [];
+    if (res && res.success && (res.already || []).length) { q.state = 'done'; q.note = 'Already on this truck'; }
+    else if (res && res.success && (res.reused || []).length) { q.state = 'done'; q.note = 'Added · the same file was already stored, so it is shared'; }
+    else if (res && res.success) { q.state = 'done'; q.note = 'Uploaded · ' + fmt(q.file.size); }
+    else { q.state = 'error'; q.note = errors.join(' ') || (res && res.error) || 'Not added'; }
+  }
+
+  function runQueue() {
+    if (running) return;
+    var q = queue.filter(function (x) { return x.state === 'waiting'; })[0];
+    if (!q) { renderProgress(); return; }
+    running = true;
+    if (!cancelCtl || cancelCtl.signal.aborted) cancelCtl = new AbortController();
+    q.state = 'sending';
+    q.sent = 0;
+    renderProgress();
+    var last = 0;
+    ChunkedUpload.send('../api/add_equipment_upload.php', q.file, { equipment_id: D.equipmentId, field: D.field }, {
+      signal: cancelCtl.signal,
+      onProgress: function (sent) {
+        q.sent = sent;
+        var now = Date.now();
+        if (now - last > 120 || sent >= q.file.size) { last = now; renderProgress(); }
+      }
+    }).then(function (res) {
+      outcome(q, res);
+      if (q.state === 'done') return refresh(true).catch(function () { /* the list catches up next time */ });
+    }, function (err) {
+      if (err && err.name === 'AbortError') {
+        queue.forEach(function (x) { if (x.state === 'waiting' || x.state === 'sending') { x.state = 'cancelled'; x.note = 'Cancelled'; } });
+      } else {
+        q.state = 'error';
+        q.note = (err && err.message) || 'Upload failed';
+      }
+    }).then(function () {
+      running = false;
+      runQueue();
+    });
+  }
+
   function upload(list) {
     if (!CAN_EDIT || !list || !list.length) return;
-    var fd = new FormData();
-    fd.append('equipment_id', D.equipmentId);
-    fd.append('field', D.field);
-    Array.prototype.forEach.call(list, function (f) { fd.append('files[]', f); });
-    setStatus('Uploading ' + plural(list.length, 'file') + '…', 'busy');
-    fetch('../api/add_equipment_upload.php', { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function (r) { return r.json().catch(function () { return { success: false }; }); })
-      .then(function (res) {
-        var errors = (res && res.errors) || [];
-        var reused = (res && res.reused) || [];
-        var already = (res && res.already) || [];
-        var fresh = res && res.success ? list.length - errors.length - reused.length - already.length : 0;
-        var parts = [];
-        if (fresh > 0) parts.push(plural(fresh, 'file') + ' uploaded.');
-        if (reused.length) parts.push(reused.join(', ') + ': another truck already has this file, so it is shared instead of stored twice.');
-        if (already.length) parts.push(already.join(', ') + ': this truck already has it.');
-        if (errors.length) parts.push(errors.join(' '));
-        if (!parts.length) parts.push('Upload failed.');
-        setStatus(parts.join(' '), errors.length ? (fresh || reused.length ? 'warn' : 'error') : '');
-        // The newest file comes first: show it.
-        return refresh(true);
-      })
-      .catch(function (err) { setStatus('Upload failed: ' + (err && err.message ? err.message : 'network error'), 'error'); });
+    if (!window.ChunkedUpload) { setStatus('The uploader did not load. Reload the page and try again.', 'error'); return; }
+    if (!running) queue = queue.filter(function (q) { return q.state === 'waiting'; });
+    Array.prototype.forEach.call(list, function (f) {
+      if (!f.size) queue.push({ file: f, state: 'error', note: 'This file is empty', sent: 0 });
+      else queue.push({ file: f, state: 'waiting', sent: 0, note: '' });
+    });
+    if (statusEl) statusEl.hidden = true;
+    renderProgress();
+    runQueue();
   }
 
   function removeFile(id) {

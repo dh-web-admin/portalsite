@@ -108,3 +108,32 @@
 .docs-pdf-page canvas { display: block; width: 100%; height: auto; }
 .docs-pdf-loading { margin: auto; color: #64748b; font-size: 14px; }
 .docs-pdf > .docs-viewer-empty { margin: auto; }
+
+/* Upload progress: one row per file, plus the total when there are several. */
+.docs-progress { margin: 0 0 10px; padding: 10px; border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; }
+.docs-progress.is-done { border-color: #a7f3d0; background: #ecfdf5; }
+.docs-progress.is-warn { border-color: #fde68a; background: #fffbeb; }
+.docs-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.docs-progress-title { font-size: 13px; font-weight: 700; color: #1e3a8a; }
+.docs-progress.is-done .docs-progress-title { color: #047857; }
+.docs-progress.is-warn .docs-progress-title { color: #92400e; }
+.docs-progress-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.docs-progress-btn:hover { background: #f1f5f9; }
+.docs-bar { display: block; height: 6px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+.docs-bar > span { display: block; height: 100%; width: 0; background: #2563eb; border-radius: 999px; transition: width 0.2s linear; }
+.docs-bar--total { height: 8px; margin-bottom: 8px; }
+.docs-up-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 220px; overflow-y: auto; }
+.docs-up { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font-size: 12px; }
+.docs-up-name { font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-up-state { color: #475569; text-align: right; white-space: nowrap; }
+.docs-up .docs-bar { grid-column: 1 / -1; height: 4px; }
+.docs-up.is-sending .docs-bar > span { background-image: linear-gradient(90deg, #2563eb 0%, #60a5fa 50%, #2563eb 100%); background-size: 200% 100%; animation: docs-busy 1.2s linear infinite; }
+@keyframes docs-busy { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.docs-up.is-done .docs-bar > span { background: #10b981; }
+.docs-up.is-done .docs-up-state { color: #047857; }
+.docs-up.is-error .docs-bar > span, .docs-up.is-cancelled .docs-bar > span { background: #f87171; }
+.docs-up.is-error .docs-up-state { color: #b91c1c; white-space: normal; text-align: left; grid-column: 1 / -1; }
+.docs-up.is-cancelled .docs-up-state { color: #64748b; }
+@media (prefers-reduced-motion: reduce) { .docs-up.is-sending .docs-bar > span { animation: none; } .docs-bar > span { transition: none; } }
+.docs-progress.is-done .docs-bar--total > span { background: #10b981; }
+.docs-progress.is-warn .docs-bar--total > span { background: #f59e0b; }

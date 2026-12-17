@@ -48,7 +48,7 @@ foreach ($labels as $id => $label) $machines[] = ['id' => $id, 'label' => $label
 portal_start(__DIR__, [
     'title' => $docTitle,
     'css'   => ['equipment_documents.css'],
-    'js'    => ['equipment_documents.js'],
+    'js'    => ['/assets/js/chunked-upload.js', 'equipment_documents.js'],
     'page_data' => [
         'canEdit'     => $canEdit,
         'equipmentId' => $equipment_id,
@@ -91,6 +91,7 @@ portal_start(__DIR__, [
             </div>
             <?php if ($docIntro !== ''): ?><p class="docs-intro"><?php echo htmlspecialchars($docIntro); ?></p><?php endif; ?>
             <div class="docs-status" id="docsStatus" role="status" hidden></div>
+            <?php if ($canEdit): ?><div class="docs-progress" id="docsProgress" aria-live="polite" hidden></div><?php endif; ?>
             <ul class="docs-list" id="docsList" role="listbox" aria-label="<?php echo htmlspecialchars($docTitle); ?>"></ul>
             <?php if ($canEdit): ?>
             <div class="docs-drop" id="docsDrop" aria-hidden="true">Drop files to upload them to this truck</div>

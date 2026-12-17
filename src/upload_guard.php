@@ -11,7 +11,8 @@
  *
  *   safe_upload_extension($file, $allowed = null): ?string
  *       Full check. $file is a ['name' => ..., 'tmp_name' => ...] array
- *       (works with a single $_FILES entry or one slice of a multi-file one).
+ *       (works with a single $_FILES entry or one slice of a multi-file one,
+ *       or a whole file assembled by src/upload_chunks.php).
  *         - rejects dangerous extensions unconditionally
  *         - if the name claims an image type, the bytes must really be an image
  *         - if the bytes are an image but the name is not, reject (polyglot)
@@ -39,7 +40,9 @@ function safe_upload_extension(array $file, ?array $allowed = null): ?string
 {
     $tmp  = $file['tmp_name'] ?? '';
     $name = $file['name'] ?? '';
-    if ($tmp === '' || !is_uploaded_file($tmp)) {
+    // Uploaded by PHP, or put together from pieces by src/upload_chunks.php.
+    $assembled = function_exists('upload_chunk_is_assembled') && $tmp !== '' && upload_chunk_is_assembled($tmp);
+    if ($tmp === '' || (!is_uploaded_file($tmp) && !$assembled)) {
         return null;
     }
 
@@ -55,8 +58,7 @@ function safe_upload_extension(array $file, ?array $allowed = null): ?string
     if (function_exists('finfo_open')) {
         $fi = finfo_open(FILEINFO_MIME_TYPE);
         if ($fi) {
-            $mime = (string) finfo_file($fi, $tmp);
-            finfo_close($fi);
+            $mime = (string) finfo_file($fi, $tmp);   // freed on its own (finfo_close is deprecated in PHP 8.5)
         }
     }
 

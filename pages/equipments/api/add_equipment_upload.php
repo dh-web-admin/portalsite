@@ -50,11 +50,27 @@ if (!isset($_POST['equipment_id'])) {
 $equipment_id = intval($_POST['equipment_id']);
 $field = isset($_POST['field']) ? $_POST['field'] : 'dimension';
 
+require_once __DIR__ . '/../../../src/upload_guard.php';
+require_once __DIR__ . '/../../../src/upload_chunks.php';
 
-// Support both single and multiple file uploads
 $files = [];
-if (isset($_FILES['files'])) {
-    // Multiple files (from files[])
+$errors = [];
+// A file sent in pieces (assets/js/chunked-upload.js): see src/upload_chunks.php.
+$chunk = upload_chunk_receive();
+if ($chunk !== null) {
+    if (isset($chunk['error'])) {
+        http_response_code($chunk['status']);
+        echo json_encode(['success' => false, 'error' => $chunk['error'], 'errors' => [$chunk['error']]]
+            + (isset($chunk['received']) ? ['received' => $chunk['received']] : []));
+        exit;
+    }
+    if (!$chunk['done']) {
+        echo json_encode(['success' => true, 'done' => false, 'received' => $chunk['received']]);
+        exit;
+    }
+    $files[] = $chunk['file'];
+} elseif (isset($_FILES['files'])) {
+    // Older callers: several files in one request (files[]).
     for ($i = 0; $i < count($_FILES['files']['name']); $i++) {
         if ($_FILES['files']['error'][$i] === UPLOAD_ERR_OK) {
             $files[] = [
@@ -63,10 +79,12 @@ if (isset($_FILES['files'])) {
                 'type' => $_FILES['files']['type'][$i],
                 'size' => $_FILES['files']['size'][$i],
             ];
+        } elseif ($_FILES['files']['error'][$i] !== UPLOAD_ERR_NO_FILE) {
+            $errors[] = upload_error_text((int)$_FILES['files']['error'][$i], (string)$_FILES['files']['name'][$i]);
         }
     }
 } elseif (isset($_FILES['file'])) {
-    // Single file (from file)
+    // Older callers: one file (file).
     if ($_FILES['file']['error'] === UPLOAD_ERR_OK) {
         $files[] = [
             'name' => $_FILES['file']['name'],
@@ -74,12 +92,14 @@ if (isset($_FILES['files'])) {
             'type' => $_FILES['file']['type'],
             'size' => $_FILES['file']['size'],
         ];
+    } else {
+        $errors[] = upload_error_text((int)$_FILES['file']['error'], (string)$_FILES['file']['name']);
     }
 }
 
 if (empty($files)) {
     http_response_code(400);
-    echo json_encode(['error' => 'No file uploaded']);
+    echo json_encode(['success' => false, 'error' => $errors ? implode(' ', $errors) : 'No file uploaded', 'errors' => $errors ?: ['No file uploaded']]);
     exit;
 }
 
@@ -104,6 +124,7 @@ if (!is_dir($uploadDir)) {
     if (!@mkdir($uploadDir, 0777, true)) {
         $err = error_get_last();
         error_log('add_equipment_upload: unable to create ' . $uploadDir . ' - ' . json_encode($err));
+        foreach ($files as $f) upload_chunk_discard($f);
         http_response_code(500);
         echo json_encode(['success' => false, 'error' => 'Unable to create upload directory']);
         exit;
@@ -111,19 +132,18 @@ if (!is_dir($uploadDir)) {
 }
 if (!is_writable($uploadDir)) {
     error_log('add_equipment_upload: directory not writable: ' . $uploadDir);
+    foreach ($files as $f) upload_chunk_discard($f);
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'Upload directory not writable']);
     exit;
 }
 
 $successCount = 0;
-$errors = [];
 $uploadedFiles = [];
 $reused = [];     // the same file was already stored (for another machine): attached, not stored again
 $already = [];    // this machine already has it here
 
 $seenFiles = [];
-require_once __DIR__ . '/../../../src/upload_guard.php';
 require_once __DIR__ . '/../equipment_lib.php';
 equipment_uploads_ensure($conn);
 $uploaded_by = isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 0;
@@ -131,11 +151,12 @@ foreach ($files as $file) {
     $ext = safe_upload_extension($file);
     if ($ext === null) {
         $errors[] = 'File type not allowed: ' . $file['name'];
+        upload_chunk_discard($file);
         continue;
     }
 
     // A file is stored once: the same content uploaded again is attached, not copied.
-    $sha = is_uploaded_file($file['tmp_name']) ? hash_file('sha256', $file['tmp_name']) : null;
+    $sha = upload_file_is_ours($file) ? hash_file('sha256', $file['tmp_name']) : null;
     $same = $sha ? equipment_upload_same_file($conn, $sha, (int)$file['size']) : null;
     if ($same) {
         $sameName = equipment_upload_name($same);
@@ -179,23 +200,10 @@ foreach ($files as $file) {
     // Prevent duplicate DB insert for the same file in a single request
     if (isset($seenFiles[$fileUrl])) continue;
     $seenFiles[$fileUrl] = true;
-    $moved = false;
-    if (is_uploaded_file($file['tmp_name'])) {
-        if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-            $moved = true;
-        } else {
-            // Try fallback copy (some container setups disallow move_uploaded_file)
-            if (@copy($file['tmp_name'], $targetPath)) {
-                $moved = true;
-                @unlink($file['tmp_name']);
-            } else {
-                error_log('add_equipment_upload: move/copy failed for ' . $file['tmp_name'] . ' -> ' . $targetPath);
-            }
-        }
-        if ($moved) {
-            // Ensure reasonable permissions
-            @chmod($targetPath, 0644);
-        }
+    // Moves an uploaded file, or an assembled one (copying when the folders are on different disks).
+    $moved = upload_store_file($file, $targetPath);
+    if (!$moved) {
+        error_log('add_equipment_upload: move/copy failed for ' . $file['tmp_name'] . ' -> ' . $targetPath);
     }
 
     if ($moved) {
@@ -223,9 +231,12 @@ foreach ($files as $file) {
     }
 }
 
+// An assembled file that was not kept (wrong type, an error) is not left behind.
+foreach ($files as $f) upload_chunk_discard($f);
+
 if ($successCount > 0) {
     echo json_encode(['success' => true, 'uploaded' => $uploadedFiles, 'reused' => $reused, 'already' => $already, 'errors' => $errors]);
 } else {
     http_response_code(500);
-    echo json_encode(['success' => false, 'errors' => $errors]);
+    echo json_encode(['success' => false, 'error' => implode(' ', $errors), 'errors' => $errors]);
 }
