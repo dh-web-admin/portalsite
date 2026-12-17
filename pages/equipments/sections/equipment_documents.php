@@ -1,8 +1,10 @@
 <?php
 /**
- * Shared page for one equipment's documents (Manuals, Warranty): the files
- * with upload (button or drag and drop) and delete, and a preview of the
- * selected one (PDFs and images inline) with open, download and print.
+ * Shared page for one equipment's documents (Manuals, Warranty): the files as
+ * large tiles (like File Explorer) with Preview and Delete on each, upload by
+ * button or drag and drop with progress, and a preview window (PDFs and
+ * images inline) with open, download and print. Tiles, preview and upload
+ * queue come from assets/js/file-tiles.js.
  * Included by manuals.php and warranty.php, which set $docField, $docTitle,
  * $docNoun and $docIntro first. Files live in the uploads table under that field.
  *
@@ -47,8 +49,8 @@ foreach ($labels as $id => $label) $machines[] = ['id' => $id, 'label' => $label
 
 portal_start(__DIR__, [
     'title' => $docTitle,
-    'css'   => ['equipment_documents.css'],
-    'js'    => ['/assets/js/chunked-upload.js', 'equipment_documents.js'],
+    'css'   => ['/assets/css/file-tiles.css', 'equipment_documents.css'],
+    'js'    => ['/assets/js/chunked-upload.js', '/assets/js/file-tiles.js', 'equipment_documents.js'],
     'page_data' => [
         'canEdit'     => $canEdit,
         'equipmentId' => $equipment_id,
@@ -76,41 +78,27 @@ portal_start(__DIR__, [
         </div>
     </div>
 
-    <div class="docs-grid">
-        <section class="docs-card docs-files" id="docsFiles" aria-labelledby="docsFilesTitle">
-            <div class="docs-card-head">
-                <h3 id="docsFilesTitle"><?php echo htmlspecialchars($docTitle); ?> <span class="docs-count" id="docsCount"></span></h3>
-                <?php if ($canEdit): ?>
-                <div class="docs-actions">
-                    <?php if ($docShareable): ?>
-                    <button type="button" class="docs-btn" id="docsAttachBtn" hidden title="Add a <?php echo htmlspecialchars($docNoun); ?> another truck already has. The file is stored once and shared.">Use existing</button>
-                    <?php endif; ?>
-                    <button type="button" class="docs-btn docs-btn--primary" id="docsUploadBtn">Upload new</button>
-                </div>
-                <?php endif; ?>
-            </div>
-            <?php if ($docIntro !== ''): ?><p class="docs-intro"><?php echo htmlspecialchars($docIntro); ?></p><?php endif; ?>
-            <div class="docs-status" id="docsStatus" role="status" hidden></div>
-            <?php if ($canEdit): ?><div class="docs-progress" id="docsProgress" aria-live="polite" hidden></div><?php endif; ?>
-            <ul class="docs-list" id="docsList" role="listbox" aria-label="<?php echo htmlspecialchars($docTitle); ?>"></ul>
+    <section class="docs-card docs-files" id="docsFiles" aria-labelledby="docsFilesTitle">
+        <div class="docs-card-head">
+            <h3 id="docsFilesTitle"><?php echo htmlspecialchars($docTitle); ?> <span class="docs-count" id="docsCount"></span></h3>
             <?php if ($canEdit): ?>
-            <div class="docs-drop" id="docsDrop" aria-hidden="true">Drop files to upload them to this truck</div>
-            <input type="file" id="docsFileInput" multiple hidden>
-            <?php endif; ?>
-        </section>
-
-        <section class="docs-card docs-preview" aria-labelledby="docsPreviewTitle">
-            <div class="docs-card-head">
-                <h3 id="docsPreviewTitle">Preview</h3>
-                <div class="docs-actions">
-                    <a class="docs-btn" id="docsOpen" target="_blank" rel="noopener" aria-disabled="true">Open</a>
-                    <a class="docs-btn" id="docsDownload" aria-disabled="true">Download</a>
-                    <button type="button" class="docs-btn" id="docsPrint" disabled>Print</button>
-                </div>
+            <div class="docs-actions">
+                <?php if ($docShareable): ?>
+                <button type="button" class="docs-btn" id="docsAttachBtn" hidden title="Add a <?php echo htmlspecialchars($docNoun); ?> another truck already has. The file is stored once and shared.">Use existing</button>
+                <?php endif; ?>
+                <button type="button" class="docs-btn docs-btn--primary" id="docsUploadBtn">Upload new</button>
             </div>
-            <div class="docs-viewer" id="docsViewer"></div>
-        </section>
-    </div>
+            <?php endif; ?>
+        </div>
+        <?php if ($docIntro !== ''): ?><p class="docs-intro"><?php echo htmlspecialchars($docIntro); ?><?php if ($canEdit): ?> You can also drop files anywhere on this card.<?php endif; ?></p><?php endif; ?>
+        <div class="docs-status" id="docsStatus" role="status" hidden></div>
+        <?php if ($canEdit): ?><div class="up-panel" id="docsProgress" aria-live="polite" hidden></div><?php endif; ?>
+        <ul class="ft-grid" id="docsList" aria-label="<?php echo htmlspecialchars($docTitle); ?>"></ul>
+        <?php if ($canEdit): ?>
+        <div class="docs-drop" id="docsDrop" aria-hidden="true">Drop files to upload them to this truck</div>
+        <input type="file" id="docsFileInput" multiple hidden>
+        <?php endif; ?>
+    </section>
 </div>
 
 <?php if ($canEdit && $docShareable): ?>

@@ -122,7 +122,8 @@ function equipment_documents(mysqli $conn, int $equipmentId, string $field, bool
     $labels = equipment_labels($conn);
     // Every machine's files of this kind, by stored file.
     $byFile = [];
-    $stmt = $conn->prepare('SELECT id, equipment_id, filename, file_url, original_name, size_bytes, created_at FROM uploads WHERE field = ? ORDER BY created_at DESC, id DESC');
+    // SELECT *: sha256 only exists once the first deduplicating upload added it.
+    $stmt = $conn->prepare('SELECT * FROM uploads WHERE field = ? ORDER BY created_at DESC, id DESC');
     $stmt->bind_param('s', $field);
     $stmt->execute();
     $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -158,11 +159,34 @@ function equipment_documents(mysqli $conn, int $equipmentId, string $field, bool
     }
 
     if ($withOthers) {
+        // "Use existing" offers only what this truck does not have yet: not the
+        // same stored file, not the same content stored under another name
+        // (sha256), not a copy with the same name and size. Copies of one file
+        // on several trucks show once.
+        $nameKey = fn(array $r): string => mb_strtolower(trim((string)$r['original_name'])) . '|' . (int)$r['size_bytes'];
+        $mine = ['sha' => [], 'name' => []];
+        foreach ($rows as $r) {
+            if ((int)$r['equipment_id'] !== $equipmentId) continue;
+            if (!empty($r['sha256'])) $mine['sha'][$r['sha256']] = true;
+            if ((int)$r['size_bytes'] > 0) $mine['name'][$nameKey($r)] = true;
+        }
+        $offer = [];
         foreach ($byFile as $stored => $f) {
+            $r = $f['row'];
             if (isset($f['machines'][$equipmentId]) || !$exists($stored)) continue;
-            $machines = array_values($f['machines']);
+            if (!empty($r['sha256']) && isset($mine['sha'][$r['sha256']])) continue;
+            if ((int)$r['size_bytes'] > 0 && isset($mine['name'][$nameKey($r)])) continue;
+            $key = !empty($r['sha256']) ? 'h:' . $r['sha256'] : 'f:' . $stored;
+            if (isset($offer[$key])) {
+                $offer[$key]['machines'] += $f['machines'];
+                continue;
+            }
+            $offer[$key] = ['id' => (int)$r['id'], 'name' => $r['original_name'] ?: $stored, 'machines' => $f['machines']];
+        }
+        foreach ($offer as $o) {
+            $machines = array_values($o['machines']);
             natcasesort($machines);
-            $out['others'][] = ['id' => (int)$f['row']['id'], 'name' => $f['row']['original_name'] ?: $stored, 'machines' => array_values($machines)];
+            $out['others'][] = ['id' => $o['id'], 'name' => $o['name'], 'machines' => array_values($machines)];
         }
         usort($out['others'], fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
     }

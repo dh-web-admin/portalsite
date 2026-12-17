@@ -4,19 +4,17 @@
  */
 require_once __DIR__ . '/../../../src/bootstrap.php';
 
-// Unlike the plainer equipments pages, this admin-hide block is NOT redundant
-// with the automatic one in src/permissions.php: it deliberately leaves
-// #uploadImagesBtn / #uploadBtnContainer out of both its own CSS list and its
-// JS id-exception, while the automatic block's CSS list *does* hide
-// #uploadImagesBtn. Relying on the automatic block alone would hide the
-// upload button for non-editors when the original never did. Kept as-is.
+// Unlike the plainer equipments pages, this page adds its own view-only
+// block (all_dimensions_hide.*) for viewers without edit rights. The image
+// panel's own controls (Upload images, Delete on each tile) are drawn by
+// all_dimensions.js only when page data says canEdit.
 //
 // This used to be echoed raw before portal_start() ran, landing before the
 // doctype. Routing it through portal_start()'s css/js opts instead puts it
 // in <head> and at the end of <body> where it belongs, with no behavior
 // change for either permission branch.
-$css = ['all_dimensions.css'];
-$js  = ['all_dimensions.js'];
+$css = ['/assets/css/file-tiles.css', 'all_dimensions.css'];
+$js  = ['/assets/js/chunked-upload.js', '/assets/js/file-tiles.js', 'all_dimensions.js'];
 if (!can_edit_page('equipments')) {
     $css[] = 'all_dimensions_hide.css';
     $js[]  = 'all_dimensions_hide.js';
@@ -26,6 +24,11 @@ portal_start(__DIR__, [
     'title' => 'Dimension Cheat Sheet',
     'css'   => $css,
     'js'    => $js,
+    'page_data' => [
+        'canEdit' => can_edit_page('equipments'),
+        // PDF.js for the preview window (images here, but the window is shared).
+        'pdfjs'   => base_url('/assets/vendor/pdfjs/'),
+    ],
 ]);
 ?>
                 <div class="page-top-bar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; width:100%;">
@@ -52,7 +55,7 @@ portal_start(__DIR__, [
                 </div>
 
                 <div style="display:flex; flex-direction:row; gap:40px; align-items:flex-start; min-height:480px; width:100%;">
-                    <div class="dimension-table-area" style="flex:2 1 0; min-width:700px; max-width:70vw;">
+                    <div class="dimension-table-area" style="flex:2 1 0; min-width:0; max-width:70vw;">
                         <table class="dimension-table">
                             <thead>
                             <tr>
@@ -145,28 +148,19 @@ portal_start(__DIR__, [
                             <span id="dimensionImageCountMsg" style="color:#374151;font-weight:600;font-size:1.1rem;"></span>
                         </div>
 
-                        <div id="uploadBtnContainer">
-                            <button id="uploadImagesBtn" disabled>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:8px;">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                    <polyline points="17 8 12 3 7 8"></polyline>
-                                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                                </svg>
-                                Upload Selected
-                            </button>
-                        </div>
-
+                        <!-- Images as tiles (assets/js/file-tiles.js): Preview and Delete on each,
+                             uploads in pieces with progress. -->
                         <div style="display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:8px; width:100%;">
-                            <button id="addImageBtn" disabled style="opacity:0.5;cursor:not-allowed;">Add Image</button>
+                            <button id="addImageBtn" type="button" disabled>Upload images</button>
                         </div>
 
-                        <div class="dimension-image-list" id="dimensionImageList" style="height: calc(100% - 120px);">
-                            <span class="no-image">Select an equipment row to view images</span>
-                        </div>
+                        <div class="up-panel" id="dimensionUploadProgress" aria-live="polite" hidden></div>
 
-                        <!-- image scroller buttons removed; image list uses native scrollbar -->
+                        <ul class="ft-grid dimension-image-list" id="dimensionImageList">
+                            <li class="ft-empty">Select an equipment row to view its images</li>
+                        </ul>
 
-                        <input type="file" id="dimensionImageInput" accept="image/*" multiple style="display:none;" />
+                        <input type="file" id="dimensionImageInput" accept="image/*" multiple hidden />
                     </div>
                 </div>
 

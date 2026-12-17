@@ -5,7 +5,6 @@
 (function(){
     var patterns=[/\bedit\b/i,/\bupload\b/i,/\bdelete\b/i,/\badd\b/i,/\bremove\b/i,/\bsave\b/i];
     function hideIfMatch(el){
-        if (el.id === 'uploadImagesBtn' || el.id === 'uploadBtnContainer') return;
         var text=(el.innerText||el.value||'').trim();
         var title=(el.getAttribute && (el.getAttribute('title')||el.getAttribute('aria-label')))||'';
         if(!text && !title) return;

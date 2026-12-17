@@ -95,7 +95,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['item_text'], $_POST['
         $noteId = (int)$conn->insert_id;
         $stmt->close();
 
-        // Handle file uploads
+        // The page sends files afterwards, in pieces with progress
+        // (../api/add_note_attachment.php): it only needs the new note's id.
+        if (!empty($_POST['ajax'])) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => $noteId > 0, 'id' => $noteId]);
+            exit();
+        }
+
+        // Older form posts: files sent with the note (one request, so small ones only).
         if ($noteId > 0 && isset($_FILES['attachments']) && !empty($_FILES['attachments']['name'][0])) {
             if (!is_dir($noteUploadDir)) @mkdir($noteUploadDir, 0777, true);
             $uploadedBy = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
@@ -150,13 +158,38 @@ foreach ($allEquipments as $eq) {
     if ((int)$eq['equipment_id'] === $equipmentId) $currentEqNum = $eq['number'];
 }
 
+// Each note's attachments, drawn as tiles (/assets/js/file-tiles.js) by notes.js.
+$attachmentsByNote = [];
+$noteFiles = [];
+if ($equipmentId > 0) {
+    $aStmt = $conn->prepare('SELECT id, note_id, filename, original_name, mime_type, size_bytes, created_at FROM note_attachments WHERE equipment_id = ? ORDER BY id ASC');
+    $aStmt->bind_param('i', $equipmentId);
+    $aStmt->execute();
+    $aResult = $aStmt->get_result();
+    while ($aRow = $aResult->fetch_assoc()) {
+        $attachmentsByNote[$aRow['note_id']][] = $aRow;
+        $noteFiles[(int)$aRow['note_id']][] = [
+            'id'    => (int)$aRow['id'],
+            'name'  => $aRow['original_name'],
+            'url'   => base_url('/uploads/equipment/' . rawurlencode(basename($aRow['filename']))),
+            'ext'   => strtolower(pathinfo($aRow['original_name'] ?: $aRow['filename'], PATHINFO_EXTENSION)),
+            'size'  => (int)$aRow['size_bytes'],
+            'added' => $aRow['created_at'] ? date('M j, Y', strtotime($aRow['created_at'])) : '',
+        ];
+    }
+    $aStmt->close();
+}
+
 portal_start(__DIR__, [
     'title' => 'Equipment Notes',
-    'css'   => ['notes.css'],
-    'js'    => ['notes.js'],
+    'css'   => ['/assets/css/file-tiles.css', 'notes.css'],
+    'js'    => ['/assets/js/chunked-upload.js', '/assets/js/file-tiles.js', 'notes.js'],
     'page_data' => [
         'allEquipments' => $allEquipments,
         'equipmentId'   => $equipmentId,
+        'canEdit'       => can_edit_page('equipments'),
+        'noteFiles'     => (object)$noteFiles,
+        'pdfjs'         => base_url('/assets/vendor/pdfjs/'),
     ],
 ]);
 ?>
@@ -206,6 +239,7 @@ portal_start(__DIR__, [
                             <input type="file" name="attachments[]" id="noteAttachments" multiple />
                         </label>
                         <div class="selected-files-preview" id="selectedFilesPreview"></div>
+                        <div class="up-panel" id="noteUploadProgress" aria-live="polite" hidden></div>
                         <div class="form-actions">
                             <button type="submit" class="btn-save">Save Note</button>
                             <button type="button" id="cancelNoteBtn" class="btn-cancel">Cancel</button>
@@ -213,20 +247,6 @@ portal_start(__DIR__, [
                     </form>
 
                     <div class="notes-items">
-                        <?php
-                        // Fetch all attachments for this equipment's notes in one query
-                        $attachmentsByNote = [];
-                        if ($equipmentId > 0) {
-                            $aStmt = $conn->prepare('SELECT id, note_id, filename, original_name, mime_type FROM note_attachments WHERE equipment_id = ? ORDER BY id ASC');
-                            $aStmt->bind_param('i', $equipmentId);
-                            $aStmt->execute();
-                            $aResult = $aStmt->get_result();
-                            while ($aRow = $aResult->fetch_assoc()) {
-                                $attachmentsByNote[$aRow['note_id']][] = $aRow;
-                            }
-                            $aStmt->close();
-                        }
-                        ?>
                         <?php if (count($items) === 0) { ?>
                             <div class="empty-state">
                                 <div class="empty-icon">📝</div>
@@ -256,25 +276,7 @@ portal_start(__DIR__, [
                                                 </div>
                                             </form>
                                             <?php if (!empty($noteAtts)) { ?>
-                                            <div class="attachments-list">
-                                                <?php foreach ($noteAtts as $att) {
-                                                    $isImage = strpos($att['mime_type'], 'image/') === 0;
-                                                    $isPdf = $att['mime_type'] === 'application/pdf';
-                                                    $icon = $isImage ? '🖼️' : ($isPdf ? '📄' : '📎');
-                                                    $fileUrl = '/uploads/equipment/' . htmlspecialchars(basename($att['filename']));
-                                                ?>
-                                                <div style="display:inline-flex;align-items:center;gap:0;">
-                                                    <a href="<?php echo $fileUrl; ?>" class="attachment-chip" target="_blank" rel="noopener" title="<?php echo htmlspecialchars($att['original_name']); ?>">
-                                                        <span class="att-icon"><?php echo $icon; ?></span>
-                                                        <span class="att-name"><?php echo htmlspecialchars($att['original_name']); ?></span>
-                                                    </a>
-                                                    <form method="POST" class="notes-box" onsubmit="return confirm('Delete this attachment?');">
-                                                        <input type="hidden" name="delete_attachment_id" value="<?php echo (int)$att['id']; ?>">
-                                                        <button type="submit" class="btn-delete-att" title="Remove attachment">×</button>
-                                                    </form>
-                                                </div>
-                                                <?php } ?>
-                                            </div>
+                                            <ul class="ft-grid note-files" data-note-id="<?php echo (int)$row['id']; ?>" aria-label="Attachments"></ul>
                                             <?php } ?>
                                         </div>
                                     </div>

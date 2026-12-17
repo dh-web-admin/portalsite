@@ -96,143 +96,88 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ---------------------------------
-    // Image panel logic
+    // Image panel: the selected truck's images as tiles (Preview, Delete),
+    // uploads in pieces with progress. Shared: /assets/js/file-tiles.js.
     // ---------------------------------
+    var pageDataEl = document.getElementById('page-data');
+    var pageData = pageDataEl ? JSON.parse(pageDataEl.textContent || '{}') : {};
+    var canEdit = !!pageData.canEdit;
+    if (window.FilePreview) FilePreview.configure({ pdfjs: pageData.pdfjs });
     var tableBody = document.getElementById('dimensionTableBody');
     var imageList = document.getElementById('dimensionImageList');
     var addImageBtn = document.getElementById('addImageBtn');
-    var uploadImagesBtn = document.getElementById('uploadImagesBtn');
-    var uploadBtnContainer = document.getElementById('uploadBtnContainer');
     var imageInput = document.getElementById('dimensionImageInput');
     var countMsg = document.getElementById('dimensionImageCountMsg');
+    var progressEl = document.getElementById('dimensionUploadProgress');
     var selectedRow = null;
     var selectedEquipmentId = null;
-    var selectedFiles = [];
+    var images = [];
+    if (!canEdit && addImageBtn) addImageBtn.hidden = true;
 
     function isValidEquipmentId(eid) { return eid && eid !== '0' && !/^temp_/.test(eid); }
-
-    // The API returns canonical `file_url` values (e.g. /uploads/equipment/...).
-    // Use the value directly in the UI; do not attempt to rewrite or guess prefixes.
-
-    function clearSelectedPreviews() {
-        var previewDiv = document.getElementById('dimensionImagePreviewList');
-        if (previewDiv) previewDiv.remove();
-        uploadBtnContainer.classList.remove('visible');
-        uploadImagesBtn.disabled = true;
-        imageInput.value = '';
+    function setAddEnabled(on) { if (addImageBtn) addImageBtn.disabled = !on; }
+    function showMessage(text) {
+        images = [];
+        FileTiles.render(imageList, [], { empty: FileTiles.esc(text) });
     }
 
-    function fetchAndShowImages(equipmentId) {
-        imageList.innerHTML = '<span class="no-image">Loading...</span>';
-        countMsg.textContent = '';
-        clearSelectedPreviews();
-        selectedFiles = [];
-        uploadImagesBtn.disabled = true;
-        uploadBtnContainer.classList.remove('visible');
-        imageInput.value = '';
+    function renderImages(flashIds) {
+        var n = images.length;
+        countMsg.textContent = n ? n + ' image' + (n > 1 ? 's' : '') : '';
+        FileTiles.render(imageList, images, {
+            canDelete: canEdit,
+            onDelete: deleteImage,
+            empty: '<strong>No images yet</strong>' + (canEdit ? 'Click Upload images to add some.' : 'None have been added for this truck.')
+        });
+        if (flashIds && flashIds.length) FileTiles.flash(imageList, flashIds);
+    }
 
-        var apiUrl = '../api/get_equipment_uploads.php';
-
-        fetch(apiUrl + '?equipment_id=' + encodeURIComponent(equipmentId))
-            .then(function(res){
-                return res.text().then(function(text){
-                    try { return JSON.parse(text); }
-                    catch(err){ console.error('get_equipment_uploads invalid JSON:', text); return { success:false }; }
-                });
+    // The truck's dimension images (name, size, date), newest first.
+    function fetchAndShowImages(equipmentId, flashNew) {
+        var before = images.map(function (f) { return f.id; });
+        if (!flashNew) { countMsg.textContent = ''; showMessage('Loading…'); }
+        return fetch('../api/list_equipment_documents.php?equipment_id=' + encodeURIComponent(equipmentId) + '&field=dimension', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (String(selectedEquipmentId) !== String(equipmentId)) return;   // another row was picked meanwhile
+                if (!data || !data.success) throw new Error((data && data.error) || 'Could not load the images');
+                images = data.files || [];
+                renderImages(flashNew ? images.map(function (f) { return f.id; }).filter(function (id) { return before.indexOf(id) === -1; }) : null);
             })
-            .then(function(data){
-                imageList.innerHTML = '';
-                if (data && data.success && data.uploads && data.uploads.dimension && data.uploads.dimension.length > 0) {
-                    var n = data.uploads.dimension.length;
-                    countMsg.textContent = n + ' image' + (n > 1 ? 's' : '') + ' added';
-                    addImageBtn.textContent = 'Add More';
-                    data.uploads.dimension.forEach(function(upload) {
-                        var card = document.createElement('div');
-                        card.className = 'uploaded-image-card';
-                        card.setAttribute('data-upload-id', upload.id || '');
-
-                        var delBtn = document.createElement('button');
-                        delBtn.className = 'delete-image-btn';
-                        delBtn.setAttribute('title', 'Delete image');
-                        delBtn.innerHTML = '<span class="icon">&#x2716;</span><span class="label">Delete</span>';
-                        delBtn.addEventListener('click', function(ev) {
-                            ev.stopPropagation();
-                            if (!confirm('Delete this image?')) return;
-                            var uploadId = upload.id || card.getAttribute('data-upload-id');
-                            if (!uploadId) return alert('Missing upload id');
-                            fetch('../api/delete_equipment_upload.php', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                                body: 'id=' + encodeURIComponent(uploadId)
-                            }).then(function(res){ return res.json().catch(function(){ return { success:false }; }); })
-                            .then(function(j){
-                                if (j && j.success) {
-                                    card.remove();
-                                    // update count message
-                                    var cards = imageList.querySelectorAll('.uploaded-image-card');
-                                    var n = cards.length;
-                                    if (n > 0) countMsg.textContent = n + ' image' + (n>1?'s':'') + ' added';
-                                    else {
-                                        countMsg.textContent = 'No image uploaded for this equipment.';
-                                        var msg = document.createElement('span'); msg.className = 'no-image'; msg.textContent = 'No image uploaded for this equipment.'; imageList.appendChild(msg);
-                                    }
-                                } else {
-                                    alert('Delete failed');
-                                }
-                            }).catch(function(){ alert('Network error'); });
-                        });
-
-                        var img = document.createElement('img');
-                        img.src = upload.file_url || '';
-                        img.alt = 'Equipment Photo';
-                        img.onerror = function(){
-                            var errSpan = document.createElement('span');
-                            errSpan.className = 'no-image';
-                            errSpan.textContent = 'Error loading image: ' + (upload.file_url || '');
-                            img.replaceWith(errSpan);
-                        };
-
-                        card.appendChild(delBtn);
-                        card.appendChild(img);
-                        imageList.appendChild(card);
-                    });
-                } else {
-                    addImageBtn.textContent = 'Add Image';
-                    var msg = document.createElement('span');
-                    msg.className = 'no-image';
-                    msg.textContent = 'No image uploaded for this equipment.';
-                    imageList.appendChild(msg);
-                }
-            })
-            .catch(function(err){
+            .catch(function (err) {
                 console.error(err);
-                imageList.innerHTML = '<span class="no-image">Error loading images</span>';
+                showMessage('Error loading images');
             });
     }
 
-    function showSelectedPreviews(files) {
-        clearSelectedPreviews();
-        if (!files || files.length === 0) return;
-
-        var previewDiv = document.createElement('div');
-        previewDiv.id = 'dimensionImagePreviewList';
-
-        Array.from(files).forEach(function(file) {
-            var reader = new FileReader();
-            var img = document.createElement('img');
-            reader.onload = function(e) { img.src = e.target.result; };
-            reader.readAsDataURL(file);
-            previewDiv.appendChild(img);
-        });
-
-        imageList.insertBefore(previewDiv, imageList.firstChild);
-        uploadBtnContainer.classList.add('visible');
-        uploadImagesBtn.disabled = false;
+    function deleteImage(f) {
+        if (!canEdit || !f) return;
+        if (!confirm('Delete "' + f.name + '"? This cannot be undone.')) return;
+        fetch('../api/delete_equipment_upload.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + encodeURIComponent(f.id),
+            credentials: 'same-origin'
+        }).then(function (res) { return res.json().catch(function () { return { success: false }; }); })
+        .then(function (j) {
+            if (!j || !j.success) throw new Error((j && j.error) || 'Delete failed');
+            return fetchAndShowImages(selectedEquipmentId, false);
+        }).catch(function (err) { alert(err.message || 'Delete failed'); });
     }
+
+    var uploads = canEdit && progressEl && window.UploadQueue ? UploadQueue.create(progressEl, {
+        url: '../api/add_equipment_upload.php',
+        fields: function () { return { equipment_id: selectedEquipmentId, field: 'dimension' }; },
+        onFileDone: function () { return fetchAndShowImages(selectedEquipmentId, true); }
+    }) : null;
 
     tableBody.addEventListener('click', function(e) {
         var tr = e.target.closest('tr');
         if (!tr || tr.classList.contains('disabled-row')) return;
+        if (uploads && uploads.isRunning() && tr !== selectedRow) {
+            alert('Images are still uploading for the selected truck. Wait for them to finish, or cancel, before picking another row.');
+            return;
+        }
 
         if (selectedRow) selectedRow.classList.remove('selected');
         tr.classList.add('selected');
@@ -241,28 +186,26 @@ document.addEventListener('DOMContentLoaded', function() {
         var equipmentId = tr.getAttribute('data-equipment-id');
         if (isValidEquipmentId(equipmentId)) {
             selectedEquipmentId = equipmentId;
-            addImageBtn.disabled = false;
-            addImageBtn.style.opacity = 1;
-            addImageBtn.style.cursor = 'pointer';
-            fetchAndShowImages(equipmentId);
+            setAddEnabled(true);
+            fetchAndShowImages(equipmentId, false);
         } else {
             selectedEquipmentId = null;
-            addImageBtn.disabled = true;
-            addImageBtn.style.opacity = 0.5;
-            addImageBtn.style.cursor = 'not-allowed';
-            imageList.innerHTML = '<span class="no-image">No valid equipment ID</span>';
-            clearSelectedPreviews();
+            setAddEnabled(false);
+            countMsg.textContent = '';
+            showMessage('No valid equipment ID');
         }
     });
 
-    addImageBtn.addEventListener('click', function() {
-        if (!isValidEquipmentId(selectedEquipmentId)) {
-            alert('Please select a valid equipment row first.');
-            return;
-        }
-        imageInput.value = '';
-        imageInput.click();
-    });
+    if (addImageBtn) {
+        addImageBtn.addEventListener('click', function() {
+            if (!isValidEquipmentId(selectedEquipmentId)) {
+                alert('Please select a valid equipment row first.');
+                return;
+            }
+            imageInput.value = '';
+            imageInput.click();
+        });
+    }
 
     imageInput.addEventListener('change', function() {
         if (!isValidEquipmentId(selectedEquipmentId)) {
@@ -270,52 +213,8 @@ document.addEventListener('DOMContentLoaded', function() {
             imageInput.value = '';
             return;
         }
-        selectedFiles = imageInput.files ? Array.from(imageInput.files) : [];
-        showSelectedPreviews(selectedFiles);
-    });
-
-    uploadImagesBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        if (!isValidEquipmentId(selectedEquipmentId)) return alert('Select a valid equipment row first.');
-        if (!selectedFiles || selectedFiles.length === 0) return alert('Select images first.');
-
-        uploadImagesBtn.disabled = true;
-        addImageBtn.disabled = true;
-        addImageBtn.style.opacity = 0.5;
-
-        countMsg.textContent = 'Uploading ' + selectedFiles.length + ' image(s)...';
-        countMsg.style.color = '#667eea';
-
-        var apiUrl = '../api/add_equipment_upload.php';
-
-        var uploads = selectedFiles.map(function(file) {
-            var fd = new FormData();
-            fd.append('equipment_id', selectedEquipmentId);
-            fd.append('file', file);
-            fd.append('field', 'dimension');
-
-            return fetch(apiUrl, { method:'POST', body:fd })
-                .then(function(res){ return res.json().catch(function(){ return { success:false }; }); })
-                .catch(function(){ return { success:false }; });
-        });
-
-        Promise.all(uploads).then(function(results) {
-            var success = results.filter(r => r && r.success).length;
-            var fail = results.length - success;
-
-            if (success > 0 && fail === 0) { countMsg.textContent = success + ' image(s) uploaded successfully!'; countMsg.style.color = '#22c55e'; }
-            else if (success > 0) { countMsg.textContent = success + ' uploaded, ' + fail + ' failed.'; countMsg.style.color = '#eab308'; }
-            else { countMsg.textContent = 'Upload failed. Check console.'; countMsg.style.color = '#dc2626'; }
-
-            imageInput.value = '';
-            setTimeout(function(){
-                fetchAndShowImages(selectedEquipmentId);
-                clearSelectedPreviews();
-                addImageBtn.disabled = false;
-                addImageBtn.style.opacity = 1;
-                addImageBtn.style.cursor = 'pointer';
-            }, 1200);
-        });
+        if (uploads) uploads.add(imageInput.files);
+        imageInput.value = '';
     });
 
     // Print only the table

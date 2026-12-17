@@ -2,7 +2,7 @@
  * Equipment Notes — add/edit/delete note UI, attachment preview, and the
  * fixed equipment-switcher ribbon.
  *
- * Reads { allEquipments, equipmentId } from the page-data JSON island
+ * Reads { allEquipments, equipmentId, canEdit, noteFiles, pdfjs } from the page-data JSON island
  * (set by portal_start()'s page_data option) in place of PHP-interpolated
  * <script> variables.
  */
@@ -84,6 +84,89 @@
                 chip.textContent = '📎 ' + f.name;
                 preview.appendChild(chip);
             });
+        });
+    }
+
+    // Attachments: large tiles (shared /assets/js/file-tiles.js), Delete in
+    // the corner and Preview along the bottom of each.
+    var CAN_EDIT = !!pageData.canEdit;
+    var NOTE_FILES = pageData.noteFiles || {};
+    if (window.FilePreview && pageData.pdfjs) FilePreview.configure({ pdfjs: pageData.pdfjs });
+
+    function deleteAttachment(f) {
+        if (!confirm('Delete "' + f.name + '" from this note?')) return;
+        var post = document.createElement('form');
+        post.method = 'POST';
+        post.action = 'notes.php?id=' + encodeURIComponent(CURRENT_EQUIPMENT_ID);
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'delete_attachment_id';
+        input.value = f.id;
+        post.appendChild(input);
+        document.body.appendChild(post);
+        post.submit();
+    }
+
+    document.querySelectorAll('ul.note-files[data-note-id]').forEach(function(list) {
+        FileTiles.render(list, NOTE_FILES[list.dataset.noteId] || [], {
+            canDelete: CAN_EDIT,
+            onDelete: deleteAttachment,
+            empty: 'No attachments'
+        });
+    });
+
+    // Saving a note with files: the note is saved first, then each file is
+    // sent in pieces with progress (past Cloudflare's 100 MB request limit).
+    var progressEl = document.getElementById('noteUploadProgress');
+    var saveBtn = form ? form.querySelector('.btn-save') : null;
+    var uploading = false;
+    if (form && fileInput && progressEl && window.UploadQueue) {
+        form.addEventListener('submit', function(e) {
+            if (!fileInput.files.length) return;      // no files: the plain form post
+            e.preventDefault();
+            if (uploading) return;
+            var files = Array.from(fileInput.files);
+            var body = new FormData();
+            body.append('item_text', textarea ? textarea.value : '');
+            body.append('equipment_id', CURRENT_EQUIPMENT_ID);
+            body.append('ajax', '1');
+            uploading = true;
+            if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
+            if (cancelBtn) cancelBtn.disabled = true;
+            fetch('notes.php?id=' + encodeURIComponent(CURRENT_EQUIPMENT_ID), { method: 'POST', body: body, credentials: 'same-origin' })
+                .then(function(r) { return r.json(); })
+                .then(function(res) {
+                    if (!res || !res.success || !res.id) throw new Error('The note could not be saved.');
+                    var done = 'notes.php?id=' + encodeURIComponent(CURRENT_EQUIPMENT_ID) + '&added=1';
+                    if (textarea) textarea.readOnly = true;
+                    fileInput.disabled = true;
+                    if (preview) preview.innerHTML = '';
+                    if (saveBtn) saveBtn.textContent = 'Uploading files…';
+                    var queue = UploadQueue.create(progressEl, {
+                        url: '../api/add_note_attachment.php',
+                        fields: { note_id: res.id, equipment_id: CURRENT_EQUIPMENT_ID },
+                        keepOpen: true,
+                        onAllDone: function(summary) {
+                            if (!summary.failed) { window.location.href = done; return; }
+                            // The note is saved; say which files did not make it
+                            // (the panel lists the reasons) and let them carry on.
+                            uploading = false;
+                            if (saveBtn) {
+                                saveBtn.disabled = false;
+                                saveBtn.textContent = 'Show the note';
+                                saveBtn.type = 'button';
+                                saveBtn.onclick = function() { window.location.href = done; };
+                            }
+                        }
+                    });
+                    queue.add(files);
+                })
+                .catch(function(err) {
+                    uploading = false;
+                    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Note'; }
+                    if (cancelBtn) cancelBtn.disabled = false;
+                    alert(err && err.message ? err.message : 'The note could not be saved.');
+                });
         });
     }
 

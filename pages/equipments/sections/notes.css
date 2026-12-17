@@ -1,4 +1,4 @@
-/* Equipment Notes — note cards, inline edit form, attachment chips, and the
+/* Equipment Notes — note cards, inline edit form, attachment tiles, and the
    fixed equipment-switcher ribbon. */
         .notes-container {
             max-width: 900px;
@@ -290,57 +290,14 @@
             margin-top: 8px;
         }
 
-        .attachments-list {
+        /* Attachments: tiles from /assets/css/file-tiles.css */
+        .note-files {
             margin-top: 12px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
         }
 
-        .attachment-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
-            background: #f0f4ff;
-            border: 1px solid #c7d7fc;
-            border-radius: 6px;
-            font-size: 13px;
-            color: #1e40af;
-            text-decoration: none;
-            transition: background 0.15s;
-        }
-
-        .attachment-chip:hover {
-            background: #dbeafe;
-        }
-
-        .attachment-chip .att-icon {
-            font-size: 15px;
-            flex-shrink: 0;
-        }
-
-        .attachment-chip .att-name {
-            max-width: 200px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .btn-delete-att {
-            background: transparent;
-            border: none;
-            color: #94a3b8;
-            font-size: 14px;
-            cursor: pointer;
-            padding: 0 2px;
-            line-height: 1;
-            transition: color 0.15s;
-            flex-shrink: 0;
-        }
-
-        .btn-delete-att:hover {
-            color: #ef4444;
+        .up-panel {
+            margin-top: 10px;
         }
 
         .file-input-label {
