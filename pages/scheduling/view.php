@@ -9,6 +9,7 @@ $isActionRequest = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' || isset($_G
 if ($isActionRequest && !defined('IS_API')) define('IS_API', true);
 
 require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../src/directory.php';
 
 // All of those actions change the schedule, or fill in the Add Project form.
 if ($isActionRequest) {
@@ -435,6 +436,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     foreach ($noteImages as $noteImage) {
       project_uploads_unlink((string)$noteImage['filename']);
     }
+    directory_after_delete($conn, 'schedule_owner', 'schedule_contractor');
 
     echo json_encode(['success' => true]);
     exit();
@@ -775,6 +777,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
     call_user_func_array([$stmt, 'bind_param'], $refs);
     $stmt->execute();
     $stmt->close();
+    directory_after_save($conn, 'schedule_owner', [$projectId]);
+    directory_after_save($conn, 'schedule_contractor', [$projectId]);
 
     echo json_encode(['success' => true, 'updated' => count($setCols)]);
     exit();
@@ -872,6 +876,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
       }
 
       $conn->commit();
+      directory_after_save($conn, 'schedule_owner', [$projectId]);
+      directory_after_save($conn, 'schedule_contractor', [$projectId]);
       header('Location: ' . $_SERVER['REQUEST_URI']);
       exit();
     } catch (Throwable $e) {

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/directory.php';
 require_once __DIR__ . '/../../../src/bid_gc.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -75,6 +76,7 @@ try {
       $cw = $conn->prepare('UPDATE bids SET client_winner = NULL WHERE client_winner = ?');
       $idText = (string)$id; $cw->bind_param('s', $idText); $cw->execute(); $cw->close();
     }
+    directory_after_save($conn, 'bid_gc', [$id], pick: $_POST['directory_contact_id'] ?? null);
     $clientUpdated = 0;
     $lookupName = $existingName !== '' ? $existingName : (string)$name;
     $currentName = (string)$name;

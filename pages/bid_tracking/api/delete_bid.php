@@ -7,6 +7,8 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/directory.php';
+require_once __DIR__ . '/../../../src/bid_gc.php';
 
 // Only allow POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -65,9 +67,11 @@ if ($ok === false) {
 
 $stmt->close();
 
-// Remove the bid's GCs, unless another bid still uses the same project number
-// (a few project numbers are shared by two bids; those GCs belong to both).
+// If no other bid uses this project number, the project is gone: delete its GCs
+// and unlink the number from the client directory (the contacts stay).
+// A few project numbers are shared by two bids; then everything stays.
 $gcsDeleted = 0;
+$clientsUnlinked = 0;
 try {
     if ($projectNumber !== '') {
         $other = $conn->prepare('SELECT COUNT(*) FROM bids WHERE TRIM(dhss_project_number) = ?');
@@ -76,11 +80,7 @@ try {
         $stillUsed = (int)$other->get_result()->fetch_row()[0];
         $other->close();
         if ($stillUsed === 0) {
-            $del = $conn->prepare('DELETE FROM general_contractor WHERE TRIM(dhss_project_number) = ?');
-            $del->bind_param('s', $projectNumber);
-            $del->execute();
-            $gcsDeleted = $del->affected_rows;
-            $del->close();
+            [$gcsDeleted, $clientsUnlinked] = bid_gc_unlink_project($conn, $projectNumber);
         }
     }
     $conn->commit();
@@ -92,5 +92,6 @@ try {
     exit();
 }
 
-echo json_encode(['success' => true, 'gcs_deleted' => $gcsDeleted]);
+directory_after_delete($conn, 'bid_gc');
+echo json_encode(['success' => true, 'gcs_deleted' => $gcsDeleted, 'clients_unlinked' => $clientsUnlinked]);
 exit();

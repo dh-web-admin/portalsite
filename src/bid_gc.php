@@ -160,3 +160,44 @@ function bid_gc_ensure_schema(mysqli $conn): void
         error_log('bid_gc_ensure_schema: ' . $e->getMessage());
     }
 }
+
+/**
+ * A project number has gone (no bid uses it any more): delete its GC rows and
+ * take the number out of every directory contact's past_projects list. The
+ * contacts themselves stay in the clients table. Runs inside the caller's
+ * transaction; throws on a database error. Returns [gcs_deleted, clients_unlinked].
+ */
+function bid_gc_unlink_project(mysqli $conn, string $projectNumber): array
+{
+    $num = trim($projectNumber);
+    if ($num === '') return [0, 0];
+
+    $del = $conn->prepare('DELETE FROM general_contractor WHERE TRIM(dhss_project_number) = ?');
+    $del->bind_param('s', $num);
+    $del->execute();
+    $gcsDeleted = $del->affected_rows;
+    $del->close();
+
+    $unlinked = 0;
+    $like = '%' . $num . '%';
+    $find = $conn->prepare('SELECT client_id, past_projects FROM clients WHERE past_projects LIKE ?');
+    $find->bind_param('s', $like);
+    $find->execute();
+    $rows = $find->get_result()->fetch_all(MYSQLI_ASSOC);
+    $find->close();
+
+    $upd = $conn->prepare('UPDATE clients SET past_projects = ? WHERE client_id = ?');
+    foreach ($rows as $r) {
+        $parts = array_values(array_filter(array_map('trim', explode(',', (string)$r['past_projects'])), 'strlen'));
+        $kept = array_values(array_filter($parts, function ($p) use ($num) { return strcasecmp($p, $num) !== 0; }));
+        if (count($kept) === count($parts)) continue; // only a partial match, e.g. 2600151
+        $new = $kept ? implode(', ', $kept) : null;
+        $id = (int)$r['client_id'];
+        $upd->bind_param('si', $new, $id);
+        $upd->execute();
+        $unlinked++;
+    }
+    $upd->close();
+
+    return [$gcsDeleted, $unlinked];
+}

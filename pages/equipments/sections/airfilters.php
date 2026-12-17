@@ -4,6 +4,7 @@
  * indicators and a change-filter workflow.
  */
 require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once __DIR__ . '/../catalog_lib.php';
 
 $equipments = [];
 $equipErr = null;
@@ -117,6 +118,10 @@ ensure_make_and_part_columns(db());
 
 ensure_filter_life_column(db());
 ensure_filter_hours_column(db());
+// The shared catalog (catalog_lib.php): filters are saved once and linked to trucks.
+$catalogReady = false;
+try { $catalogReady = eqc_ensure($conn) && eqc_has_column($conn, 'filter_info', 'item_id'); } catch (Throwable $e) { error_log('[airfilters] catalog: ' . $e->getMessage()); }
+$catalogItemIds = [];
 
 $filtersByEquip = [];
 $filterNames = [];
@@ -126,7 +131,7 @@ try {
                 COALESCE(make_1, '') AS make_1,
                 COALESCE(make_2, '') AS make_2,
                 COALESCE(part_number_2, '') AS part_number_2,
-                filter_hours
+                filter_hours" . ($catalogReady ? ', item_id' : ', NULL AS item_id') . "
             FROM filter_info ORDER BY equipment_id ASC, filter_name ASC";
     $res = $conn->query($sql);
     if ($res) {
@@ -146,8 +151,10 @@ try {
                 'make_1' => $row['make_1'] ?? '',
                 'make_2' => $row['make_2'] ?? '',
                 'part_number_2' => $row['part_number_2'] ?? '',
-                'filter_hours' => $row['filter_hours'] ?? null
+                'filter_hours' => $row['filter_hours'] ?? null,
+                'item_id' => $row['item_id'] !== null ? (int)$row['item_id'] : null,
             ];
+            if ($row['item_id'] !== null) $catalogItemIds[] = (int)$row['item_id'];
             if (!empty($row['filter_name'])) {
                 $filterNames[] = $row['filter_name'];
             }
@@ -162,12 +169,13 @@ $filterNames = array_values(array_unique($filterNames));
 
 portal_start(__DIR__, [
     'title' => 'Air Filters',
-    'css'   => ['airfilters.css'],
-    'js'    => ['airfilters.js'],
+    'css'   => ['airfilters.css', '../catalog-field.css'],
+    'js'    => ['../catalog-field.js', 'airfilters.js'],
     'page_data' => [
         'equipments'      => $equipments,
         'filtersByEquip'  => $filtersByEquip,
         'filterNames'     => $filterNames,
+        'catalogItems'    => (object)($catalogReady ? eqc_items_for_page($conn, $catalogItemIds) : []),
         'isAdmin'         => can_edit_page('equipments'),
         'currentUserName' => $_SESSION['name'] ?? '',
     ],
@@ -218,11 +226,11 @@ portal_start(__DIR__, [
                                 <div class="airfilters-row-2">
                                     <input list="existingFiltersList" id="filterNameInput" name="filter_name" placeholder="Filter name" class="airfilters-field-3">
                                     <datalist id="existingFiltersList"></datalist>
-                                    <div class="airfilters-row-3">
-                                        <input id="makeInput1" name="make_1" placeholder="Make-1" class="airfilters-field">
-                                        <input id="partNumberInput1" name="part_number_1" placeholder="Part Number -1" class="airfilters-field">
-                                        <input id="makeInput2" name="make_2" placeholder="Make-2" class="airfilters-field">
-                                        <input id="partNumberInput2" name="part_number_2" placeholder="Part Number -2" class="airfilters-field">
+                                    <div class="airfilters-row-3" id="addFilterCatalog" data-catalog-group data-catalog-kind="filter">
+                                        <input id="makeInput1" name="make_1" placeholder="Make-1" class="airfilters-field" data-catalog="brand">
+                                        <input id="partNumberInput1" name="part_number_1" placeholder="Part Number -1" class="airfilters-field" data-catalog="part_number">
+                                        <input id="makeInput2" name="make_2" placeholder="Make-2" class="airfilters-field" data-catalog="alt_brand">
+                                        <input id="partNumberInput2" name="part_number_2" placeholder="Part Number -2" class="airfilters-field" data-catalog="alt_part_number">
                                         <input id="filterLifeInput" name="filter_life" placeholder="Filter Life (hours)" class="airfilters-field">
                                     </div>
                                     <div class="airfilters-row-4">
@@ -238,11 +246,11 @@ portal_start(__DIR__, [
                                 <input type="hidden" id="editFilterId">
                                 <div class="airfilters-row-2">
                                     <input id="editFilterName" placeholder="Filter name" list="existingFiltersList" class="airfilters-field-3">
-                                        <div class="airfilters-row-3">
-                                        <input id="editMake1" placeholder="Make-1" class="airfilters-field">
-                                        <input id="editPartNumber1" placeholder="Part Number -1" class="airfilters-field">
-                                        <input id="editMake2" placeholder="Make-2" class="airfilters-field">
-                                        <input id="editPartNumber2" placeholder="Part Number -2" class="airfilters-field">
+                                        <div class="airfilters-row-3" id="editFilterCatalog" data-catalog-group data-catalog-kind="filter">
+                                        <input id="editMake1" placeholder="Make-1" class="airfilters-field" data-catalog="brand">
+                                        <input id="editPartNumber1" placeholder="Part Number -1" class="airfilters-field" data-catalog="part_number">
+                                        <input id="editMake2" placeholder="Make-2" class="airfilters-field" data-catalog="alt_brand">
+                                        <input id="editPartNumber2" placeholder="Part Number -2" class="airfilters-field" data-catalog="alt_part_number">
                                         <input id="editFilterLife" placeholder="Filter Life (hours)" class="airfilters-field">
                                     </div>
                                     <div class="airfilters-row-4">

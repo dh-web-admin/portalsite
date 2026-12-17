@@ -2,7 +2,7 @@
  * Tires — back-button history handling, the per-field notes widget, the
  * equipment/steer/drive edit modal, and the fixed equipment-switcher ribbon.
  *
- * Reads { canEdit, equipmentId, tireId, allEquipments } from the page-data
+ * Reads { canEdit, equipmentId, tireId, tireItems, allEquipments } from the page-data
  * JSON island (set by portal_start()'s page_data option) in place of
  * PHP-interpolated <script> variables.
  */
@@ -130,6 +130,9 @@
 
     var equipmentId = pageData.equipmentId;
     var tireId = pageData.tireId;
+    // The shared catalog (../catalog-field.js): the tire each side is linked to.
+    var tireItems = pageData.tireItems || { steer: null, drive: null };
+    var catalogGroups = { steer: document.getElementById('steerTireCatalog'), drive: document.getElementById('driveTireCatalog') };
 
     var inputs = {
         type: document.getElementById('modal_type'),
@@ -144,17 +147,51 @@
         drive_size: document.getElementById('modal_drive_size')
     };
 
+    // The cards show an em dash for an empty value; it is not a value.
+    function shown(id){
+        var t = document.getElementById(id).textContent.trim();
+        return t === '\u2014' ? '' : t;
+    }
+    function show(id, value){
+        var t = String(value == null ? '' : value).trim();
+        document.getElementById(id).textContent = t === '' ? '\u2014' : t;
+    }
+
     function fillFormFromPage(){
-        inputs.type.value = document.getElementById('eq-type-value').textContent.trim();
-        inputs.year.value = document.getElementById('eq-year-value').textContent.trim();
-        inputs.make.value = document.getElementById('eq-make-value').textContent.trim();
-        inputs.model.value = document.getElementById('eq-model-value').textContent.trim();
-        inputs.steer_make.value = document.getElementById('steer-make-value').textContent.trim();
-        inputs.steer_model.value = document.getElementById('steer-model-value').textContent.trim();
-        inputs.steer_size.value = document.getElementById('steer-size-value').textContent.trim();
-        inputs.drive_make.value = document.getElementById('drive-make-value').textContent.trim();
-        inputs.drive_model.value = document.getElementById('drive-model-value').textContent.trim();
-        inputs.drive_size.value = document.getElementById('drive-size-value').textContent.trim();
+        inputs.type.value = shown('eq-type-value');
+        inputs.year.value = shown('eq-year-value');
+        inputs.make.value = shown('eq-make-value');
+        inputs.model.value = shown('eq-model-value');
+        inputs.steer_make.value = shown('steer-make-value');
+        inputs.steer_model.value = shown('steer-model-value');
+        inputs.steer_size.value = shown('steer-size-value');
+        inputs.drive_make.value = shown('drive-make-value');
+        inputs.drive_model.value = shown('drive-model-value');
+        inputs.drive_size.value = shown('drive-size-value');
+        if (window.EqCatalog) {
+            EqCatalog.load(catalogGroups.steer, tireItems.steer, true);
+            EqCatalog.load(catalogGroups.drive, tireItems.drive, true);
+        }
+    }
+
+    /** Asks about a shared tire before saving the active side; resolves to the catalog fields to send, or null to stop. */
+    function catalogFields(){
+        var fields = {};
+        ['steer', 'drive'].forEach(function(side){
+            var idEl = catalogGroups[side] && catalogGroups[side].querySelector('[data-catalog="item_id"]');
+            fields[side + '_catalog_item_id'] = idEl ? idEl.value : '';
+            fields[side + '_catalog_mode'] = 'this';
+        });
+        if (activeScope !== 'steer' && activeScope !== 'drive') return Promise.resolve(fields);
+        var group = catalogGroups[activeScope];
+        if (!window.EqCatalog || !group) return Promise.resolve(fields);
+        return EqCatalog.confirm(group).then(function(mode){
+            if (!mode) return null;
+            var idEl = group.querySelector('[data-catalog="item_id"]');
+            fields[activeScope + '_catalog_item_id'] = idEl ? idEl.value : '';
+            fields[activeScope + '_catalog_mode'] = mode;
+            return fields;
+        });
     }
 
     function setActiveScope(scope){
@@ -210,6 +247,12 @@
     if (form) form.addEventListener('submit', function(e){
         e.preventDefault();
         setError('');
+        catalogFields().then(function(cat){
+            if (cat) save(cat);
+        });
+    });
+
+    function save(cat){
         if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
 
         var equipFd = new FormData();
@@ -228,6 +271,7 @@
         tireFd.append('drive_tire_make', inputs.drive_make.value);
         tireFd.append('drive_tire_model', inputs.drive_model.value);
         tireFd.append('drive_tire_size', inputs.drive_size.value);
+        Object.keys(cat).forEach(function(k){ tireFd.append(k, cat[k]); });
 
         var requests = [];
         if (activeScope === 'equipment') {
@@ -256,17 +300,24 @@
 
             // Reflect updates in UI
             if (activeScope === 'equipment') {
-                document.getElementById('eq-type-value').textContent = inputs.type.value;
-                document.getElementById('eq-year-value').textContent = inputs.year.value;
-                document.getElementById('eq-make-value').textContent = inputs.make.value;
-                document.getElementById('eq-model-value').textContent = inputs.model.value;
+                show('eq-type-value', inputs.type.value);
+                show('eq-year-value', inputs.year.value);
+                show('eq-make-value', inputs.make.value);
+                show('eq-model-value', inputs.model.value);
             } else {
-                document.getElementById('steer-make-value').textContent = inputs.steer_make.value;
-                document.getElementById('steer-model-value').textContent = inputs.steer_model.value;
-                document.getElementById('steer-size-value').textContent = inputs.steer_size.value;
-                document.getElementById('drive-make-value').textContent = inputs.drive_make.value;
-                document.getElementById('drive-model-value').textContent = inputs.drive_model.value;
-                document.getElementById('drive-size-value').textContent = inputs.drive_size.value;
+                var catalog = res.json.catalog || {};
+                ['steer', 'drive'].forEach(function(side){
+                    var c = catalog[side];
+                    if (c) tireItems[side] = c.item || null;
+                    // The truck's copy follows its catalog tire (spelling included).
+                    var it = c && c.item;
+                    show(side + '-make-value', it ? it.brand : inputs[side + '_make'].value);
+                    show(side + '-model-value', it ? it.model : inputs[side + '_model'].value);
+                    show(side + '-size-value', it ? it.size : inputs[side + '_size'].value);
+                });
+                var done = catalog[activeScope];
+                var msg = done && window.EqCatalog ? EqCatalog.savedMessage(done, 'tire') : '';
+                if (msg) EqCatalog.toast(msg);
             }
             closeModal();
         }).catch(function(err){
@@ -274,7 +325,7 @@
         }).finally(function(){
             if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save'; }
         });
-    });
+    }
 })();
 // Bottom centered equipment selector ribbon (same pattern used in other equipment pages)
 (function(){

@@ -22,12 +22,27 @@ if (!$equipment) {
     die('Equipment not found.');
 }
 
+// The shared catalog (../catalog_lib.php): each side's tire is saved once and linked to trucks.
+require_once __DIR__ . '/../catalog_lib.php';
+$catalogReady = false;
+try { $catalogReady = eqc_ensure($conn) && eqc_has_column($conn, 'tire_info', 'steer_item_id'); } catch (Throwable $e) { error_log('[tires] catalog: ' . $e->getMessage()); }
+
 // Fetch tire info (single row per equipment expected)
 $tire = db_row(
-    'SELECT tire_id, steer_tire_make, steer_tire_model, steer_tire_size, drive_tire_make, drive_tire_model, drive_tire_size FROM tire_info WHERE equipment_id = ? LIMIT 1',
+    'SELECT tire_id, steer_tire_make, steer_tire_model, steer_tire_size, drive_tire_make, drive_tire_model, drive_tire_size, '
+    . ($catalogReady ? 'steer_item_id, drive_item_id' : 'NULL AS steer_item_id, NULL AS drive_item_id')
+    . ' FROM tire_info WHERE equipment_id = ? ORDER BY tire_id ASC LIMIT 1',
     [$equipmentId],
     'i'
 ) ?? [];
+$tireItems = ['steer' => null, 'drive' => null];
+if ($catalogReady) {
+    $found = eqc_items_for_page($conn, [(int)($tire['steer_item_id'] ?? 0), (int)($tire['drive_item_id'] ?? 0)]);
+    foreach (['steer', 'drive'] as $side) {
+        $id = (int)($tire[$side . '_item_id'] ?? 0);
+        $tireItems[$side] = $found[$id] ?? null;
+    }
+}
 
 // Fetch minimal list of all equipments for the bottom selector ribbon
 $allEquipments = db_rows("SELECT equipment_id, COALESCE(dhss_equipment_number, '') AS number, COALESCE(type,'') AS type FROM equipments ORDER BY equipment_id ASC");
@@ -53,12 +68,13 @@ $currentHours = isset($equipment['current_hours']) ? (string)$equipment['current
 $tireId = isset($tire['tire_id']) ? (int)$tire['tire_id'] : 0;
 portal_start(__DIR__, [
     'title' => 'Tires',
-    'css'   => ['tires.css'],
-    'js'    => ['tires.js'],
+    'css'   => ['tires.css', '../catalog-field.css'],
+    'js'    => ['../catalog-field.js', 'tires.js'],
     'page_data' => [
         'canEdit'       => $canEditEquipments,
         'equipmentId'   => $equipmentId,
         'tireId'        => $tireId,
+        'tireItems'     => $tireItems,
         'allEquipments' => $allEquipments,
     ],
 ]);
@@ -176,34 +192,36 @@ portal_start(__DIR__, [
                                     </div>
                                 </div>
 
-                                <div class="tire-modal__section" data-scope="steer">
+                                <div class="tire-modal__section" data-scope="steer" id="steerTireCatalog" data-catalog-group data-catalog-kind="tire">
                                     <div class="tire-modal__field">
                                         <label for="modal_steer_make">Steer Make</label>
-                                        <input id="modal_steer_make" name="steer_tire_make" type="text" />
+                                        <input id="modal_steer_make" name="steer_tire_make" type="text" autocomplete="off" data-catalog="brand" />
                                     </div>
                                     <div class="tire-modal__field">
                                         <label for="modal_steer_model">Steer Model</label>
-                                        <input id="modal_steer_model" name="steer_tire_model" type="text" />
+                                        <input id="modal_steer_model" name="steer_tire_model" type="text" autocomplete="off" data-catalog="model" />
                                     </div>
                                     <div class="tire-modal__field">
                                         <label for="modal_steer_size">Steer Size</label>
-                                        <input id="modal_steer_size" name="steer_tire_size" type="text" />
+                                        <input id="modal_steer_size" name="steer_tire_size" type="text" autocomplete="off" data-catalog="size" />
                                     </div>
+                                    <p data-catalog-note hidden></p>
                                 </div>
 
-                                <div class="tire-modal__section" data-scope="drive">
+                                <div class="tire-modal__section" data-scope="drive" id="driveTireCatalog" data-catalog-group data-catalog-kind="tire">
                                     <div class="tire-modal__field">
                                         <label for="modal_drive_make">Drive Make</label>
-                                        <input id="modal_drive_make" name="drive_tire_make" type="text" />
+                                        <input id="modal_drive_make" name="drive_tire_make" type="text" autocomplete="off" data-catalog="brand" />
                                     </div>
                                     <div class="tire-modal__field">
                                         <label for="modal_drive_model">Drive Model</label>
-                                        <input id="modal_drive_model" name="drive_tire_model" type="text" />
+                                        <input id="modal_drive_model" name="drive_tire_model" type="text" autocomplete="off" data-catalog="model" />
                                     </div>
                                     <div class="tire-modal__field">
                                         <label for="modal_drive_size">Drive Size</label>
-                                        <input id="modal_drive_size" name="drive_tire_size" type="text" />
+                                        <input id="modal_drive_size" name="drive_tire_size" type="text" autocomplete="off" data-catalog="size" />
                                     </div>
+                                    <p data-catalog-note hidden></p>
                                 </div>
                             </div>
                             <div class="tire-modal__actions">

@@ -45,6 +45,7 @@ desktop.ini
 
 # Composer (if you add it later)
 vendor/
+!assets/vendor/
 composer.phar
 composer.lock
 

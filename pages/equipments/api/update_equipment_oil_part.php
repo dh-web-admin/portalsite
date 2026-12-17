@@ -20,6 +20,7 @@ function json_exit($arr, $status = 200){
 }
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../catalog_lib.php';
 
 require_edit_api('equipments');
 
@@ -121,6 +122,9 @@ try {
     json_exit(['success' => false, 'message' => 'Update failed', 'error' => $ex->getMessage()], 500);
 }
 
+// The shared catalog (../catalog_lib.php): link this row to its fluid.
+$catalog = eqc_result_for_page($conn, eqc_after_save($conn, 'fluid', (int)$id, null, $_POST['catalog_item_id'] ?? null, $_POST['catalog_mode'] ?? 'this'));
+
 // Fetch updated row
 $qr = $conn->query('SELECT * FROM equipment_oil_parts WHERE id=' . intval($id) . ' LIMIT 1');
 $row = $qr ? $qr->fetch_assoc() : null;
@@ -154,6 +158,6 @@ if ($row && isset($row['equipment_id'])) {
     }
 }
 
-json_exit(['success'=>true,'row'=>$row], 200);
+json_exit(['success'=>true,'row'=>$row,'catalog'=>$catalog], 200);
 
 ?>

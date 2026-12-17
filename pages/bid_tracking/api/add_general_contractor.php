@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/directory.php';
 require_once __DIR__ . '/../../../src/bid_gc.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -79,6 +80,7 @@ try {
     }
 
     if ($winner === 1) bid_gc_make_winner($conn, (int)$foundId);
+    directory_after_save($conn, 'bid_gc', [(int)$foundId], pick: $_POST['directory_contact_id'] ?? null);
     $out = ['success'=>true,'id'=>$foundId,'existing'=>true];
     echo json_encode($out);
     exit;
@@ -100,6 +102,7 @@ try {
   if ($stmt->execute()) {
     $newId = (int)$stmt->insert_id;
     if ($winner === 1) bid_gc_make_winner($conn, $newId);
+    directory_after_save($conn, 'bid_gc', [$newId], pick: $_POST['directory_contact_id'] ?? null);
     $out = ['success'=>true,'id'=>$newId,'existing'=>false];
     echo json_encode($out);
   } else {

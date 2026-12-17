@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/directory.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -68,7 +69,9 @@ if (!$stmt) {
 $stmt->bind_param('sssssssssssssssdd', $name, $location_name, $pin_color, $material, $sales_contact, $contact_number, $location_phone, $email, $address, $city, $state, $location_type, $supply_method, $notes, $service, $latVal, $lngVal);
 
 if ($stmt->execute()) {
-  echo json_encode(['success' => true, 'message' => 'Supplier added successfully', 'supplier_id' => $stmt->insert_id]);
+  $newSupplierId = (int)$stmt->insert_id;
+  directory_after_save($conn, 'supplier', [$newSupplierId]);
+  echo json_encode(['success' => true, 'message' => 'Supplier added successfully', 'supplier_id' => $newSupplierId]);
 } else {
   http_response_code(500);
   echo json_encode(['success' => false, 'message' => 'Failed to add supplier']);

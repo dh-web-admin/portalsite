@@ -20,74 +20,51 @@ if ($equipmentId === 0 && !empty($equipments)) {
 	$selectedEquipment = $equipments[0];
 }
 
-// Fetch parts for selected equipment (grouped by part name with makes)
+// The shared catalog (../catalog_lib.php): each truck's part is a catalog
+// item (make, part number, NSN, supplier) shared with the other trucks that
+// have it; its alternatives are the item's equivalents.
+require_once __DIR__ . '/../catalog_lib.php';
+$catalogReady = false;
+try { $catalogReady = eqc_ensure($conn) && eqc_has_column($conn, 'equipment_parts', 'item_id'); } catch (Throwable $e) { error_log('[parts] catalog: ' . $e->getMessage()); }
+
+/** A catalog item as one make block of the card and the form. */
+function part_make_for_card(array $it, bool $alternative): array
+{
+	return [
+		'make' => $it['brand'] ?? '', 'partNumber' => $it['part_number'] ?? '', 'otherNumbers' => $it['other_numbers'] ?? '',
+		'makeLnk' => $it['link'] ?? '', 'supplier' => $it['supplier'] ?? '', 'supplierName' => $it['supplier_contact'] ?? '',
+		'supplierNumber' => $it['supplier_phone'] ?? '', 'supplierEmail' => $it['supplier_email'] ?? '',
+		'supplierAddress' => $it['supplier_address'] ?? '', 'supplierPartNumber' => '',
+		'supplierPrice' => $it['supplier_price'] ?? '', 'supplierLnk' => $it['supplier_link'] ?? '',
+		'itemId' => (int)$it['item_id'], 'alternative' => $alternative,
+	];
+}
+
+// Parts of the selected equipment: one per row, with its catalog item.
 $partsList = [];
+$partItems = [];
 if ($equipmentId > 0) {
 	try {
-		$optionalPartSpecFields = [
-			'make_lnk',
-			'supplier',
-			'supplier_name',
-			'supplier_number',
-			'supplier_email',
-			'supplier_address',
-			'supplier_part_number',
-			'supplier_price',
-			'supplier_lnk'
-		];
-		$partSpecSelects = [
-			'ep.part_name',
-			'ep.nsn_number',
-			'ps.make',
-			'ps.model',
-			'ps.other_numbers',
-			'ep.quantity',
-			'ep.notes'
-		];
-		foreach ($optionalPartSpecFields as $fieldName) {
-			if (db_column_exists('part_specifications', $fieldName)) {
-				$partSpecSelects[] = 'ps.' . $fieldName;
-			} else {
-				$partSpecSelects[] = "'' AS " . $fieldName;
-			}
-		}
-
-		$rows = db_rows("
-			SELECT " . implode(", ", $partSpecSelects) . "
-			FROM equipment_parts ep
-			LEFT JOIN part_specifications ps ON ep.part_name = ps.part_name
-			WHERE ep.equipment_id = ?
-			ORDER BY ep.part_name, ps.make
-		", [$equipmentId], 'i');
+		$rows = db_rows('SELECT id, part_name, nsn_number, quantity, notes, ' . ($catalogReady ? 'item_id' : 'NULL AS item_id') . '
+			FROM equipment_parts WHERE equipment_id = ? ORDER BY part_name, id', [$equipmentId], 'i');
+		$partItems = $catalogReady ? eqc_parts_for_page($conn, array_column($rows, 'item_id')) : [];
 		foreach ($rows as $row) {
-			$partName = $row['part_name'];
-			if (!isset($partsList[$partName])) {
-				$partsList[$partName] = [
-					'part_name' => $partName,
-					'nsn_number' => isset($row['nsn_number']) ? $row['nsn_number'] : '',
-					'quantity' => $row['quantity'],
-					'notes' => $row['notes'],
-					'makes' => []
-				];
-			}
-			if ($row['make']) {
-				$partsList[$partName]['makes'][] = [
-					'make' => $row['make'],
-					'model' => $row['model'],
-					'other_numbers' => $row['other_numbers'],
-					'make_lnk' => isset($row['make_lnk']) ? $row['make_lnk'] : '',
-					'supplier' => $row['supplier'],
-					'supplier_name' => $row['supplier_name'],
-					'supplier_number' => $row['supplier_number'],
-					'supplier_email' => $row['supplier_email'],
-					'supplier_address' => $row['supplier_address'],
-					'supplier_part_number' => isset($row['supplier_part_number']) ? $row['supplier_part_number'] : '',
-					'supplier_price' => $row['supplier_price'],
-					'supplier_lnk' => isset($row['supplier_lnk']) ? $row['supplier_lnk'] : ''
-				];
-			}
+			$item = $partItems[(int)$row['item_id']] ?? null;
+			$makes = [];
+			// Make #1 is this truck's part (kept first even when blank, so alternatives stay alternatives).
+			if ($item && ($item['brand'] !== null || $item['part_number'] !== null || $item['equivalents'])) $makes[] = part_make_for_card($item, false);
+			if ($item) foreach ($item['equivalents'] as $alt) $makes[] = part_make_for_card($alt, true);
+			$partsList[] = [
+				'id' => (int)$row['id'],
+				'part_name' => $row['part_name'],
+				'nsn_number' => $row['nsn_number'] ?? '',
+				'quantity' => $row['quantity'],
+				'notes' => $row['notes'] ?? '',
+				'item' => $item,
+				'makes' => $makes,
+			];
 		}
-	} catch (Throwable $e) { /* ignore */ }
+	} catch (Throwable $e) { error_log('[parts] ' . $e->getMessage()); }
 }
 
 function equipment_label($row) {
@@ -99,11 +76,12 @@ function equipment_label($row) {
 
 portal_start(__DIR__, [
     'title' => 'Parts',
-    'css'   => ['parts.css'],
-    'js'    => ['parts.js'],
+    'css'   => ['parts.css', '../catalog-field.css'],
+    'js'    => ['../catalog-field.js', 'parts.js'],
     'page_data' => [
         'equipments'  => $equipments,
         'equipmentId' => $equipmentId,
+        'partItems'   => (object)$partItems,
     ],
 ]);
 ?>
@@ -130,34 +108,22 @@ portal_start(__DIR__, [
 				<div class="parts-grid">
 					<?php foreach ($partsList as $part): ?>
 					<?php
-						$cardMakes = [];
-						if (!empty($part['makes'])) {
-							foreach ($part['makes'] as $mk) {
-								$cardMakes[] = [
-									'make' => $mk['make'],
-									'partNumber' => $mk['model'],
-									'otherNumbers' => $mk['other_numbers'],
-									'makeLnk' => isset($mk['make_lnk']) ? $mk['make_lnk'] : '',
-									'supplier' => isset($mk['supplier']) ? $mk['supplier'] : '',
-									'supplierName' => isset($mk['supplier_name']) ? $mk['supplier_name'] : '',
-									'supplierNumber' => isset($mk['supplier_number']) ? $mk['supplier_number'] : '',
-									'supplierEmail' => isset($mk['supplier_email']) ? $mk['supplier_email'] : '',
-									'supplierAddress' => isset($mk['supplier_address']) ? $mk['supplier_address'] : '',
-									'supplierPartNumber' => isset($mk['supplier_part_number']) ? $mk['supplier_part_number'] : '',
-									'supplierPrice' => isset($mk['supplier_price']) ? $mk['supplier_price'] : '',
-									'supplierLnk' => isset($mk['supplier_lnk']) ? $mk['supplier_lnk'] : '',
-								];
-							}
-						}
+						$item = $part['item'];
+						$otherTrucks = $item ? max(0, (int)$item['trucks'] - 1) : 0;
 					?>
-					<div class="part-card" data-part-name="<?php echo htmlspecialchars($part['part_name']); ?>" data-part-nsn="<?php echo htmlspecialchars($part['nsn_number']); ?>" data-part-notes="<?php echo htmlspecialchars($part['notes']); ?>" data-part-makes='<?php echo json_encode($cardMakes); ?>'>
+					<div class="part-card" data-part-id="<?php echo (int)$part['id']; ?>" data-item-id="<?php echo $item ? (int)$item['item_id'] : ''; ?>" data-part-name="<?php echo htmlspecialchars($part['part_name']); ?>" data-part-nsn="<?php echo htmlspecialchars((string)$part['nsn_number']); ?>" data-part-notes="<?php echo htmlspecialchars((string)$part['notes']); ?>" data-part-makes="<?php echo htmlspecialchars(json_encode($part['makes'])); ?>">
 						<div class="part-header">
 							<div class="part-name"><?php echo htmlspecialchars($part['part_name']); ?></div>
 							<?php if (!empty($part['quantity']) && $part['quantity'] > 1): ?>
 							<span class="part-quantity">Qty: <?php echo (int)$part['quantity']; ?></span>
 							<?php endif; ?>
 						</div>
-					
+						<?php if ($otherTrucks > 0 || ($item && !empty($item['needs_review']))): ?>
+						<div class="part-tags">
+							<?php if ($otherTrucks > 0): ?><span class="part-tag" title="The same part is on <?php echo $otherTrucks; ?> other truck<?php echo $otherTrucks === 1 ? '' : 's'; ?>: editing its make, part number, NSN or supplier changes it there too.">Also on <?php echo $otherTrucks; ?> other truck<?php echo $otherTrucks === 1 ? '' : 's'; ?></span><?php endif; ?>
+							<?php if ($item && !empty($item['needs_review'])): ?><span class="part-tag part-tag--review" title="Before the parts catalog this part had several makes shown on every truck. Open it and check Make #1 is the one on this truck, then save.">Check makes</span><?php endif; ?>
+						</div>
+						<?php endif; ?>
 						<?php if (!empty($part['makes'])): ?>
 						<div class="makes-section">
 							<table class="makes-table">
@@ -169,9 +135,9 @@ portal_start(__DIR__, [
 								</thead>
 								<tbody>
 								<?php foreach ($part['makes'] as $make): ?>
-									<tr class="makes-table-row">
-										<td class="makes-table-cell make-col"><?php echo htmlspecialchars($make['make']); ?></td>
-										<td class="makes-table-cell part-col"><?php echo !empty($make['model']) ? htmlspecialchars($make['model']) : ''; ?></td>
+									<tr class="makes-table-row<?php echo $make['alternative'] ? ' is-alternative' : ''; ?>">
+										<td class="makes-table-cell make-col"><?php echo htmlspecialchars((string)$make['make']); ?><?php if ($make['alternative']): ?> <span class="alt-tag">alt</span><?php endif; ?></td>
+										<td class="makes-table-cell part-col"><?php echo htmlspecialchars((string)$make['partNumber']); ?></td>
 									</tr>
 								<?php endforeach; ?>
 								</tbody>
@@ -203,34 +169,35 @@ portal_start(__DIR__, [
 			<h3 style="margin:0;font-size:20px;color:#1e293b;font-weight:700;">Add Part</h3>
 			<button type="button" id="closeModalBtn" style="background:transparent;border:none;font-size:24px;color:#64748b;cursor:pointer;line-height:1;">&times;</button>
 		</div>
-		<form id="addPartForm" style="display:flex;flex-direction:column;gap:16px;">
+		<form id="addPartForm" style="display:flex;flex-direction:column;gap:16px;" data-catalog-group data-catalog-kind="part" autocomplete="off">
 			<input type="hidden" id="partEditMode" value="0" />
 			<input type="hidden" id="originalPartName" value="" />
 			<div style="display:flex;gap:12px;flex-wrap:wrap;">
 				<div class="parts-box-2">
 					<label class="parts-label-2">Part Name *</label>
-					<input type="text" id="partNumber" required class="parts-field-2" />
+					<input type="text" id="partNumber" required class="parts-field-2" data-catalog="name" />
 				</div>
 				<div class="parts-box-2">
 					<label class="parts-label-2">NSN Number</label>
-					<input type="text" id="partNsn" class="parts-field-2" />
+					<input type="text" id="partNsn" class="parts-field-2" data-catalog="nsn" />
 				</div>
 			</div>
+			<p id="partReviewNote" class="eqc-note is-warn" hidden><strong>Check the makes:</strong> before the parts catalog, this part had several makes shown on every truck that has it. Make #1 should be the one on this truck; the others are alternatives. Saving marks it checked.</p>
+			<p data-catalog-note hidden></p>
 			
 			<div id="makesList" style="display:flex;flex-direction:column;gap:12px;">
 				<div class="make-item" style="padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
 					<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
 						<span style="font-size:13px;font-weight:700;color:#0f172a;">Make #1</span>
-						<button type="button" class="remove-make-btn" aria-label="Remove make" style="background:transparent;color:#ef4444;border:none;padding:0;font-size:16px;cursor:pointer;line-height:1;">&times;</button>
 					</div>
 					<div style="display:flex;gap:10px;">
 						<div class="parts-box-3">
 							<label class="parts-label">Make *</label>
-							<input type="text" class="make-input parts-field" required />
+							<input type="text" class="make-input parts-field" required data-catalog="brand" />
 						</div>
 						<div class="parts-box-3">
 							<label class="parts-label">Part Number for this Make *</label>
-							<input type="text" class="make-part-number parts-field" required />
+							<input type="text" class="make-part-number parts-field" required data-catalog="part_number" />
 						</div>
 					</div>
 					<div class="parts-box-4">
@@ -290,7 +257,7 @@ portal_start(__DIR__, [
 			</div>
 			
 			<div style="text-align:center;">
-				<button type="button" id="addAnotherMakeBtn" style="padding:8px 16px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;color:#374151;font-weight:600;cursor:pointer;font-size:13px;transition:background 0.2s ease;">+ Add Another Make</button>
+				<button type="button" id="addAnotherMakeBtn" title="Another make and part number that fits instead. Alternatives are shared by every truck with this part." style="padding:8px 16px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:8px;color:#374151;font-weight:600;cursor:pointer;font-size:13px;transition:background 0.2s ease;">+ Add Another Make</button>
 			</div>
 			<div>
 				<label for="partNotes" class="parts-label-2">Notes</label>

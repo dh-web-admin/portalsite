@@ -11,7 +11,7 @@
  * generated row HTML (see renderFiltersFor below), so it stays a global
  * function — same as it was as a top-level <script> declaration.
  */
-var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURRENT_USER_NAME, CURRENT_EQUIPMENT_ID;
+var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURRENT_USER_NAME, CURRENT_EQUIPMENT_ID, CATALOG_ITEMS;
 (function(){
     var pageDataEl = document.getElementById('page-data');
     var pageData = pageDataEl ? JSON.parse(pageDataEl.textContent || '{}') : {};
@@ -21,7 +21,36 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
     IS_ADMIN = !!pageData.isAdmin;
     CURRENT_USER_NAME = pageData.currentUserName || '';
     CURRENT_EQUIPMENT_ID = null;
+    CATALOG_ITEMS = pageData.catalogItems || {};
 })();
+
+        // The shared catalog (../catalog-field.js): after a save, remember the
+        // filter's catalog entry; when it was changed for every truck, show the
+        // new make/part number on the other trucks' rows too.
+        function applyCatalogResult(cat) {
+            if (!cat || !cat.item) return;
+            CATALOG_ITEMS[cat.item.item_id] = cat.item;
+            if (cat.changed_all) {
+                for (var key in INITIAL_FILTERS) {
+                    if (!INITIAL_FILTERS.hasOwnProperty(key)) continue;
+                    INITIAL_FILTERS[key].forEach(function(f){
+                        if (Number(f.item_id) === Number(cat.item.item_id)) { f.make_1 = cat.item.brand || ''; f.part_number_1 = cat.item.part_number || ''; }
+                    });
+                }
+            }
+            var msg = window.EqCatalog ? EqCatalog.savedMessage(cat, 'filter') : '';
+            if (msg) EqCatalog.toast(msg);
+        }
+        /** Asks about a shared filter before saving; resolves to the catalog fields to send, or null to stop. */
+        function catalogFields(groupId) {
+            var group = document.getElementById(groupId);
+            if (!window.EqCatalog || !group) return Promise.resolve({});
+            return EqCatalog.confirm(group).then(function(mode){
+                if (!mode) return null;
+                var idEl = group.querySelector('[data-catalog="item_id"]');
+                return { catalog_item_id: idEl ? idEl.value : '', catalog_mode: mode };
+            });
+        }
 
 
         function formatCell(value) {
@@ -196,6 +225,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
                 return;
             }
             renderExistingFiltersDatalist();
+            if (window.EqCatalog) EqCatalog.load(document.getElementById('addFilterCatalog'), null);
             var modal = document.getElementById('addFilterModal');
             if (modal) {
                 modal.style.display = 'flex';
@@ -239,7 +269,10 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             data.append('make_2', document.getElementById('makeInput2').value);
             data.append('part_number_2', document.getElementById('partNumberInput2').value);
             data.append('filter_life', document.getElementById('filterLifeInput').value);
-            fetch(API_BASE + 'pages/equipments/api/add_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
+            catalogFields('addFilterCatalog').then(function(extra){
+                if (!extra) { btn.disabled = false; btn.textContent = orig; return; }
+                Object.keys(extra).forEach(function(k){ data.append(k, extra[k]); });
+                return fetch(API_BASE + 'pages/equipments/api/add_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
                 .then(function(resp){ return resp.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text }; } }); })
                 .then(function(json){
                     if (!json || !json.success) { throw new Error((json && json.error) ? json.error : 'Unable to save'); }
@@ -250,6 +283,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
                             EXISTING_FILTER_NAMES.push(json.row.filter_name);
                         }
                     }
+                    applyCatalogResult(json.catalog);
                     renderFiltersFor(CURRENT_EQUIPMENT_ID);
                     closeAddFilterModal();
                 })
@@ -263,6 +297,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
                     }
                 })
                 .finally(function(){ btn.disabled = false; btn.textContent = orig; });
+            });
         }
 
         function openEditFilterModal(filterId, equipmentId) {
@@ -278,6 +313,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             document.getElementById('editMake2').value = filter.make_2 || '';
             document.getElementById('editPartNumber2').value = filter.part_number_2 || '';
             document.getElementById('editFilterLife').value = filter.filter_life || '';
+            if (window.EqCatalog) EqCatalog.load(document.getElementById('editFilterCatalog'), filter.item_id ? (CATALOG_ITEMS[filter.item_id] || null) : null, true);
             var modal = document.getElementById('editFilterModal');
             if (modal) { modal.style.display = 'flex'; }
         }
@@ -295,7 +331,10 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
             data.append('make_2', document.getElementById('editMake2').value);
             data.append('part_number_2', document.getElementById('editPartNumber2').value);
             data.append('filter_life', document.getElementById('editFilterLife').value);
-            fetch(API_BASE + 'pages/equipments/api/update_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
+            catalogFields('editFilterCatalog').then(function(extra){
+                if (!extra) return;
+                Object.keys(extra).forEach(function(k){ data.append(k, extra[k]); });
+                return fetch(API_BASE + 'pages/equipments/api/update_filter_info.php', { method:'POST', body:data, credentials:'same-origin' })
                 .then(function(resp){ return resp.text().then(function(text){ try { return JSON.parse(text); } catch(e){ throw { type:'parse', text:text }; } }); })
                 .then(function(json){
                     if (!json || !json.success) { throw new Error((json && json.error) ? json.error : 'Update failed'); }
@@ -305,6 +344,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
                             INITIAL_FILTERS[key] = INITIAL_FILTERS[key].map(function(item){ return Number(item.filter_id) === Number(json.row.filter_id) ? json.row : item; });
                         }
                     }
+                    applyCatalogResult(json.catalog);
                     closeEditFilterModal();
                     if (CURRENT_EQUIPMENT_ID) { renderFiltersFor(CURRENT_EQUIPMENT_ID); }
                 })
@@ -317,6 +357,7 @@ var INITIAL_EQUIPMENTS, INITIAL_FILTERS, EXISTING_FILTER_NAMES, IS_ADMIN, CURREN
                         alert('Error updating filter: ' + (err && err.message ? err.message : 'Unknown error'));
                     }
                 });
+            });
         }
 
         function submitDeleteFilter() {

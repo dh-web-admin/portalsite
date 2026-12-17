@@ -1,0 +1,79 @@
+/* The shared catalog field (catalog-field.js): suggestion list, the note
+   under a form, the "change on all trucks?" dialog and a toast. */
+
+.eqc-menu {
+  position: fixed;
+  z-index: 1300;            /* above the Equipment modals (1200) */
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, .16), 0 2px 6px rgba(15, 23, 42, .06);
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1e293b;
+  text-align: left;
+  box-sizing: border-box;
+}
+.eqc-menu[hidden] { display: none; }
+.eqc-opt { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 7px; cursor: pointer; }
+.eqc-opt:hover, .eqc-opt.is-active { background: #eff6ff; }
+.eqc-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.eqc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eqc-sub { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eqc-count { flex: 0 0 auto; font-size: 11px; color: #475569; background: #f1f5f9; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+
+.eqc-note {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  color: #475569;
+}
+.eqc-note[hidden] { display: none; }
+.eqc-note.is-shared { color: #1e40af; }
+.eqc-note.is-warn { color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 7px 10px; }
+.eqc-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #3b82f6; vertical-align: 1px; }
+
+.eqc-dialog-scrim {
+  position: fixed; inset: 0; z-index: 1310;
+  background: rgba(15, 23, 42, .45);
+  display: grid; place-items: center; padding: 20px;
+}
+.eqc-dialog {
+  width: min(460px, 100%);
+  background: #fff; border-radius: 12px; padding: 20px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1e293b; text-align: left;
+}
+.eqc-dialog h3 { margin: 0 0 8px; font-size: 17px; }
+.eqc-dialog p { margin: 0 0 6px; }
+.eqc-dialog ul { margin: 0 0 14px; padding-left: 18px; }
+.eqc-dialog s { color: #94a3b8; }
+.eqc-dialog-actions { display: flex; flex-direction: column; gap: 8px; }
+.eqc-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 8px;
+  background: #fff; color: #1e293b; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.eqc-btn small { font-weight: 400; font-size: 12px; color: #64748b; }
+.eqc-btn:hover { border-color: #94a3b8; }
+.eqc-btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.eqc-btn-primary small { color: #dbeafe; }
+.eqc-btn-primary:hover { background: #1e40af; }
+.eqc-btn-ghost { align-items: center; border-color: transparent; color: #475569; }
+
+.eqc-toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 1320;
+  background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .3); max-width: 90vw;
+}
+.eqc-toast[hidden] { display: none; }
+
+.eqc-dialog-why { margin: 0; font-size: 13px; color: #475569; }

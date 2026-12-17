@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../equipment_lib.php';
 header('Content-Type: application/json');
 
 require_edit_api('equipments');
@@ -51,26 +52,13 @@ if (!$row) {
     exit;
 }
 
-$fileUrl = $row['file_url'];
-$isProduction = getenv('RAILWAY_ENVIRONMENT') !== false;
-// Resolve filesystem path using UPLOADS_MOUNT_PATH or fallback
-$uploads_mount = getenv('UPLOADS_MOUNT_PATH') ?: '/portalsite/uploads';
-$isProduction = getenv('RAILWAY_ENVIRONMENT') !== false;
-if ($isProduction) {
-    $filePath = rtrim($uploads_mount, '/') . '/equipment/' . basename($row['filename'] ?: $fileUrl);
-} else {
-    $filePath = __DIR__ . '/../../../uploads/equipment/' . basename($row['filename'] ?: $fileUrl);
-}
-
 // Delete DB record from uploads
 $stmt = $conn->prepare('DELETE FROM uploads WHERE id=?');
 $stmt->bind_param('i', $id);
 $success = $stmt->execute();
 $stmt->close();
 
-// Delete file from disk (ignore errors)
-if (file_exists($filePath)) {
-    @unlink($filePath);
-}
+// The stored file goes only when no other machine has it (a shared manual stays).
+if ($success) equipment_upload_remove_unused($conn, [equipment_upload_name($row)]);
 
 echo json_encode(['success' => $success]);

@@ -3,9 +3,14 @@
  * add/edit-part modal with supplier autocomplete against the client
  * directory.
  *
- * Reads { equipments, equipmentId } from the page-data JSON island (set
- * by portal_start()'s page_data option) in place of PHP-interpolated
- * <script> variables.
+ * Reads { equipments, equipmentId, partItems } from the page-data JSON
+ * island (set by portal_start()'s page_data option) in place of
+ * PHP-interpolated <script> variables.
+ *
+ * Parts are kept in the shared catalog (../catalog-field.js): the form is a
+ * catalog group, so typing a name, make or part number suggests parts other
+ * trucks already have. Make #1 is this truck's part; the other makes are its
+ * alternatives, the same on every truck with this part.
  */
 var PAGE_DATA = (function(){
 	var el = document.getElementById('page-data');
@@ -53,6 +58,19 @@ document.addEventListener('DOMContentLoaded', function(){
 	var originalPartName = '';
 	var supplierDirectoryCache = null;
 	var supplierDirectoryPromise = null;
+	var PART_ITEMS = PAGE_DATA.partItems || {};
+	var currentPartId = 0;
+	var reviewNote = document.getElementById('partReviewNote');
+
+	// Which catalog item a make block shows, and whether its details came from that item.
+	function setMakeMeta(makeItem, itemId, loaded) {
+		if (!makeItem) return;
+		makeItem.setAttribute('data-item-id', itemId ? String(itemId) : '');
+		makeItem.setAttribute('data-loaded', loaded ? '1' : '0');
+	}
+	function showReview(item) {
+		if (reviewNote) reviewNote.hidden = !(item && Number(item.needs_review));
+	}
 	
 	if (openBtn && modal) {
 		openBtn.addEventListener('click', function(){
@@ -65,6 +83,10 @@ document.addEventListener('DOMContentLoaded', function(){
 			if (titleEl) titleEl.textContent = 'Add Part';
 			if (deleteBtn) deleteBtn.style.display = 'none';
 			if (form) form.reset();
+			currentPartId = 0;
+			setMakeMeta(makesList.querySelector('.make-item'), null, false);
+			if (window.EqCatalog) EqCatalog.load(form, null);
+			showReview(null);
 			modal.style.display = 'flex';
 		});
 	}
@@ -344,73 +366,17 @@ document.addEventListener('DOMContentLoaded', function(){
 		}
 	}
 	
-	function deleteMakeSpecification(partName, makeVal, modelVal) {
-		if (!partName || !makeVal || !modelVal) return;
-		var data = new FormData();
-		data.append('part_name', partName);
-		data.append('make', makeVal);
-		data.append('model', modelVal);
-		fetch('../api/delete_part_specification.php', {
-			method: 'POST',
-			body: data,
-			credentials: 'same-origin'
-		})
-		.then(function(r){
-			return r.text().then(function(text){
-				try { return JSON.parse(text); }
-				catch (err) { throw { type: 'parse', text: text, status: r.status }; }
-			});
-		})
-		.then(function(json){
-			if (!json || !json.success) throw new Error((json && json.message) ? json.message : 'Delete failed');
-		})
-		.catch(function(err){
-			console.error('Delete make specification error', err);
-		});
-	}
-
-	function bindMakeRemoveHandler(makeItem) {
-		if (!makeItem) return;
-		var removeBtn = makeItem.querySelector('.remove-make-btn');
-		if (!removeBtn || removeBtn.getAttribute('data-bound') === '1') return;
-		removeBtn.setAttribute('data-bound', '1');
-		removeBtn.addEventListener('click', function(){
-			if (isEditMode) {
-				var partNameField = document.getElementById('partNumber');
-				var partName = (originalPartName || (partNameField ? partNameField.value.trim() : ''));
-				var makeVal = '';
-				var modelVal = '';
-				var makeInput = makeItem.querySelector('.make-input');
-				var modelInput = makeItem.querySelector('.make-part-number');
-				if (makeInput) makeVal = makeInput.value.trim();
-				if (modelInput) modelVal = modelInput.value.trim();
-				deleteMakeSpecification(partName, makeVal, modelVal);
-			}
-			makeItem.remove();
-		});
-	}
-
+	// Removing a make block only changes the form; saving takes the
+	// alternative off this part's list.
 	if (makesList) {
 		makesList.addEventListener('click', function(e){
 			var btn = e.target.closest('.remove-make-btn');
 			if (!btn) return;
 			var makeItem = btn.closest('.make-item');
-			if (!makeItem) return;
-			if (isEditMode) {
-				var partNameField = document.getElementById('partNumber');
-				var partName = (originalPartName || (partNameField ? partNameField.value.trim() : ''));
-				var makeVal = '';
-				var modelVal = '';
-				var makeInput = makeItem.querySelector('.make-input');
-				var modelInput = makeItem.querySelector('.make-part-number');
-				if (makeInput) makeVal = makeInput.value.trim();
-				if (modelInput) modelVal = modelInput.value.trim();
-				deleteMakeSpecification(partName, makeVal, modelVal);
-			}
-			makeItem.remove();
+			if (makeItem) makeItem.remove();
 		});
 	}
-	
+
 	// Add collapse/expand functionality to supplier details
 	function initSupplierDetailsToggle() {
 		var toggles = document.querySelectorAll('.supplier-details-toggle');
@@ -456,7 +422,7 @@ document.addEventListener('DOMContentLoaded', function(){
 			makeItem.className = 'make-item';
 			makeItem.style.cssText = 'padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;position:relative;';
 			makeItem.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-				'<span style="font-size:13px;font-weight:700;color:#0f172a;">Make #' + makeCounter + '</span>' +
+				'<span style="font-size:13px;font-weight:700;color:#0f172a;">Make #' + makeCounter + ' <span style="font-weight:600;color:#64748b;">(alternative)</span></span>' +
 				'<button type="button" class="remove-make-btn" aria-label="Remove make" style="background:transparent;color:#ef4444;border:none;padding:0;font-size:16px;cursor:pointer;line-height:1;">&times;</button>' +
 			'</div>' +
 			'<div style="display:flex;gap:10px;">' +
@@ -504,15 +470,9 @@ document.addEventListener('DOMContentLoaded', function(){
 			initSupplierDetailsToggle();
 			// Wire supplier autocomplete for new item
 			wireSupplierAutocomplete(makeItem);
-			
-			// Add remove handler3'
-			
-			bindMakeRemoveHandler(makeItem);
 		});
 	}
 
-	// Bind remove handler for the initial make item
-	bindMakeRemoveHandler(makesList ? makesList.querySelector('.make-item') : null);
 	try { wireSupplierAutocomplete(makesList ? makesList.querySelector('.make-item') : null); } catch (e) {}
 
 	// Open modal in "edit" mode when clicking an existing part card
@@ -624,6 +584,14 @@ document.addEventListener('DOMContentLoaded', function(){
 					}
 				}
 				
+				// The catalog items behind the blocks, and the part's shared note.
+				var blocks = makesList.querySelectorAll('.make-item');
+				for (var b = 0; b < blocks.length; b++) setMakeMeta(blocks[b], parsedMakes[b] ? parsedMakes[b].itemId : null, !!parsedMakes[b]);
+				currentPartId = Number(card.getAttribute('data-part-id')) || 0;
+				var cardItem = PART_ITEMS[card.getAttribute('data-item-id')] || null;
+				if (window.EqCatalog) EqCatalog.load(form, cardItem, true);
+				showReview(cardItem);
+
 				// Re-initialize toggles after all makes have been added and populated
 				initSupplierDetailsToggle();
 				// Wire supplier autocomplete for all items (edit mode)
@@ -634,6 +602,36 @@ document.addEventListener('DOMContentLoaded', function(){
 			});
 		});
 	}
+
+	// Picking a part from the catalog list: its details, and its alternatives as the other makes.
+	if (form) form.addEventListener('eqcatalog:pick', function(e){
+		var it = e.detail || {};
+		var first = makesList.querySelector('.make-item');
+		var put = function(sel, v){ var el = first && first.querySelector(sel); if (el) el.value = v == null ? '' : String(v); };
+		put('.make-other-numbers', it.other_numbers);
+		put('.make-lnk', it.link);
+		put('.make-supplier', it.supplier);
+		put('.make-supplier-price', it.supplier_price);
+		put('.make-supplier-name', it.supplier_contact);
+		put('.make-supplier-number', it.supplier_phone);
+		put('.make-supplier-email', it.supplier_email);
+		put('.make-supplier-address', it.supplier_address);
+		put('.make-supplier-lnk', it.supplier_link);
+		setMakeMeta(first, it.item_id, true);
+		var items = makesList.querySelectorAll('.make-item');
+		for (var i = 1; i < items.length; i++) items[i].remove();
+		makeCounter = 1;
+		(it.equivalents || []).forEach(function(alt){
+			addMakeBtn.click();
+			var all = makesList.querySelectorAll('.make-item');
+			var last = all[all.length - 1];
+			last.querySelector('.make-input').value = alt.brand || '';
+			last.querySelector('.make-part-number').value = alt.part_number || '';
+			// Only its make and part number are known here: its details stay as the catalog has them.
+			setMakeMeta(last, alt.item_id, false);
+		});
+		showReview(it);
+	});
 
 	// Delete button handler (only in edit mode)
 	if (deleteBtn) {
@@ -649,6 +647,7 @@ document.addEventListener('DOMContentLoaded', function(){
 			deleteBtn.textContent = 'Deleting...';
 			var fd = new FormData();
 			fd.append('equipment_id', PAGE_DATA.equipmentId || 0);
+			fd.append('part_id', currentPartId || 0);
 			fd.append('part_name', targetName);
 			fetch('../api/delete_equipment_part.php', {
 				method: 'POST',
@@ -716,7 +715,9 @@ document.addEventListener('DOMContentLoaded', function(){
 						supplierAddress: (item.querySelector('.make-supplier-address') || {}).value?.trim() || '',
 						supplierPartNumber: (item.querySelector('.make-supplier-part-number') || {}).value?.trim() || '',
 						supplierPrice: priceVal,
-						supplierLnk: (item.querySelector('.make-supplier-lnk') || {}).value?.trim() || ''
+						supplierLnk: (item.querySelector('.make-supplier-lnk') || {}).value?.trim() || '',
+						itemId: item.getAttribute('data-item-id') || '',
+						loaded: item.getAttribute('data-loaded') === '1'
 					});
 				}
 			});
@@ -726,6 +727,11 @@ document.addEventListener('DOMContentLoaded', function(){
 				return;
 			}
 			
+			// A part shared with other trucks: ask before changing it for all of them.
+			var ask = window.EqCatalog ? EqCatalog.confirm(form) : Promise.resolve('this');
+			ask.then(function(mode){
+			if (!mode) return;
+			var catalogId = (form.querySelector('[data-catalog="item_id"]') || {}).value || '';
 			var submitBtn = form.querySelector('button[type="submit"]');
 			if (submitBtn) {
 				submitBtn.disabled = true;
@@ -742,6 +748,9 @@ document.addEventListener('DOMContentLoaded', function(){
 			// Pass edit metadata so the API can avoid duplicates when updating
 			formData.append('edit_mode', isEditMode ? '1' : '0');
 			formData.append('original_part_name', originalPartName || '');
+			formData.append('part_id', isEditMode ? (currentPartId || 0) : 0);
+			formData.append('catalog_item_id', catalogId);
+			formData.append('catalog_mode', mode);
 			
 			fetch('../api/add_equipment_part.php', {
 				method: 'POST',
@@ -752,7 +761,8 @@ document.addEventListener('DOMContentLoaded', function(){
 			.then(function(data){
 				if (data.success) {
 					try { savePartsSuppliers(makes, partNumber, partNsn); } catch (e) {}
-					alert(isEditMode ? 'Part updated successfully!' : 'Part added successfully!');
+					var shared = (window.EqCatalog && data.catalog) ? EqCatalog.savedMessage(data.catalog, 'part') : '';
+					alert(shared || (isEditMode ? 'Part updated successfully!' : 'Part added successfully!'));
 					closeModal();
 					window.location.reload();
 				} else {
@@ -768,6 +778,7 @@ document.addEventListener('DOMContentLoaded', function(){
 					submitBtn.disabled = false;
 					submitBtn.textContent = 'Save Part';
 				}
+			});
 			});
 		});
 	}

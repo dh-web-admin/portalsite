@@ -3,6 +3,8 @@ require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/directory.php';
+require_once __DIR__ . '/../../../src/bid_gc.php';
 header('Content-Type: application/json; charset=utf-8');
 
 // require edit permission for bid_tracking
@@ -46,16 +48,9 @@ try {
     $delBids->close();
   }
 
-  // Delete general_contractor rows for this DHSS project (if column exists)
-  $gcCol = $findDhssCol('general_contractor');
-  if ($gcCol !== null) {
-    $sql = 'DELETE FROM `general_contractor` WHERE `' . $gcCol . '` = ?';
-    $delGc = $conn->prepare($sql);
-    if ($delGc === false) throw new Exception('Prepare delete general_contractor failed: ' . $conn->error);
-    $delGc->bind_param('s', $dhss);
-    if ($delGc->execute() === false) throw new Exception('Execute delete general_contractor failed: ' . $delGc->error);
-    $delGc->close();
-  }
+  // Delete the project's GCs and unlink the number from the client directory
+  // (the contacts themselves stay).
+  [$gcsDeleted, $clientsUnlinked] = bid_gc_unlink_project($conn, $dhss);
 
   // Also attempt to delete Projects entries that match (if column exists)
   $projCol = $findDhssCol('Projects');
@@ -69,7 +64,8 @@ try {
   }
 
   $conn->commit();
-  echo json_encode(['success' => true]);
+  directory_after_delete($conn, 'bid_gc');
+  echo json_encode(['success' => true, 'gcs_deleted' => $gcsDeleted, 'clients_unlinked' => $clientsUnlinked]);
   exit;
 } catch (Throwable $ex) {
   try { if (method_exists($conn, 'rollback')) $conn->rollback(); else $conn->query('ROLLBACK'); } catch (Throwable $_) {}

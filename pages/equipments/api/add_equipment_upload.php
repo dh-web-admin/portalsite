@@ -119,13 +119,51 @@ if (!is_writable($uploadDir)) {
 $successCount = 0;
 $errors = [];
 $uploadedFiles = [];
+$reused = [];     // the same file was already stored (for another machine): attached, not stored again
+$already = [];    // this machine already has it here
 
 $seenFiles = [];
 require_once __DIR__ . '/../../../src/upload_guard.php';
+require_once __DIR__ . '/../equipment_lib.php';
+equipment_uploads_ensure($conn);
+$uploaded_by = isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 0;
 foreach ($files as $file) {
     $ext = safe_upload_extension($file);
     if ($ext === null) {
         $errors[] = 'File type not allowed: ' . $file['name'];
+        continue;
+    }
+
+    // A file is stored once: the same content uploaded again is attached, not copied.
+    $sha = is_uploaded_file($file['tmp_name']) ? hash_file('sha256', $file['tmp_name']) : null;
+    $same = $sha ? equipment_upload_same_file($conn, $sha, (int)$file['size']) : null;
+    if ($same) {
+        $sameName = equipment_upload_name($same);
+        $like = '%/' . $sameName;
+        $stmt = $conn->prepare('SELECT 1 FROM uploads WHERE equipment_id = ? AND field = ? AND (sha256 = ? OR filename = ? OR file_url LIKE ?) LIMIT 1');
+        $stmt->bind_param('issss', $equipment_id, $field, $sha, $sameName, $like);
+        $stmt->execute();
+        $have = $stmt->get_result()->fetch_row() !== null;
+        $stmt->close();
+        if ($have) {
+            $already[] = $file['name'];
+            $successCount++;
+            continue;
+        }
+        $upload_key = bin2hex(random_bytes(12));
+        $sameUrl = '/uploads/equipment/' . $sameName;
+        $stmt = $conn->prepare('INSERT INTO uploads (upload_key, equipment_id, field, file_url, filename, original_name, mime_type, size_bytes, uploaded_by, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())');
+        $stmt->bind_param('sisssssiis', $upload_key, $equipment_id, $field, $sameUrl, $sameName, $file['name'], $file['type'], $file['size'], $uploaded_by, $sha);
+        if ($stmt->execute()) {
+            $reused[] = $file['name'];
+            $uploadedFiles[] = $sameUrl;
+            $successCount++;
+        } else {
+            error_log('add_equipment_upload: DB error: ' . $stmt->error);
+            $errors[] = 'DB error: ' . $stmt->error;
+        }
+        $stmt->close();
+        @unlink($file['tmp_name']);
         continue;
     }
     $baseName = $field . '_' . uniqid() . '.' . $ext;
@@ -163,15 +201,14 @@ foreach ($files as $file) {
     if ($moved) {
         // Insert metadata into the new `uploads` table
         $upload_key = bin2hex(random_bytes(12));
-        $uploaded_by = isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 0;
-        $stmt = $conn->prepare('INSERT INTO uploads (upload_key, equipment_id, field, file_url, filename, original_name, mime_type, size_bytes, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())');
+        $stmt = $conn->prepare('INSERT INTO uploads (upload_key, equipment_id, field, file_url, filename, original_name, mime_type, size_bytes, uploaded_by, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())');
         if (!$stmt) {
             error_log('add_equipment_upload: DB prepare failed: ' . $conn->error);
             $errors[] = 'DB prepare failed: ' . $conn->error;
             continue;
         }
-        // bind types: s (upload_key), i (equipment_id), s (field), s (file_url), s (filename), s (original_name), s (mime_type), i (size_bytes), i (uploaded_by)
-        $stmt->bind_param('sisssssii', $upload_key, $equipment_id, $field, $fileUrl, $baseName, $file['name'], $file['type'], $file['size'], $uploaded_by);
+        // bind types: s (upload_key), i (equipment_id), s (field), s (file_url), s (filename), s (original_name), s (mime_type), i (size_bytes), i (uploaded_by), s (sha256)
+        $stmt->bind_param('sisssssiis', $upload_key, $equipment_id, $field, $fileUrl, $baseName, $file['name'], $file['type'], $file['size'], $uploaded_by, $sha);
         if (!$stmt->execute()) {
             error_log('add_equipment_upload: DB error: ' . $stmt->error);
             $errors[] = 'DB error: ' . $stmt->error;
@@ -187,7 +224,7 @@ foreach ($files as $file) {
 }
 
 if ($successCount > 0) {
-    echo json_encode(['success' => true, 'uploaded' => $uploadedFiles, 'errors' => $errors]);
+    echo json_encode(['success' => true, 'uploaded' => $uploadedFiles, 'reused' => $reused, 'already' => $already, 'errors' => $errors]);
 } else {
     http_response_code(500);
     echo json_encode(['success' => false, 'errors' => $errors]);

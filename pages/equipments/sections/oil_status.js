@@ -11,12 +11,13 @@
  * generated row HTML (see renderPartsFor below), so it stays a global
  * function — same as it was as a top-level <script> declaration.
  */
-var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PART_NAMES, CURRENT_EQUIPMENT_ID;
+var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PART_NAMES, CURRENT_EQUIPMENT_ID, CATALOG_ITEMS;
 (function(){
 	var pageDataEl = document.getElementById('page-data');
 	var pageData = pageDataEl ? JSON.parse(pageDataEl.textContent || '{}') : {};
 	INITIAL_EQUIPMENTS = pageData.equipments || [];
 	INITIAL_PARTS = pageData.partsByEquip || {};
+	CATALOG_ITEMS = pageData.catalogItems || {};
 	IS_ADMIN = !!pageData.isAdmin;
 	CURRENT_USER_NAME = pageData.currentUserName || '';
 	// build a list of existing part names for reuse across equipments
@@ -406,9 +407,35 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 			.finally(function(){ btn.disabled = false; btn.textContent = orig; });
 	}
 
+	// The shared catalog (../catalog-field.js): after a save, remember the
+	// fluid's catalog entry; when it was changed for every truck, show the new
+	// type/weight/make on the other trucks' rows too.
+	function applyCatalogResult(cat){
+		if (!cat || !cat.item) return;
+		CATALOG_ITEMS[cat.item.item_id] = cat.item;
+		if (cat.changed_all) {
+			for (var k in INITIAL_PARTS){ if (!INITIAL_PARTS.hasOwnProperty(k)) continue;
+				INITIAL_PARTS[k].forEach(function(p){ if (Number(p.item_id) === Number(cat.item.item_id)) { p.fluid_type = cat.item.fluid_type || ''; p.weight = cat.item.weight || ''; p.mfg = cat.item.brand || ''; } });
+			}
+		}
+		var msg = window.EqCatalog ? EqCatalog.savedMessage(cat, 'fluid') : '';
+		if (msg) EqCatalog.toast(msg);
+	}
+	/** Asks about a shared fluid before saving; resolves to the catalog fields to send, or null to stop. */
+	function catalogFields(groupId){
+		var group = document.getElementById(groupId);
+		if (!window.EqCatalog || !group) return Promise.resolve({});
+		return EqCatalog.confirm(group).then(function(mode){
+			if (!mode) return null;
+			var idEl = group.querySelector('[data-catalog="item_id"]');
+			return { catalog_item_id: idEl ? idEl.value : '', catalog_mode: mode };
+		});
+	}
+
 	function openAddForm(){
 		if (!IS_ADMIN) return;
 		renderExistingPartsDatalist();
+		if (window.EqCatalog) EqCatalog.load(document.getElementById('addFluidCatalog'), null);
 		var modal = document.getElementById('addModal');
 		if (modal) modal.style.display = 'flex';
 		var partEl = document.getElementById('partInput'); if (partEl) partEl.focus();
@@ -439,7 +466,10 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		data.append('notes', document.getElementById('notesInput').value);
 		data.append('oil_life', document.getElementById('oilLifeInput').value || 0);
 
-		fetch(API_BASE + 'pages/equipments/api/add_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
+		catalogFields('addFluidCatalog').then(function(extra){
+		if (!extra) { btn.disabled = false; btn.textContent = orig; return; }
+		Object.keys(extra).forEach(function(k){ data.append(k, extra[k]); });
+		return fetch(API_BASE + 'pages/equipments/api/add_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
 		.then(function(r){
 			return r.text().then(function(text){
 				try { return JSON.parse(text); }
@@ -453,6 +483,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 			INITIAL_PARTS[CURRENT_EQUIPMENT_ID].push(json.row);
 			// add to existing names if missing
 			if (EXISTING_PART_NAMES.indexOf(json.row.part) === -1){ EXISTING_PART_NAMES.push(json.row.part); }
+			applyCatalogResult(json.catalog);
 			closeAddForm();
 			renderPartsFor(CURRENT_EQUIPMENT_ID);
 			btn.disabled = false; btn.textContent = orig;
@@ -469,6 +500,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 				alert('Error adding part: ' + (err && err.message ? err.message : 'unknown'));
 			}
 			btn.disabled = false; btn.textContent = orig;
+		});
 		});
 	}
 
@@ -491,6 +523,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		document.getElementById('editTotal').value = p.total || '';
 		document.getElementById('editNotes').value = p.notes || '';
 		document.getElementById('editOilLife').value = (p.oil_life !== undefined && p.oil_life !== null) ? p.oil_life : '';
+		if (window.EqCatalog) EqCatalog.load(document.getElementById('editFluidCatalog'), p.item_id ? (CATALOG_ITEMS[p.item_id] || null) : null, true);
 		// show modal
 		document.getElementById('editModal').style.display = 'flex';
 	}
@@ -513,7 +546,10 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		data.append('total', document.getElementById('editTotal').value);
 		data.append('notes', document.getElementById('editNotes').value);
 		data.append('oil_life', document.getElementById('editOilLife').value || 0);
-		fetch(API_BASE + 'pages/equipments/api/update_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
+		catalogFields('editFluidCatalog').then(function(extra){
+		if (!extra) return;
+		Object.keys(extra).forEach(function(k){ data.append(k, extra[k]); });
+		return fetch(API_BASE + 'pages/equipments/api/update_equipment_oil_part.php', { method: 'POST', body: data, credentials: 'same-origin' })
 		.then(function(r){
 			return r.text().then(function(text){
 				try { return JSON.parse(text); }
@@ -525,6 +561,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 			// update in INITIAL_PARTS
 			var updated = json.row;
 			for (var k in INITIAL_PARTS){ if (!INITIAL_PARTS.hasOwnProperty(k)) continue; INITIAL_PARTS[k] = INITIAL_PARTS[k].map(function(it){ return Number(it.id) === Number(updated.id) ? updated : it; }); }
+			applyCatalogResult(json.catalog);
 			closeEditModal();
 			// re-render current equipment
 			renderPartsFor(CURRENT_EQUIPMENT_ID);
@@ -537,6 +574,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 			} else {
 				alert('Error updating part: ' + (err && err.message ? err.message : 'unknown'));
 			}
+		});
 		});
 	}
 
@@ -592,7 +630,7 @@ var INITIAL_EQUIPMENTS, INITIAL_PARTS, IS_ADMIN, CURRENT_USER_NAME, EXISTING_PAR
 		buildRibbon();
 		if (IS_ADMIN) {
 			// wire up add/edit/change UI (modals)
-			var showBtn = document.getElementById('showAddPartBtn'); if (showBtn) showBtn.addEventListener('click', function(){ renderExistingPartsDatalist(); document.getElementById('addModal').style.display='flex'; document.getElementById('partInput').focus(); });
+			var showBtn = document.getElementById('showAddPartBtn'); if (showBtn) showBtn.addEventListener('click', openAddForm);
 			var cancelBtn = document.getElementById('cancelAddPart'); if (cancelBtn) cancelBtn.addEventListener('click', function(){ document.getElementById('addModal').style.display='none'; });
 			var submitBtn = document.getElementById('submitAddPart'); if (submitBtn) submitBtn.addEventListener('click', submitAddPart);
 			var cancelEditBtn = document.getElementById('cancelEditPartBtn'); if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeEditModal);

@@ -37,6 +37,7 @@ require_once __DIR__ . '/../../../config/config.php';
 // mark API context so permissions partial won't emit UI scripts/styles
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../catalog_lib.php';
 
 require_edit_api('equipments');
 
@@ -142,6 +143,11 @@ $row = [
     'updated_at' => $now
 ];
 
+// The shared catalog (../catalog_lib.php): link this row to its fluid.
+$catalog = eqc_result_for_page($conn, eqc_after_save($conn, 'fluid', (int)$insertId, null, $_POST['catalog_item_id'] ?? null, $_POST['catalog_mode'] ?? 'this'));
+if ($catalog['item']) { $row['fluid_type'] = $catalog['item']['fluid_type'] ?? ''; $row['weight'] = $catalog['item']['weight'] ?? ''; $row['mfg'] = $catalog['item']['brand'] ?? ''; }
+$row['item_id'] = $catalog['item_id'];
+
 // After insertion, recalculate equipment oil_status based on parts
 if ($equipment_id) {
     $eq_hours = 0;
@@ -171,7 +177,7 @@ if ($equipment_id) {
     }
 }
 
-json_exit_add(['success' => true, 'row' => $row], 200);
+json_exit_add(['success' => true, 'row' => $row, 'catalog' => $catalog], 200);
 
 } catch (Throwable $e) {
     error_log('[add_equipment_oil_part] EXCEPTION: ' . $e->getMessage() . '\n' . $e->getTraceAsString());

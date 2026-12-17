@@ -5,6 +5,7 @@
  * login and permission itself.
  */
 require_once __DIR__ . '/../../src/bootstrap.php';
+require_once __DIR__ . '/../../src/directory.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -50,7 +51,9 @@ try {
     $stmt = db()->prepare('INSERT INTO clients (' . implode(', ', $fields) . ") VALUES ($marks)");
     $stmt->bind_param(str_repeat('s', count($values)), ...$values);
     $stmt->execute();
-    echo json_encode(['success' => true, 'message' => 'Client added successfully', 'id' => $stmt->insert_id]);
+    $newClientId = (int)$stmt->insert_id;
+    directory_after_save(db(), 'client', [$newClientId]);
+    echo json_encode(['success' => true, 'message' => 'Client added successfully', 'id' => $newClientId]);
 } catch (Throwable $e) {
     error_log('add_client: ' . $e->getMessage());
     http_response_code(500);

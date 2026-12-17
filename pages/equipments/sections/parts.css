@@ -92,3 +92,11 @@
 .parts-box-4 {
   margin-top: 10px;
 }
+
+/* The shared parts catalog: a part on other trucks, a part to check, alternatives. */
+.part-tags { display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 10px; }
+.part-tag { background:#eef2ff; color:#3730a3; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+.part-tag--review { background:#fef3c7; color:#92400e; }
+.makes-table-row.is-alternative .make-col { font-weight:600; color:#334155; }
+.alt-tag { display:inline-block; margin-left:4px; padding:0 6px; border-radius:4px; background:#f1f5f9; color:#64748b; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; vertical-align:1px; }
+#addPartForm .eqc-note { margin:0; }

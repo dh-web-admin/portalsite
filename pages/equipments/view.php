@@ -263,6 +263,7 @@ portal_start(__DIR__, [
 								<a href="sections/all_filters.php" class="equipment-ribbon__item">Filter Cheat Sheet</a>
 								<a href="sections/all_tires.php" class="equipment-ribbon__item">Tire Cheat Sheet</a>
 								<a href="sections/all_dimensions.php" class="equipment-ribbon__item">Dimension Cheat Sheet</a>
+								<a href="sections/catalog.php" class="equipment-ribbon__item">Parts Catalog</a>
 							</div>
 							<div class="equipment-ribbon" aria-label="Reports">
 								<a href="sections/all_engine_reports.php" class="equipment-ribbon__item equipment-ribbon__item--danger">Engine Reports</a>

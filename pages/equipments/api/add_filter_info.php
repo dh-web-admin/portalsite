@@ -29,6 +29,7 @@ require_once __DIR__ . '/../../../session_init.php';
 if (!defined('IS_API')) define('IS_API', true);
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../catalog_lib.php';
 
 require_edit_api('equipments');
 
@@ -154,6 +155,9 @@ if (!$ok) {
 }
 $stmt->close();
 
+// The shared catalog: link this row to its filter (see catalog_lib.php).
+$catalog = eqc_filter_after_save($conn, (int)$insertId, $_POST);
+
 $row = null;
 if ($rowStmt = $conn->prepare('SELECT filter_id, equipment_id, filter_name, filter_date, hours, filter_life, part_number_1, make_1, part_number_2, make_2, filter_hours FROM filter_info WHERE filter_id = ? LIMIT 1')) {
     $rowStmt->bind_param('i', $insertId);
@@ -163,4 +167,5 @@ if ($rowStmt = $conn->prepare('SELECT filter_id, equipment_id, filter_name, filt
     $rowStmt->close();
 }
 
-json_exit_add_filter(['success' => true, 'row' => $row]);
+if ($row) $row['item_id'] = $catalog['item_id'];
+json_exit_add_filter(['success' => true, 'row' => $row, 'catalog' => $catalog]);

@@ -19,6 +19,12 @@ try {
 	$equipErr = $e->getMessage();
 }
 
+// The shared catalog (../catalog_lib.php): fluids are saved once and linked to trucks.
+require_once __DIR__ . '/../catalog_lib.php';
+$catalogReady = false;
+try { $catalogReady = eqc_ensure($conn); } catch (Throwable $e) { error_log('[oil_status] catalog: ' . $e->getMessage()); }
+$catalogItemIds = [];
+
 // Fetch parts grouped by equipment_id
 $partsByEquip = [];
 try {
@@ -28,6 +34,7 @@ try {
 			$eid = (int)($p['equipment_id'] ?? 0);
 			if (!isset($partsByEquip[$eid])) $partsByEquip[$eid] = [];
 			$partsByEquip[$eid][] = $p;
+			if (!empty($p['item_id'])) $catalogItemIds[] = (int)$p['item_id'];
 		}
 		$qr->free();
 	}
@@ -37,11 +44,12 @@ try {
 
 portal_start(__DIR__, [
     'title' => 'Oil Status',
-    'css'   => ['oil_status.css'],
-    'js'    => ['oil_status.js'],
+    'css'   => ['oil_status.css', '../catalog-field.css'],
+    'js'    => ['../catalog-field.js', 'oil_status.js'],
     'page_data' => [
         'equipments'      => $equipments,
         'partsByEquip'    => $partsByEquip,
+        'catalogItems'    => (object)($catalogReady ? eqc_items_for_page($conn, $catalogItemIds) : []),
         'isAdmin'         => can_edit_page('equipments'),
         'currentUserName' => $_SESSION['name'] ?? '',
     ],
@@ -125,16 +133,16 @@ portal_start(__DIR__, [
 								<div id="addModal" class="admin-only" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:1200;">
 									<div class="oil-status-dialog">
 										<h3 class="oil-status-title">Add Part</h3>
-										<div class="oil-status-row-4">
+										<div class="oil-status-row-4" id="addFluidCatalog" data-catalog-group data-catalog-kind="fluid">
 											<input list="existingPartsList" id="partInput" name="part" placeholder="Part name" class="oil-status-field-4">
 											<datalist id="existingPartsList"></datalist>
 											<div class="oil-status-row">
 												<input id="approxCapacityInput" name="approx_capacity" placeholder="Approx Capacity" class="oil-status-field">
-												<input id="fluidTypeInput" name="fluid_type" placeholder="Fluid Type" class="oil-status-field">
-												<input id="weightInput" name="weight" placeholder="Weight" class="oil-status-field-2">
+												<input id="fluidTypeInput" name="fluid_type" placeholder="Fluid Type" class="oil-status-field" data-catalog="fluid_type">
+												<input id="weightInput" name="weight" placeholder="Weight" class="oil-status-field-2" data-catalog="weight">
 											</div>
 											<div class="oil-status-row">
-												<input id="mfgInput" name="mfg" placeholder="Mfg" class="oil-status-field">
+												<input id="mfgInput" name="mfg" placeholder="Mfg" class="oil-status-field" data-catalog="brand">
 												<input id="supplierInput" name="supplier" placeholder="Supplier" class="oil-status-field">
 												<input id="unitCostInput" name="unit_cost" placeholder="Unit Cost" class="oil-status-field-2">
 											</div>
@@ -144,6 +152,7 @@ portal_start(__DIR__, [
 												<input id="notesInput" name="notes" placeholder="Notes" class="oil-status-field-5">
 												<input id="oilLifeInput" name="oil_life" placeholder="Fluid life (hours)" class="oil-status-field-6">
 											</div>
+											<p data-catalog-note hidden></p>
 											<div class="oil-status-row-5">
 												<button id="submitAddPart" type="button" class="btn admin-only" style="padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;border:none;">Save</button>
 												<button id="cancelAddPart" type="button" class="btn btn-ghost oil-status-btn-2">Cancel</button>
@@ -157,15 +166,15 @@ portal_start(__DIR__, [
 									<div class="oil-status-dialog">
 										<h3 class="oil-status-title">Edit Part</h3>
 										<input type="hidden" id="editPartId">
-										<div class="oil-status-row-4">
+										<div class="oil-status-row-4" id="editFluidCatalog" data-catalog-group data-catalog-kind="fluid">
 											<input id="editPartName" placeholder="Part name" list="existingPartsList" class="oil-status-field-4">
 											<div class="oil-status-row">
 												<input id="editApproxCapacity" placeholder="Approx Capacity" class="oil-status-field">
-												<input id="editFluidType" placeholder="Fluid Type" class="oil-status-field">
-												<input id="editWeight" placeholder="Weight" class="oil-status-field-2">
+												<input id="editFluidType" placeholder="Fluid Type" class="oil-status-field" data-catalog="fluid_type">
+												<input id="editWeight" placeholder="Weight" class="oil-status-field-2" data-catalog="weight">
 											</div>
 											<div class="oil-status-row">
-												<input id="editMfg" placeholder="Mfg" class="oil-status-field">
+												<input id="editMfg" placeholder="Mfg" class="oil-status-field" data-catalog="brand">
 												<input id="editSupplier" placeholder="Supplier" class="oil-status-field">
 												<input id="editUnitCost" placeholder="Unit Cost" class="oil-status-field-2">
 											</div>
@@ -175,6 +184,7 @@ portal_start(__DIR__, [
 													<input id="editNotes" placeholder="Notes" class="oil-status-field-5">
 													<input id="editOilLife" placeholder="Fluid life (hours)" class="oil-status-field-6">
 											</div>
+											<p data-catalog-note hidden></p>
 											<div class="oil-status-row-5">
 												<button id="submitEditPartBtn" type="button" class="btn admin-only" style="padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;border:none;">Save</button>
 												<button id="deleteEditPartBtn" type="button" class="parts-delete-btn admin-only" style="padding:8px 12px;border-radius:8px;border:none;background:#ef4444;color:#fff;">Delete</button>

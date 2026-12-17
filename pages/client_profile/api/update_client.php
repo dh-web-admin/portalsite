@@ -5,6 +5,7 @@
  * (parts suppliers). Those are matched by name.
  */
 require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once __DIR__ . '/../../../src/directory.php';
 
 require_edit_api('client_profile');
 
@@ -74,15 +75,23 @@ try {
     }
 
     if (in_array('parts supplier', $types, true)) {
-        $stmt = $conn->prepare(
-            'UPDATE part_specifications SET supplier_name = ?, supplier = ?, supplier_number = ?, supplier_email = ?, supplier_address = ?
-              WHERE LOWER(supplier_name) = LOWER(?)'
-        );
-        $stmt->bind_param('ssssss', $name, $client['current_employer'], $client['contact_phone'], $client['client_email'], $client['client_address'], $oldName);
-        $stmt->execute();
+        // The parts catalog (pages/equipments/catalog_lib.php) holds each part's supplier.
+        $hasCatalog = $conn->query("SHOW TABLES LIKE 'eq_items'");
+        if ($hasCatalog && $hasCatalog->num_rows > 0) {
+            $stmt = $conn->prepare(
+                "UPDATE eq_items SET supplier_contact = ?, supplier = ?, supplier_phone = ?, supplier_email = ?, supplier_address = ?
+                  WHERE kind = 'part' AND LOWER(supplier_contact) = LOWER(?)"
+            );
+            $stmt->bind_param('ssssss', $name, $client['current_employer'], $client['contact_phone'], $client['client_email'], $client['client_address'], $oldName);
+            $stmt->execute();
+        }
     }
 
     $conn->commit();
+    // The client row is the person: their edit updates the directory (and the GC/part rows above).
+    directory_after_save($conn, 'client', [$clientId]);
+    directory_after_save($conn, 'bid_gc', null, 'LOWER(general_contractor_name) = LOWER(?)', [$name]);
+    directory_after_save($conn, 'part', null, 'LOWER(name) = LOWER(?)', [$name]);
     echo json_encode(['success' => true, 'message' => 'Client updated successfully']);
 } catch (Throwable $e) {
     try { $conn->rollback(); } catch (Throwable $_) {}

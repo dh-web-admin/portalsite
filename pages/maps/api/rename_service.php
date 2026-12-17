@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../session_init.php';
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../../src/permissions.php';
+require_once __DIR__ . '/../../../src/directory.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -84,6 +85,7 @@ try {
   }
 
   $conn->commit();
+  directory_rename_role($conn, $oldName, $newName, 'supplier');
   echo json_encode([
     'success' => true,
     'message' => 'Service renamed',

@@ -1,111 +1,131 @@
 <?php
 /**
- * Shared page for one equipment's documents (Warranty, Manuals): a file list
- * with upload and delete, and a preview with download and print.
- * Included by warranty.php and manuals.php, which set $docField, $docTitle
- * and $docNoun first. Files live in the uploads table under that field.
+ * Shared page for one equipment's documents (Manuals, Warranty): the files
+ * with upload (button or drag and drop) and delete, and a preview of the
+ * selected one (PDFs and images inline) with open, download and print.
+ * Included by manuals.php and warranty.php, which set $docField, $docTitle,
+ * $docNoun and $docIntro first. Files live in the uploads table under that field.
+ *
+ * A file is stored once and can be attached to several machines (see the
+ * uploaded-files helpers in ../equipment_lib.php). With $docShareable the page
+ * also offers the files other machines have ("From another truck").
+ * The list is drawn by equipment_documents.js, from the page data at first
+ * and from ../api/list_equipment_documents.php after each change.
  */
 require_once __DIR__ . '/../../../src/bootstrap.php';
+require_once __DIR__ . '/../equipment_lib.php';
 
-/** @var string $docField   uploads.field these files are stored under, e.g. 'warranty' */
-/** @var string $docTitle   page title, e.g. 'Warranty Uploads' */
-/** @var string $docNoun    for the empty message, e.g. 'warranty' */
+/** @var string $docField     uploads.field these files are stored under, e.g. 'warranty' */
+/** @var string $docTitle     the kind of documents, e.g. 'Manuals' */
+/** @var string $docNoun      one of them, e.g. 'manual' */
+/** @var string $docIntro     one line on what belongs here */
+/** @var bool   $docShareable offer other machines' files (manuals) */
+$docShareable = !empty($docShareable);
+$docIntro = $docIntro ?? '';
 
 $canEdit = can_edit_page('equipments');
 $equipment_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if ($equipment_id <= 0) {
     die("Invalid equipment ID.");
 }
-
-$uploads = db_rows(
-    "SELECT id, file_url, filename, original_name, mime_type, size_bytes, created_at
-       FROM uploads WHERE equipment_id=? AND field=? ORDER BY created_at DESC",
-    [$equipment_id, $docField],
-    'is'
+$equipment = db_row(
+    'SELECT equipment_id, dhss_equipment_number, dhcst_equipment_number, type FROM equipments WHERE equipment_id = ? LIMIT 1',
+    [$equipment_id],
+    'i'
 );
-
-$fileList = [];
-require_once __DIR__ . '/../equipment_lib.php';
-$uploadDir = equipment_upload_dir();
-foreach ($uploads as $row) {
-    // Older uploads only have file_url, sometimes with a /PortalSite prefix.
-    $filename = basename($row['filename'] ?: $row['file_url']);
-    if (!is_file($uploadDir . '/' . $filename)) continue;
-
-    $fileList[] = [
-        'url' => base_url('/uploads/equipment/' . rawurlencode($filename)),
-        'name' => $row['original_name'] ?: $filename,
-        'id' => $row['id']
-    ];
+if (!$equipment) {
+    die('Equipment not found.');
 }
-$fileCount = count($fileList);
+
+$labels = equipment_labels($conn);
+$heading = $labels[$equipment_id] ?? ('#' . $equipment_id);
+if (!empty($equipment['type'])) $heading .= ' | ' . $equipment['type'];
+
+$docs = equipment_documents($conn, $equipment_id, $docField, $docShareable && $canEdit);
+$machines = [];
+foreach ($labels as $id => $label) $machines[] = ['id' => $id, 'label' => $label];
 
 portal_start(__DIR__, [
     'title' => $docTitle,
-    'css'   => ['warranty.css'],
-    'js'    => ['warranty.js'],
+    'css'   => ['equipment_documents.css'],
+    'js'    => ['equipment_documents.js'],
     'page_data' => [
-        'canEdit'      => $canEdit,
-        'equipmentId'  => $equipment_id,
-        'field'        => $docField,
+        'canEdit'     => $canEdit,
+        'equipmentId' => $equipment_id,
+        'field'       => $docField,
+        'title'       => $docTitle,
+        'noun'        => $docNoun,
+        'shareable'   => $docShareable,
+        'files'       => $docs['files'],
+        'others'      => $docs['others'],
+        'machines'    => $machines,
+        'page'        => basename($_SERVER['SCRIPT_NAME']),
+        // PDF.js, loaded only when a PDF is opened: shows the pages and nothing else.
+        'pdfjs'       => base_url('/assets/vendor/pdfjs/'),
     ],
 ]);
 ?>
-            <div style="display:flex;flex-direction:row;gap:40px;align-items:flex-start;min-height:480px;width:100%;">
-                <div style="flex:2 1 0;min-width:400px;max-width:60vw;">
-                    <a id="backBtn" href="../view.php" class="equipment-btn equipment-btn--secondary" style="padding: 10px 28px; border-radius: 8px; font-weight: 600; font-size: 15px; background: #f3f4f6; color: #6b7280; border: none; text-decoration: none; display: inline-block; margin-bottom:18px; transition: background 0.2s;">Back ← </a>
-                    <div style="background:#e0e7ff;padding:16px 24px;border-radius:12px;font-weight:600;font-size:1.2rem;color:#374151;margin-bottom:18px;">
-                        <?php echo $fileCount; ?> item<?php echo $fileCount !== 1 ? 's' : ''; ?> available for equipment #<?php echo $equipment_id; ?>
-                    </div>
-                    <?php if ($canEdit): ?>
-                        <button id="uploadFilterBtn" class="download-print-btn" style="margin-bottom:12px;">
-                            <span class="icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
-                                <!-- Up arrow for upload -->
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
-                            </span>
-                            <span>Upload</span>
-                        </button>
-                    <?php endif; ?>
-                    <div id="uploadStatusMsg" style="margin:8px 0 0 0;font-weight:600;color:#22c55e;display:none;"></div>
-                    <input type="file" id="filterFileInput" multiple style="display:none;" />
-                    <ul id="filterFileList" class="file-list" style="list-style:none;padding:0;margin:0;min-height:40px;">
-                        <?php if ($fileCount > 0): ?>
-                            <?php foreach ($fileList as $file): ?>
-                                <li class="filter-file-item" data-file-url="<?php echo htmlspecialchars($file['url']); ?>" data-file-id="<?php echo $file['id']; ?>" style="padding:12px 0;border-bottom:1px solid #f1f1f1;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                                    <span>📄 <span class="file-name"><?php echo htmlspecialchars($file['name']); ?></span></span>
-                                    <?php if ($canEdit): ?>
-                                        <button class="delete-upload-btn" style="margin-left:18px;padding:4px 12px;border-radius:6px;background:#f87171;color:#fff;border:none;font-size:13px;cursor:pointer;">Delete</button>
-                                    <?php endif; ?>
-                                </li>
+<div class="docs-page">
+    <div class="docs-sticky" id="docsSticky">
+        <div class="docs-top">
+            <a id="backBtn" href="../view.php" class="docs-back">Back ←</a>
+        </div>
+        <div class="docs-heading">
+            <h1><?php echo htmlspecialchars($heading); ?></h1>
+            <div class="docs-subtitle"><?php echo htmlspecialchars($docTitle); ?></div>
+        </div>
+    </div>
 
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <li style="color:#94a3b8;font-style:italic;">No <?php echo htmlspecialchars($docNoun); ?> files uploaded yet.</li>
-                        <?php endif; ?>
-                    </ul>
+    <div class="docs-grid">
+        <section class="docs-card docs-files" id="docsFiles" aria-labelledby="docsFilesTitle">
+            <div class="docs-card-head">
+                <h3 id="docsFilesTitle"><?php echo htmlspecialchars($docTitle); ?> <span class="docs-count" id="docsCount"></span></h3>
+                <?php if ($canEdit): ?>
+                <div class="docs-actions">
+                    <?php if ($docShareable): ?>
+                    <button type="button" class="docs-btn" id="docsAttachBtn" hidden title="Add a <?php echo htmlspecialchars($docNoun); ?> another truck already has. The file is stored once and shared.">Use existing</button>
+                    <?php endif; ?>
+                    <button type="button" class="docs-btn docs-btn--primary" id="docsUploadBtn">Upload new</button>
                 </div>
-                <div id="filterPreviewPanel" style="flex:3 1 0;min-width:320px;max-width:75vw;background:#f8fafc;border-radius:14px;box-shadow:0 2px 8px #0001;padding:32px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:520px;">
-                    <div style="width:100%;text-align:center;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
-                        <span id="filterPreviewCountMsg" style="color:#374151;font-weight:600;font-size:1.1rem;"></span>
-                        <div>
-                            <button id="downloadFilterBtn" class="download-print-btn" style="margin-right:18px;">
-                                <span class="icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
-                                </span>
-                                <span>Download Original File</span>
-                            </button>
-                            <button id="printFilterBtn" class="download-print-btn">
-                                <span class="icon" aria-hidden="true" style="display:inline-flex;align-items:center;">
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="7" rx="2"/><path d="M6 17v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2"/><polyline points="6 9 6 4 18 4 18 9"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
-                                </span>
-                                <span>Print</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="filterPreviewWindow" style="width:100%;min-height:320px;max-height:480px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:flex-start;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0001;margin-bottom:18px;padding:18px 0;">
-                        <span class="no-image">No file selected</span>
-                    </div>
+                <?php endif; ?>
+            </div>
+            <?php if ($docIntro !== ''): ?><p class="docs-intro"><?php echo htmlspecialchars($docIntro); ?></p><?php endif; ?>
+            <div class="docs-status" id="docsStatus" role="status" hidden></div>
+            <ul class="docs-list" id="docsList" role="listbox" aria-label="<?php echo htmlspecialchars($docTitle); ?>"></ul>
+            <?php if ($canEdit): ?>
+            <div class="docs-drop" id="docsDrop" aria-hidden="true">Drop files to upload them to this truck</div>
+            <input type="file" id="docsFileInput" multiple hidden>
+            <?php endif; ?>
+        </section>
+
+        <section class="docs-card docs-preview" aria-labelledby="docsPreviewTitle">
+            <div class="docs-card-head">
+                <h3 id="docsPreviewTitle">Preview</h3>
+                <div class="docs-actions">
+                    <a class="docs-btn" id="docsOpen" target="_blank" rel="noopener" aria-disabled="true">Open</a>
+                    <a class="docs-btn" id="docsDownload" aria-disabled="true">Download</a>
+                    <button type="button" class="docs-btn" id="docsPrint" disabled>Print</button>
                 </div>
             </div>
+            <div class="docs-viewer" id="docsViewer"></div>
+        </section>
+    </div>
+</div>
+
+<?php if ($canEdit && $docShareable): ?>
+<div id="docsAttachModal" class="docs-modal" hidden>
+    <div class="docs-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="docsAttachTitle">
+        <div class="docs-modal__header">
+            <h3 id="docsAttachTitle">Use an existing <?php echo htmlspecialchars($docNoun); ?></h3>
+            <button type="button" class="docs-modal__close" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="docs-modal__body">
+            <p class="docs-intro">Pick a file other trucks already have. It is stored once and shared: removing it from this truck later leaves it on the others.</p>
+            <input type="search" id="docsAttachFilter" class="docs-input" placeholder="Filter by name or truck" autocomplete="off">
+            <ul id="docsAttachList" class="docs-attach-list"></ul>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 <?php
 portal_end();

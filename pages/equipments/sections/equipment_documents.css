@@ -1,0 +1,110 @@
+/* Equipment documents (Manuals, Warranty): files card, preview card, the
+   "from another truck" dialog and the equipment ribbon. Same look as the
+   Tires and Parts sections. */
+.docs-page { max-width: 1200px; margin: 0 auto; padding-bottom: 120px; text-align: left; }
+/* Back and the heading stay in place while the page scrolls (.content-area
+   is the scroller); the card headers stick just under them. */
+.docs-page { --docs-sticky-h: 0px; }
+.docs-sticky { position: sticky; top: 0; z-index: 20; background: #fff; padding: 18px 0 2px; }
+.docs-sticky.is-stuck { box-shadow: 0 8px 12px -10px rgba(2, 6, 23, 0.18); }
+.docs-top { margin: 0 0 6px; }
+.docs-back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; transition: background 0.2s ease, transform 0.1s ease; }
+.docs-back:hover { background: #1d4ed8; color: #fff; }
+.docs-back:active { transform: scale(0.98); }
+.docs-heading { text-align: center; margin: 0 0 14px; }
+.docs-heading h1 { margin: 0; font-size: 26px; letter-spacing: 3px; font-weight: 800; color: #0f172a; }
+.docs-subtitle { margin-top: 6px; color: #6b7280; font-size: 14px; }
+
+.docs-grid { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.docs-card { position: relative; background: #fff; border: 1px solid #e6eef6; border-radius: 10px; box-shadow: 0 6px 18px rgba(2, 6, 23, 0.04); padding: 12px; min-width: 0; }
+.docs-card-head { position: sticky; top: var(--docs-sticky-h); z-index: 5; background: #fff; margin-top: -12px; padding-top: 12px; border-radius: 10px 10px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; min-height: 32px; }
+.docs-card-head h3 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #0f172a; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-preview .docs-card-head h3 { text-transform: none; letter-spacing: 0; font-size: 15px; flex: 1 1 200px; }
+.docs-count { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: 12px; letter-spacing: 0; vertical-align: 2px; }
+.docs-count:empty { display: none; }
+.docs-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.docs-intro { margin: -4px 0 10px; color: #64748b; font-size: 13px; }
+
+.docs-btn { display: inline-flex; align-items: center; justify-content: center; padding: 7px 12px; border-radius: 8px; border: 1px solid #e5e7eb; background: #f3f4f6; color: #374151; font-weight: 700; font-size: 13px; line-height: 1.2; cursor: pointer; text-decoration: none; transition: background 0.15s ease, border-color 0.15s ease; }
+.docs-btn:hover { background: #e5e7eb; color: #111827; }
+.docs-btn--primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.docs-btn--primary:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.docs-btn:disabled, .docs-btn[aria-disabled="true"] { opacity: 0.5; cursor: default; pointer-events: none; }
+
+.docs-status { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.docs-status.is-busy { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.docs-status.is-warn { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+.docs-status.is-error { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+.docs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.docs-file { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 8px; cursor: pointer; transition: background 0.12s ease, border-color 0.12s ease; }
+.docs-file:hover { background: #f1f5f9; }
+.docs-file:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+.docs-file[aria-selected="true"] { background: #eff6ff; border-color: #bfdbfe; box-shadow: inset 3px 0 0 #2563eb; }
+.docs-type { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; background: #e2e8f0; color: #475569; }
+.docs-type--pdf { background: #fee2e2; color: #b91c1c; }
+.docs-type--img { background: #dbeafe; color: #1d4ed8; }
+.docs-type--doc { background: #e0e7ff; color: #3730a3; }
+.docs-type--sheet { background: #dcfce7; color: #15803d; }
+.docs-name { display: block; font-weight: 700; font-size: 14px; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-meta { display: block; margin-top: 2px; font-size: 12px; color: #64748b; }
+.docs-shared { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: 11px; font-weight: 700; }
+.docs-delete { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #94a3b8; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease; }
+.docs-file:hover .docs-delete, .docs-file[aria-selected="true"] .docs-delete, .docs-delete:focus-visible { opacity: 1; }
+.docs-delete:hover { background: #fee2e2; color: #b91c1c; }
+@media (hover: none) { .docs-delete { opacity: 1; } }
+.docs-empty { padding: 26px 12px; text-align: center; color: #64748b; font-size: 14px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; }
+.docs-empty strong { display: block; color: #0f172a; margin-bottom: 4px; }
+
+.docs-drop { display: none; position: absolute; inset: 0; border-radius: 10px; border: 2px dashed #2563eb; background: rgba(239, 246, 255, 0.92); color: #1d4ed8; font-weight: 700; font-size: 15px; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 5; pointer-events: none; }
+.docs-files.is-dragging .docs-drop { display: flex; }
+
+/* On a long list the preview stays in view under the sticky bar. */
+.docs-preview { position: sticky; top: var(--docs-sticky-h); }
+.docs-viewer { min-height: 420px; height: calc(100vh - 385px); max-height: 900px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.docs-viewer iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.docs-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.docs-viewer-empty { text-align: center; color: #64748b; font-size: 14px; padding: 20px; }
+.docs-viewer-empty svg { display: block; margin: 0 auto 10px; color: #cbd5e1; }
+.docs-viewer-empty strong { display: block; color: #0f172a; margin-bottom: 4px; word-break: break-word; }
+.docs-viewer-empty .docs-btn { margin-top: 12px; }
+
+/* "From another truck" dialog: same frame as the Tires edit dialog. */
+.docs-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.docs-modal[hidden] { display: none; }
+.docs-modal__dialog { background: #fff; border-radius: 14px; width: 100%; max-width: 560px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 18px 46px rgba(15, 23, 42, 0.25); overflow: hidden; text-align: left; }
+.docs-modal__header { background: #4b5563; color: #fff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.docs-modal__header h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.docs-modal__close { background: rgba(255, 255, 255, 0.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.docs-modal__close:hover { background: rgba(255, 255, 255, 0.3); }
+.docs-modal__body { padding: 16px 20px 20px; overflow-y: auto; }
+.docs-modal__body .docs-intro { margin: 0 0 12px; }
+.docs-input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+.docs-attach-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.docs-attach-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 8px; }
+.docs-attach-list .docs-empty { display: block; }
+
+/* Equipment ribbon (switch trucks), as on the other equipment sections. */
+.docs-ribbon { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 999; background: rgba(255, 255, 255, 0.96); padding: 8px 12px; border-radius: 999px; box-shadow: 0 6px 20px rgba(2, 6, 23, 0.08); display: flex; gap: 8px; align-items: center; max-width: 95%; overflow: auto; }
+.docs-ribbon .equipment-chip { padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(226, 232, 240, 0.9); background: #f8fafc; cursor: pointer; font-size: 14px; box-shadow: 0 6px 18px rgba(2, 6, 23, 0.05); color: #0f172a; white-space: nowrap; text-decoration: none; transition: all 0.15s ease; }
+.docs-ribbon .equipment-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(2, 6, 23, 0.08); }
+.docs-ribbon .equipment-chip.is-selected { background: #2563eb; color: #fff; border-color: #1e40af; transform: translateY(-6px); box-shadow: 0 14px 34px rgba(37, 99, 235, 0.22); }
+
+@media (max-width: 900px) {
+    .docs-grid { grid-template-columns: 1fr; }
+    .docs-viewer { height: 60vh; min-height: 360px; }
+    .docs-preview { position: static; }
+    .docs-heading h1 { font-size: 20px; letter-spacing: 1.5px; }
+}
+
+/* A file just added flashes once; it is not opened until it is selected. */
+.docs-file.is-new { animation: docs-new 1.6s ease-out; }
+@keyframes docs-new { 0%, 40% { background: #dbeafe; border-color: #93c5fd; } 100% { } }
+
+/* PDF pages drawn by PDF.js: plain sheets on grey, fitted to the width, nothing else. */
+.docs-viewer.is-pdf { display: block; overflow-y: auto; overflow-x: hidden; background: #e5e7eb; }
+.docs-pdf { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; min-height: 100%; box-sizing: border-box; }
+.docs-pdf-page { width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(2, 6, 23, 0.18); }
+.docs-pdf-page canvas { display: block; width: 100%; height: auto; }
+.docs-pdf-loading { margin: auto; color: #64748b; font-size: 14px; }
+.docs-pdf > .docs-viewer-empty { margin: auto; }

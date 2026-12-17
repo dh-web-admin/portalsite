@@ -1,9 +1,10 @@
 <?php
 /**
- * Warranty Uploads — file manager for one equipment's warranty documents.
- * The page itself is shared with the other document pages: equipment_documents.php.
+ * Warranty — one equipment's warranty documents.
+ * The page is shared with Manuals: equipment_documents.php.
  */
 $docField = 'warranty';
-$docTitle = 'Warranty Uploads';
-$docNoun  = 'warranty';
+$docTitle = 'Warranty';
+$docNoun  = 'warranty document';
+$docIntro = 'Warranty cards, certificates and claims for this truck.';
 require __DIR__ . '/equipment_documents.php';
