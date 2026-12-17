@@ -408,16 +408,22 @@
       '<div class="bts-gc-price">' + (price != null ? esc(fmtMoney(price)) : '') + '</div>' +
       '<div class="bts-gc-meta">' + meta + '</div>' + actions + '</div>';
   }
+  // The person and company fields are the shared contact field
+  // (assets/js/contact-field.js): typing suggests people already in the client
+  // directory, and the one picked is sent as directory_contact_id.
+  var GC_ROLE = 'General Contractor';
   function gcFormHtml(g) {
     g = g || {};
-    var f = function (k, label, span) {
-      return '<label class="bts-field' + (span ? ' span-2' : '') + '"><span>' + label + '</span><input data-g="' + k + '" value="' + esc(g[k] == null ? '' : g[k]) + '"></label>';
+    var f = function (k, label, span, contact) {
+      return '<label class="bts-field' + (span ? ' span-2' : '') + '"><span>' + label + '</span><input data-g="' + k + '"' +
+        (contact ? ' data-contact="' + contact + '"' : '') + ' value="' + esc(g[k] == null ? '' : g[k]) + '"></label>';
     };
-    return '<div class="bts-gc-form" data-gc-form="' + esc(g.id || '') + '"><div class="bts-grid">' +
-      f('general_contractor', 'Company') + f('general_contractor_name', 'Contact name') +
-      f('general_contractor_number', 'Phone') + f('general_contractor_email', 'Email') +
-      f('general_contractor_address', 'Address', true) + f('client_win_price', 'Client win price') +
-      '<label class="bts-check"><input type="checkbox" data-g="is_union"' + (g.is_union == 1 ? ' checked' : '') + '> Union</label>' +
+    return '<div class="bts-gc-form" data-gc-form="' + esc(g.id || '') + '"><div class="bts-grid" data-contact-group data-contact-role="' + GC_ROLE + '">' +
+      f('general_contractor', 'Company', false, 'company') + f('general_contractor_name', 'Contact name', false, 'name') +
+      f('general_contractor_number', 'Phone', false, 'phone') + f('general_contractor_email', 'Email', false, 'email') +
+      f('general_contractor_address', 'Address', true, 'address') + f('client_win_price', 'Client win price') +
+      '<label class="bts-check"><input type="checkbox" data-g="is_union" data-contact="union"' + (g.is_union == 1 ? ' checked' : '') + '> Union</label>' +
+      '<input type="hidden" data-g="directory_contact_id" data-contact="contact_id" value="">' +
       '</div><div class="bts-row-end"><button type="button" class="bts-btn bts-btn-sm" data-gc-cancel>Cancel</button>' +
       '<button type="button" class="bts-btn bts-btn-sm bts-btn-primary" data-gc-save>' + (g.id ? 'Save GC' : 'Add GC') + '</button></div></div>';
   }
@@ -465,14 +471,16 @@
   // Inline form for adding the winning GC from the status card.
   function newWinnerFormHtml(b) {
     var v = draft._newGc || {};
-    var f = function (key, label, span) {
-      return '<label class="bts-field' + (span ? ' span-2' : '') + '"><span>' + label + '</span><input data-newgc="' + key + '" value="' + esc(v[key] || '') + '"></label>';
+    var f = function (key, label, span, contact) {
+      return '<label class="bts-field' + (span ? ' span-2' : '') + '"><span>' + label + '</span><input data-newgc="' + key + '"' +
+        (contact ? ' data-contact="' + contact + '"' : '') + ' value="' + esc(v[key] || '') + '"></label>';
     };
     var noNumber = String(b.dhss_project_number || '').trim() === '';
-    return '<div class="bts-grid" style="margin-top:10px">' +
-      f('general_contractor', 'Company *') + f('general_contractor_name', 'Contact name') +
-      f('general_contractor_number', 'Phone') + f('general_contractor_email', 'Email') +
-      f('client_win_price', 'Client win price') + '</div>' +
+    return '<div class="bts-grid" style="margin-top:10px" data-contact-group data-contact-role="' + GC_ROLE + '">' +
+      f('general_contractor', 'Company *', false, 'company') + f('general_contractor_name', 'Contact name', false, 'name') +
+      f('general_contractor_number', 'Phone', false, 'phone') + f('general_contractor_email', 'Email', false, 'email') +
+      f('client_win_price', 'Client win price') +
+      '<input type="hidden" data-newgc="directory_contact_id" data-contact="contact_id" value="' + esc(v.directory_contact_id || '') + '"></div>' +
       (noNumber ? '<p class="bts-hint bts-hint-warn">GCs are linked by project number, and this bid has none yet. ' +
         '<button type="button" class="bts-btn bts-btn-sm" data-use-next>Use the next number</button> or type one under Project.</p>' : '');
   }
@@ -586,7 +594,8 @@
         ? postForm('add_general_contractor.php', {
             dhss_project_number: num, general_contractor: String(newGc.general_contractor || '').trim(),
             general_contractor_name: newGc.general_contractor_name || '', general_contractor_number: newGc.general_contractor_number || '',
-            general_contractor_email: newGc.general_contractor_email || '', client_win_price: newGc.client_win_price || '', winner: 1 })
+            general_contractor_email: newGc.general_contractor_email || '', client_win_price: newGc.client_win_price || '', winner: 1,
+            directory_contact_id: newGc.directory_contact_id || '' })
         : postForm('set_winner_general_contractor.php', winnerChange ? { id: winnerChange } : { dhss_project_number: String(original.dhss_project_number || '').trim() });
       return req.then(function () { return refreshGcs({ dhss_project_number: newGc ? num : original.dhss_project_number }); });
     });
@@ -618,16 +627,68 @@
     });
   }
 
+  // Same choice as the classic page: this bid only, or every bid and GC that
+  // shares its project number (delete_project_by_dhss.php). The Project
+  // Checklist is not touched by either.
+  function sameNumber(a, num) { return String(a.dhss_project_number || '').trim().toLowerCase() === num.toLowerCase(); }
+  function chooseDelete() {
+    var num = String(original.dhss_project_number || '').trim();
+    var bidCount = num ? BIDS.filter(function (b) { return sameNumber(b, num); }).length : 1;
+    var gcCount = gcsFor(original).length;
+    return new Promise(function (resolve) {
+      var scrim = document.createElement('div');
+      scrim.className = 'bts-dialog-scrim';
+      scrim.innerHTML = '<div class="bts-dialog" role="alertdialog" aria-labelledby="btsDelTitle">' +
+        '<h3 id="btsDelTitle">Delete "' + esc(original.project_name || 'this bid') + '"?</h3><p>This cannot be undone.</p>' +
+        (bidCount > 1
+          ? '<button type="button" class="bts-btn bts-btn-danger" data-choice="bid">Delete only this bid' +
+              '<small>The project and its GCs stay: ' + (bidCount - 1) + ' other bid' + (bidCount > 2 ? 's use' : ' uses') + ' number ' + esc(num) + '.</small></button>' +
+            '<button type="button" class="bts-btn bts-btn-danger" data-choice="project">Delete all ' + bidCount + ' bids of project ' + esc(num) +
+              '<small>' + (gcCount ? 'Its ' + gcCount + (gcCount === 1 ? ' GC is' : ' GCs are') + ' removed too. ' : '') + 'Contacts stay in the client directory.</small></button>'
+          : '<button type="button" class="bts-btn bts-btn-danger" data-choice="bid">Delete bid' +
+              (gcCount ? '<small>Its ' + gcCount + (gcCount === 1 ? ' GC is' : ' GCs are') + ' removed from project ' + esc(num) + '. Their contacts stay in the client directory.</small>' : '') + '</button>') +
+        '<button type="button" class="bts-btn bts-dialog-cancel" data-choice="">Cancel</button></div>';
+      function done(choice) { document.removeEventListener('keydown', onKey, true); scrim.remove(); resolve(choice || null); }
+      function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(null); } }
+      scrim.addEventListener('click', function (e) {
+        if (e.target === scrim) return done(null);
+        var b = e.target.closest('[data-choice]');
+        if (b) done(b.getAttribute('data-choice'));
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(scrim);
+      scrim.querySelector('.bts-dialog-cancel').focus();
+    });
+  }
+
   function deleteBid() {
-    if (!window.confirm('Delete "' + (original.project_name || 'this bid') + '"? This cannot be undone.')) return;
+    chooseDelete().then(function (choice) {
+      if (choice === 'project') deleteProject();
+      else if (choice === 'bid') deleteOneBid();
+    });
+  }
+  function deleteProject() {
+    var num = String(original.dhss_project_number || '').trim();
+    postForm('delete_project_by_dhss.php', { dhss_project_number: num }).then(function () {
+      var n = BIDS.filter(function (b) { return sameNumber(b, num); }).length;
+      BIDS = BIDS.filter(function (b) { return !sameNumber(b, num); });
+      delete GCS[projKey(num)];
+      draft = original = null; state.openId = null;
+      showPanel(false);
+      renderAll();
+      toast('Project ' + num + ' deleted (' + n + ' bid' + (n === 1 ? '' : 's') + ').');
+    }).catch(function (e) { toast(e.message || 'Could not delete the project.', true); });
+  }
+  function deleteOneBid() {
     postForm('delete_bid.php', { bid_id: original.bid_id }).then(function (j) {
-      // The server removes the bid's GCs too, unless another bid shares the number.
+      // The server removes the bid's GCs and unlinks the number from the client
+      // directory, unless another bid shares the number.
       if (j && j.gcs_deleted) delete GCS[projKey(original.dhss_project_number)];
       BIDS = BIDS.filter(function (b) { return String(b.bid_id) !== String(original.bid_id); });
       draft = original = null; state.openId = null;
       showPanel(false);
       renderAll();
-      toast('Bid deleted.');
+      toast(j && j.gcs_deleted ? 'Bid and its GCs deleted.' : 'Bid deleted.');
     }).catch(function (e) { toast(e.message || 'Could not delete.', true); });
   }
 
@@ -831,6 +892,7 @@
     e.stopPropagation();
     var pop = document.getElementById('btsColumnsPop');
     var open = pop.hidden;
+    document.getElementById('btsEmailPop').hidden = true;
     if (open) renderColumnsMenu();
     pop.hidden = !open;
     e.currentTarget.setAttribute('aria-expanded', String(open));
@@ -843,7 +905,49 @@
     store('bts.hiddenColumns', hiddenCols);
     renderTable();
   });
-  document.addEventListener('click', function () { var pop = document.getElementById('btsColumnsPop'); if (pop && !pop.hidden) { pop.hidden = true; document.getElementById('btsColumnsBtn').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', function () {
+    [['btsColumnsPop', 'btsColumnsBtn'], ['btsEmailPop', 'btsEmailBtn']].forEach(function (p) {
+      var pop = document.getElementById(p[0]);
+      if (pop && !pop.hidden) { pop.hidden = true; document.getElementById(p[1]).setAttribute('aria-expanded', 'false'); }
+    });
+  });
+
+  // Email settings: your own daily bid update and win emails (same API as the
+  // classic page's bell). Both off = emails off.
+  function emailNote(t) { document.getElementById('btsEmailNote').textContent = t || ''; }
+  on('btsEmailBtn', 'click', function (e) {
+    e.stopPropagation();
+    var pop = document.getElementById('btsEmailPop');
+    var opening = pop.hidden;
+    document.getElementById('btsColumnsPop').hidden = true;
+    pop.hidden = !opening;
+    e.currentTarget.setAttribute('aria-expanded', String(opening));
+    if (!opening) return;
+    var daily = document.getElementById('btsEmailDaily'), win = document.getElementById('btsEmailWin');
+    daily.disabled = win.disabled = true;
+    emailNote('Loading your settings…');
+    fetch(API + 'get_email_preferences.php', { credentials: 'same-origin' }).then(readJson).then(function (j) {
+      var onAll = Number(j.opted_in) === 1;
+      daily.checked = onAll && Number(j.daily_opted) === 1;
+      win.checked = onAll && Number(j.win_opted) === 1;
+      daily.disabled = win.disabled = false;
+      emailNote('');
+    }).catch(function (err) { emailNote(err.message || 'Could not load your settings.'); });
+  });
+  on('btsEmailPop', 'click', function (e) { e.stopPropagation(); });
+  on('btsEmailCancel', 'click', function () { document.getElementById('btsEmailPop').hidden = true; document.getElementById('btsEmailBtn').setAttribute('aria-expanded', 'false'); });
+  on('btsEmailSave', 'click', function () {
+    var daily = document.getElementById('btsEmailDaily').checked ? 1 : 0;
+    var win = document.getElementById('btsEmailWin').checked ? 1 : 0;
+    var btn = document.getElementById('btsEmailSave');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    postForm('save_email_preferences.php', { opted_in: (daily || win) ? 1 : 0, daily_opted: daily, win_opted: win }).then(function (j) {
+      document.getElementById('btsEmailPop').hidden = true;
+      document.getElementById('btsEmailBtn').setAttribute('aria-expanded', 'false');
+      toast(j.email_sent ? 'Email settings saved. A confirmation email is on its way.' : 'Email settings saved.');
+    }).catch(function (err) { emailNote(err.message || 'Could not save.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Save'; });
+  });
 
   // Panel
   on('btsPanelClose', 'click', closePanel);

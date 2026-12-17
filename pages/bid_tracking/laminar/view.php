@@ -58,6 +58,9 @@ try {
 
 portal_start(__DIR__, [
     'title'     => 'Bid Tracking',
+    // The shared person/company field for the GC forms.
+    'css'       => ['/assets/css/contact-field.css'],
+    'js'        => ['/assets/js/contact-field.js'],
     'page_data' => [
         'bids'      => $bids,
         'gcs'       => (object)$gcsByProject,
@@ -79,6 +82,20 @@ portal_start(__DIR__, [
       <a class="bts-classic" href="<?= htmlspecialchars(base_url('/pages/bid_tracking/view.php?view=classic'), ENT_QUOTES, 'UTF-8') ?>">Classic view</a>
     </div>
     <div class="bts-actions">
+      <!-- The signed-in person's own bid emails (same settings as the classic page's bell). -->
+      <div class="bts-menu" id="btsEmailMenu">
+        <button type="button" class="bts-btn" id="btsEmailBtn" aria-haspopup="true" aria-expanded="false"><?= portal_icon('bell', 'bts-ico') ?>Emails</button>
+        <div class="bts-menu-pop bts-email-pop" id="btsEmailPop" hidden>
+          <h4>Bid emails to you</h4>
+          <label><input type="checkbox" id="btsEmailDaily"><span><strong>Daily bid update</strong><small>Every day: the bids coming up in the next 6 days.</small></span></label>
+          <label><input type="checkbox" id="btsEmailWin"><span><strong>Project wins</strong><small>When a bid is marked Won.</small></span></label>
+          <p class="bts-email-note" id="btsEmailNote" role="status"></p>
+          <div class="bts-row-end">
+            <button type="button" class="bts-btn bts-btn-sm" id="btsEmailCancel">Cancel</button>
+            <button type="button" class="bts-btn bts-btn-sm bts-btn-primary" id="btsEmailSave">Save</button>
+          </div>
+        </div>
+      </div>
       <div class="bts-menu" id="btsColumnsMenu">
         <button type="button" class="bts-btn" id="btsColumnsBtn" aria-haspopup="true" aria-expanded="false"><?= portal_icon('columns-3', 'bts-ico') ?>Columns</button>
         <div class="bts-menu-pop" id="btsColumnsPop" hidden></div>

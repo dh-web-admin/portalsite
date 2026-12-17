@@ -84,6 +84,26 @@
 .bts-menu-pop h4 { margin: 6px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--bts-faint); }
 .bts-menu-pop label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 .bts-menu-pop label:hover { background: #f8fafc; }
+.bts-email-pop { width: 320px; }
+.bts-email-pop label { align-items: flex-start; }
+.bts-email-pop label input { margin-top: 3px; }
+.bts-email-pop label span { display: flex; flex-direction: column; gap: 2px; }
+.bts-email-pop small { color: var(--bts-muted); font-size: 12px; }
+.bts-email-note { margin: 4px 8px; font-size: 12px; color: var(--bts-muted); min-height: 0; }
+.bts-email-note:empty { display: none; }
+.bts-email-pop .bts-row-end { padding: 6px 8px 4px; }
+
+/* Small centred dialog (delete choices) */
+.bts-dialog-scrim { position: fixed; inset: 0; z-index: 1030; background: rgba(15, 23, 42, .45); display: grid; place-items: center; padding: 20px; }
+.bts-dialog { background: #fff; border-radius: 12px; padding: 18px; width: min(440px, 100%); box-shadow: 0 20px 50px rgba(15, 23, 42, .25); display: flex; flex-direction: column; gap: 8px; text-align: left; color: #1e293b; font-size: 14px; }
+.bts-dialog h3 { margin: 0 0 2px; font-size: 16px; }
+.bts-dialog p { margin: 0 0 8px; color: #64748b; font-size: 13px; }
+.bts-dialog .bts-btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: auto; min-height: 38px; padding: 9px 12px; text-align: left; }
+.bts-dialog .bts-btn small { display: block; font-weight: 500; color: inherit; opacity: .8; }
+.bts-dialog .bts-btn-danger { border-color: #fecaca; background: #fef2f2; }
+.bts-dialog .bts-btn-danger:hover { background: #fee2e2; }
+.bts-dialog-cancel { align-items: center !important; margin-top: 4px; }
+
 .bts-menu-pop .bts-menu-reset { margin: 6px 8px 2px; font-size: 12px; color: var(--bts-accent); background: none; border: 0; cursor: pointer; padding: 0; }
 
 /* ---------- Filters ---------- */
