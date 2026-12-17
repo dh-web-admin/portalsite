@@ -163,7 +163,7 @@ function equipment_documents(mysqli $conn, int $equipmentId, string $field, bool
         // same stored file, not the same content stored under another name
         // (sha256), not a copy with the same name and size. Copies of one file
         // on several trucks show once.
-        $nameKey = fn(array $r): string => mb_strtolower(trim((string)$r['original_name'])) . '|' . (int)$r['size_bytes'];
+        $nameKey = fn(array $r): string => strtolower(trim((string)$r['original_name'])) . '|' . (int)$r['size_bytes'];
         $mine = ['sha' => [], 'name' => []];
         foreach ($rows as $r) {
             if ((int)$r['equipment_id'] !== $equipmentId) continue;
